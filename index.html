@@ -203,6 +203,10 @@
         <button type="button" class="th-btn ghost" id="supersetModeBtn" aria-label="הפעל מצב סופר-סטים אנטגוניסטיים לחיסכון בזמן">מצב סופר-סטים (חיסכון בזמן)</button>
         <span id="supersetPairsOut" class="field-help" style="margin: 0;"></span>
       </div>
+      <div style="margin: 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="th-btn ghost" id="expressModeBtn" aria-label="אימון בזק 15 דקות">אימון בזק (15 דקות)</button>
+      </div>
+      <div id="expressWorkoutOut" role="status" aria-live="polite" style="margin: 8px 0;"></div>
       <p class="field-help">לקבוצה האימון מחולק אוטומטית לתחנות בגודל מעשי.</p>
       <button type="submit" class="go" aria-label="בנה אימון מהמאגר לפי ההגדרות">בנה אימון</button>
     </form>
@@ -287,6 +291,30 @@
 <script src="./js/plan-link-codec.js"></script>
 <script src="./js/live-tempo-cue.js"></script>
 <script src="./js/custom-templates.js"></script>
+<script src="./js/express-workout.js"></script>
+<script>
+(() => {
+  var btn = document.getElementById('expressModeBtn');
+  var out = document.getElementById('expressWorkoutOut');
+  if (!btn || !out) return;
+  btn.addEventListener('click', () => {
+    out.textContent = '';
+    var builder = window.THExpressWorkout;
+    if (!builder || typeof builder.buildExpressWorkout !== 'function') return;
+    var w = builder.buildExpressWorkout({ durationMinutes: 15 }, []);
+    var title = document.createElement('p');
+    title.textContent = w.title + ' · ' + w.durationMinutes + ' דקות · מנוחה ' + w.restSeconds + ' שנ׳';
+    out.appendChild(title);
+    var list = document.createElement('ul');
+    (w.exercises || []).forEach((ex) => {
+      var li = document.createElement('li');
+      li.textContent = ex.name + ' · ' + ex.sets + ' סטים';
+      list.appendChild(li);
+    });
+    out.appendChild(list);
+  });
+})();
+</script>
 <script>
 (() => {
   var $ = (id) => document.getElementById(id);
