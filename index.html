@@ -135,6 +135,7 @@
     <p>בוחרים זמן, ציוד וכמות חניכים, מוסיפים מטרה קצרה — ומקבלים אימון מהמאגר עם הסבר על כל בחירה.</p>
     <a class="th-btn energy" href="./site-scan.html">📷 סרוק את השטח</a>
   </header>
+  <div class="status" id="latestPrBadge" aria-live="polite" style="margin-top:12px;"></div>
   <ol class="th-steps">
     <li><b>1. כותבים</b>מה רוצים, או מדביקים אימון קיים.</li>
     <li><b>2. מקבלים תוכנית</b>מהמאגר, עם הסבר ולמה נבחר כל תרגיל.</li>
@@ -279,6 +280,7 @@
 <script src="./js/warmup-generator.js"></script>
 <script src="./js/session-builder.js"></script>
 <script src="./js/journal-storage.js"></script>
+<script src="./js/pr-tracker.js"></script>
 <script src="./js/muscle-balance.js"></script>
 <script src="./js/rules-with-sources.js"></script>
 <script src="./js/ingest.js"></script>
@@ -1065,10 +1067,79 @@
     renderCustomTemplates();
   }
 
+  function renderLatestPrBadge() {
+    var badge = $('latestPrBadge');
+    if (!badge || typeof document.createElement !== 'function') return;
+    badge.textContent = '';
+
+    var PR = typeof THPersonalRecords !== 'undefined' ? THPersonalRecords : (typeof window !== 'undefined' ? (window.THPersonalRecords || window.THPrTracker) : (typeof globalThis !== 'undefined' ? (globalThis.THPersonalRecords || globalThis.THPrTracker) : null));
+    var JS = typeof THJournalStorage !== 'undefined' ? THJournalStorage : (typeof window !== 'undefined' ? (window.THJournalStorage || window.JournalStorage) : (typeof globalThis !== 'undefined' ? (globalThis.THJournalStorage || globalThis.JournalStorage) : null));
+    if (!PR || typeof PR.extractPersonalRecords !== 'function') {
+      badge.hidden = true;
+      return;
+    }
+
+    var sessions = [];
+    if (JS && typeof JS.listEntries === 'function') {
+      sessions = JS.listEntries();
+    }
+
+    if (!sessions || sessions.length === 0) {
+      badge.hidden = true;
+      return;
+    }
+
+    var latestSession = sessions[sessions.length - 1];
+    var priorSessions = sessions.slice(0, -1);
+    var priorRecords = PR.extractPersonalRecords(priorSessions);
+    var detected = PR.detectNewRecords(latestSession, priorRecords);
+
+    badge.hidden = false;
+    var iconSpan = document.createElement('span');
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.textContent = '🏆 ';
+
+    var strongTitle = document.createElement('strong');
+    var descSpan = document.createElement('span');
+
+    if (detected && detected.newRecords && detected.newRecords.length > 0) {
+      var rec = detected.newRecords[0];
+      strongTitle.textContent = 'שיא אישי חדש: ';
+      var w = rec.newRecord.weightKg || rec.newRecord.maxWeightKg || 0;
+      var r = rec.newRecord.reps || rec.newRecord.maxReps || 0;
+      descSpan.textContent = rec.exerciseId + ' (' + (w > 0 ? w + ' ק״ג' : '') + (w > 0 && r > 0 ? ' × ' : '') + (r > 0 ? r + ' חזרות' : '') + ')';
+    } else {
+      var allPrs = PR.extractPersonalRecords(sessions);
+      var keys = Object.keys(allPrs);
+      if (keys.length > 0) {
+        var topKey = keys[0];
+        var topItem = allPrs[topKey];
+        keys.forEach(function (k) {
+          if ((allPrs[k].maxWeightKg || 0) > (topItem.maxWeightKg || 0)) {
+            topKey = k;
+            topItem = allPrs[k];
+          }
+        });
+        strongTitle.textContent = 'שיא אישי מוביל: ';
+        var tw = topItem.maxWeightKg || topItem.maxWeight || 0;
+        var tr = topItem.maxReps || 0;
+        descSpan.textContent = topKey + ' (' + (tw > 0 ? tw + ' ק״ג' : '') + (tw > 0 && tr > 0 ? ' × ' : '') + (tr > 0 ? tr + ' חזרות' : '') + ')';
+      } else {
+        badge.hidden = true;
+        return;
+      }
+    }
+
+    badge.appendChild(iconSpan);
+    badge.appendChild(strongTitle);
+    badge.appendChild(descSpan);
+  }
+
   TH.ready(() => {
     fillSegSelect();
     checkSharedCoachPlan();
     initCustomTemplates();
+    renderLatestPrBadge();
     if ($('prompt').value.trim()) {
       syncFieldsFromPrompt();
       run();
