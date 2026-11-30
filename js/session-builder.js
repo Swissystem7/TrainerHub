@@ -11,6 +11,7 @@
 	var Adaptation = root.THAdaptation || root.THAdaptationEngine;
 	var Progression = root.THProgression || root.THProgressionEngine;
 	var WarmupGenerator = root.THWarmupGenerator || root.THWarmup;
+	var BodyweightConverter = root.THBodyweightConverter;
 	if (typeof module === "object" && module.exports) {
 		Infer = require("./infer.js");
 		Prompt = require("./prompt-parser.js");
@@ -22,6 +23,11 @@
 			Progression = root.THProgression || root.THProgressionEngine;
 		}
 		WarmupGenerator = require("./warmup-generator.js");
+		try {
+			BodyweightConverter = require("./bodyweight-converter.js");
+		} catch (_e) {
+			BodyweightConverter = root.THBodyweightConverter;
+		}
 	}
 
 	var RX = {
@@ -932,6 +938,11 @@
 			pushPull: analysis.pushPull,
 		};
 
+		// Convert to bodyweight only if requested
+		if (opts?.bodyweightOnly && BodyweightConverter && typeof BodyweightConverter.convertWorkoutToBodyweight === "function") {
+			workout = BodyweightConverter.convertWorkoutToBodyweight(workout, catalogOrList, opts.profile);
+		}
+
 		return {
 			request: req,
 			satisfied: satisfied,
@@ -953,9 +964,10 @@
 
 	function buildSessionWithBalance(text, catalogOrList, opts) {
 		var res = buildSession(text, catalogOrList, opts);
+		var level = res.request?.level ? res.request.level : "beginner";
+		var block;
 		if (opts?.includeBalanceBlock && BalanceMobility && typeof BalanceMobility.buildBalanceMobilityBlock === "function") {
-			var level = res.request?.level ? res.request.level : "beginner";
-			var block = BalanceMobility.buildBalanceMobilityBlock(level, opts.limitations || opts.profile?.limitations);
+			block = BalanceMobility.buildBalanceMobilityBlock(level, opts.limitations || opts.profile?.limitations);
 			if (res.workout?.phases?.[0]) {
 				res.workout.phases[0].exercises = res.workout.phases[0].exercises.concat(block.exercises);
 			}
