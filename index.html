@@ -203,6 +203,10 @@
         <button type="button" class="th-btn ghost" id="supersetModeBtn" aria-label="הפעל מצב סופר-סטים אנטגוניסטיים לחיסכון בזמן">מצב סופר-סטים (חיסכון בזמן)</button>
         <span id="supersetPairsOut" class="field-help" style="margin: 0;"></span>
       </div>
+      <div class="balanced-focus-container" style="margin: 10px 0; display: flex; align-items: center; gap: 8px;">
+        <button type="button" class="th-btn ghost" id="convertToBodyweightBtn" aria-label="המר למשקל גוף בלבד">המר למשקל גוף בלבד</button>
+        <span id="bodyweightStatus" class="field-help" style="margin: 0;"></span>
+      </div>
       <p class="field-help">לקבוצה האימון מחולק אוטומטית לתחנות בגודל מעשי.</p>
       <button type="submit" class="go" aria-label="בנה אימון מהמאגר לפי ההגדרות">בנה אימון</button>
     </form>
@@ -859,6 +863,105 @@
         out.textContent = supersetEnabled ? 'מצב סופר-סטים מופעל (ישולבו זוגות שרירים אנטגוניסטיים)' : 'מצב סופר-סטים כבוי';
       }
       run();
+    });
+  }
+
+  var bodyweightEnabled = false;
+  if ($('convertToBodyweightBtn')) {
+    $('convertToBodyweightBtn').addEventListener('click', () => {
+      bodyweightEnabled = !bodyweightEnabled;
+      var btn = $('convertToBodyweightBtn');
+      if (btn) {
+        btn.style.background = bodyweightEnabled ? 'var(--th-teal-soft)' : '';
+        btn.style.color = bodyweightEnabled ? 'var(--th-teal-ink)' : '';
+      }
+      var status = $('bodyweightStatus');
+      if (status) {
+        status.textContent = bodyweightEnabled ? 'מצב גוף בלבד מופעל' : 'מצב גוף בלבד כבוי';
+      }
+      if (activeBuiltWorkout && BodyweightConverter && typeof BodyweightConverter.convertWorkoutToBodyweight === 'function') {
+        var converted = BodyweightConverter.convertWorkoutToBodyweight(activeBuiltWorkout, TH ? TH.catalog : null, TH ? TH.profile : null);
+        // Update the display using createElement and textContent only
+        var resultEl = $('result');
+        if (resultEl) {
+          // Build the workout display using createElement only
+          resultEl.innerHTML = '';
+          var title = converted.title || 'אימון';
+          var h2 = document.createElement('h2');
+          h2.textContent = title;
+          resultEl.appendChild(h2);
+          var meta = document.createElement('div');
+          meta.className = 'meta';
+          var durationLabel = converted.duration_minutes ? (converted.duration_minutes === 1 ? 'דקה' : `${converted.duration_minutes} דקות`) : '';
+          var participantsLabel = converted.participants && converted.participants > 1 ? `${converted.participants} חניכים` : '';
+          var equipmentLabel = converted.equipment && converted.equipment.length ? converted.equipment.join(', ') : 'לפי המאגר';
+          var pills = [];
+          if (converted.focus) pills.push(converted.focus);
+          if (converted.goal) pills.push(converted.goal);
+          if (pills.length) {
+            var pillsDiv = document.createElement('div');
+            pillsDiv.className = 'pill';
+            pillsDiv.textContent = pills.join(' · ');
+            meta.appendChild(pillsDiv);
+          }
+          if (durationLabel) {
+            var durSpan = document.createElement('span');
+            durSpan.className = 'pill';
+            durSpan.textContent = durationLabel;
+            meta.appendChild(durSpan);
+          }
+          if (participantsLabel) {
+            var partSpan = document.createElement('span');
+            partSpan.className = 'pill';
+            partSpan.textContent = participantsLabel;
+            meta.appendChild(partSpan);
+          }
+          if (equipmentLabel) {
+            var eqSpan = document.createElement('span');
+            eqSpan.className = 'pill';
+            eqSpan.textContent = equipmentLabel;
+            meta.appendChild(eqSpan);
+          }
+          resultEl.appendChild(meta);
+          // Render phases using createElement only
+          var phases = converted.phases || [];
+          for (var p = 0; p < phases.length; p++) {
+            var ph = phases[p];
+            if (!ph || !ph.exercises || !ph.exercises.length) continue;
+            var phaseLabel = ph.name ? document.createElement('h3') : null;
+            if (phaseLabel) {
+              phaseLabel.textContent = ph.name;
+              phaseLabel.className = 'phase';
+              resultEl.appendChild(phaseLabel);
+            }
+            for (var e = 0; e < ph.exercises.length; e++) {
+              var ex = ph.exercises[e];
+              if (!ex) continue;
+              var exEl = document.createElement('div');
+              exEl.className = 'ex';
+              var nameEl = document.createElement('b');
+              nameEl.textContent = TH.esc(ex.name || ex.id || '');
+              exEl.appendChild(nameEl);
+              var bits = [];
+              if (ex.sets && ex.reps) bits.push(ex.sets + ' × ' + ex.reps);
+              else if (ex.sets && ex.duration_seconds) bits.push(ex.sets + ' × ' + ex.duration_seconds + ' שנ׳');
+              else if (ex.sets > 1) bits.push(ex.sets + ' סטים');
+              if (ex.rest_seconds) bits.push('מנוחה ' + ex.rest_seconds + ' שנ׳');
+              if (bits.length) {
+                var bitsEl = document.createElement('span');
+                bitsEl.className = 'pill';
+                bitsEl.textContent = bits.join(' · ');
+                exEl.appendChild(bitsEl);
+              }
+              var reasonEl = document.createElement('div');
+              reasonEl.className = 'why';
+              reasonEl.textContent = ex.reason ? TH.esc(ex.reason.why) : '';
+              exEl.appendChild(reasonEl);
+              resultEl.appendChild(exEl);
+            }
+          }
+        }
+      }
     });
   }
 
