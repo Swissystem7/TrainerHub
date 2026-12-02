@@ -1362,10 +1362,36 @@
 		};
 	}
 
+	// An original that covers a catalog exercise with the same Hebrew name is
+	// already shown on that exercise's card. Listing its own row too would show
+	// the same clip twice under one title. The row stays in `catalog`, so its id
+	// still resolves.
+	function isSameNameCoverRow(e) {
+		if (!e || !e.covers || !e.covers.length) return false;
+		if (e.original !== true && e.source !== "metaai") return false;
+		var mid = e.mediaId || e.id;
+		var name = foldHe(e.he);
+		var i, target;
+		for (i = 0; i < e.covers.length; i++) {
+			target = catalog[e.covers[i]];
+			if (
+				target &&
+				originalCovers[e.covers[i]] === mid &&
+				foldHe(target.he) === name
+			)
+				return true;
+		}
+		return false;
+	}
+
 	function catalogList() {
-		return Object.keys(catalog).map(function (id) {
-			return formatCatalogEntry(id, catalog[id]);
-		});
+		return Object.keys(catalog)
+			.filter(function (id) {
+				return !isSameNameCoverRow(catalog[id]);
+			})
+			.map(function (id) {
+				return formatCatalogEntry(id, catalog[id]);
+			});
 	}
 
 	function heName(id) {

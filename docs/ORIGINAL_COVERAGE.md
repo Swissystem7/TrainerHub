@@ -1,21 +1,25 @@
 # Original clip coverage
 
-Updated 27 Nov 2026 after visual QA and a second pass on the six former mismatches. Five were regenerated and published again. `07-HIIT-10` stays the original shuttle run and is published as its own exercise. The app plays a Meta AI clip on an existing catalog id only when that clip is the same movement. Instagram, YouTube, and other third-party media stay in the catalog as reference and render **הסרטון יעלה בקרוב**.
+Updated 2 Dec 2026: 488 more accepted clips (batches b00–b79 and regen rounds r1–r6) are published, each checked against its source reel. 453 of them cover a catalog exercise that was on the placeholder, and 35 are their own exercises with no catalog id. Kids, held and do-not-generate codes are not published.
+
+The list shows one card when an original covers a catalog exercise with the same Hebrew name. That card keeps the catalog id and plays the original.
+
+Earlier update, 27 Nov 2026, after visual QA and a second pass on the six former mismatches. Five were regenerated and published again. `07-HIIT-10` stays the original shuttle run and is published as its own exercise. The app plays a Meta AI clip on an existing catalog id only when that clip is the same movement. Instagram, YouTube, and other third-party media stay in the catalog as reference and render **הסרטון יעלה בקרוב**.
 
 ## Counts
 
 | | |
 |---|---:|
-| Meta AI originals published | 107 |
+| Meta AI originals published | 595 |
 | Mismatch clips still withheld | 0 |
-| Existing catalog ids that play an original | 50 |
-| Library cards whose player is that original | 44 |
+| Existing catalog ids that play an original | 503 |
+| Library cards whose player is that original | 497 |
 | Catalog ids unmapped back to the placeholder | 33 |
-| Exercises on the placeholder | 581 |
+| Exercises on the placeholder | 128 |
 | TrainerHub-owned clips with no Meta AI original | 65 |
 | Covered ids whose Hebrew title still differs, same movement | 29 |
 
-Playback is `https://swissystem7.github.io/TrainerHub-media/<folder>/<id>.mp4`, then jsDelivr `@v4`. `@v4` includes the five regenerated files and the shuttle run. None of these six is mapped to another catalog id: the chest opener, plank flow, wrestler core, side-lying crunch, and cone stations are their own exercises, and `ריצת שאטל` has no source reel.
+Playback is `https://swissystem7.github.io/TrainerHub-media/<folder>/<id>.mp4`, then jsDelivr `@v5`. `@v5` includes all 595 originals. None of these six is mapped to another catalog id: the chest opener, plank flow, wrestler core, side-lying crunch, and cone stations are their own exercises, and `ריצת שאטל` has no source reel.
 
 ## Restored clips
 
@@ -104,28 +108,28 @@ The gaps list has **593** deduped names. Exact-title fold:
 
 | | |
 |---|---:|
-| Still a placeholder | 536 |
-| Exact name now has an original | 0 |
+| Still a placeholder | 84 |
+| Now has an original | 488 |
 | Exact name is a TrainerHub-owned clip | 0 |
-| Exact name not in the catalog | 57 |
+| Exact name not in the catalog | 21 |
 
 Machine-readable list: `data/original-gaps.json`.
 
 Placeholder counts by folder:
 
-- ידיים: 108
-- חזה: 94
-- בטן: 75
-- כתפיים: 74
-- גב: 72
-- רגליים: 68
-- קרדיו: 24
-- חימום: 17
-- יד קדמית: 17
-- יד אחורית: 13
-- מתיחות וגמישות: 11
-- ללא תיקייה: 7
+- ידיים: 25
+- בטן: 23
+- חזה: 18
+- רגליים: 17
+- גב: 14
+- כתפיים: 8
+- חימום: 7
+- ללא תיקייה: 6
+- יד קדמית: 3
+- יד אחורית: 3
+- קרדיו: 2
 - גוף מלא HIIT: 1
+- מתיחות וגמישות: 1
 
 ## Knee-rehab rows
 
