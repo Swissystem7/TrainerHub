@@ -229,7 +229,7 @@
 			/רגל|ירכ|סולם|מדרג|ארבע|ישבן|גשר/.test(blob)
 		)
 			score += 6;
-		// «גב» and «יד» are matched as words (with a ו/ה/ב/ל prefix): as plain
+		// «גב» and «יד» are matched as words (with a v/e/b/l prefix): as plain
 		// substrings «פלאנק גבוה» (a core clip) was hinted as back and «פלאנק
 		// צידי» as arms, and both were let into those sessions with the reason
 		// «השם והתיקייה מתאימים לבקשה».
@@ -625,14 +625,14 @@
 		"אין במאגר אף סרטון לשילוב הזה של שריר וציוד ברמה הזו, ולכן הוא לא מוצע. אפשר לבחור ציוד אחר או קבוצת שריר אחרת.";
 
 	function isNoReelCombo(req) {
-		var eq = (req && req.equipment) || [];
-		var muscles = (req && req.muscles) || [];
+		var eq = (req?.equipment) || [];
+		var muscles = (req?.muscles) || [];
 		if (eq.length !== 1 || !muscles.length) return false;
 		var level = req.level || "";
 		return muscles.every(
 			(m) =>
-				NO_REEL_SET[m + "|" + eq[0] + "|*"] ||
-				(level && NO_REEL_SET[m + "|" + eq[0] + "|" + level]),
+				NO_REEL_SET[`${m}|${eq[0]}|*`] ||
+				(level && NO_REEL_SET[`${m}|${eq[0]}|${level}`]),
 		);
 	}
 
@@ -718,7 +718,7 @@
 						? opts.profile.targetRegion[0]
 						: opts.profile.targetRegion))) ||
 			null;
-		var profileGoal = (opts.profile && opts.profile.goal) || null;
+		var profileGoal = (opts.profile?.goal) || null;
 		var effectiveFocus = profileFocus || req.focus || null;
 		var effectiveGoal = profileGoal || req.goal || null;
 
@@ -813,6 +813,33 @@
 			source: "prompt-engine",
 		};
 		workout.group_plan = groupPlan(workout.participants, mainEx.length);
+
+		if (opts.useSupersets && root.THSupersetBuilder && typeof root.THSupersetBuilder.pairAntagonistExercises === 'function') {
+			for (let pPhIdx = 0; pPhIdx < (workout.phases || []).length; pPhIdx++) {
+				const ph = workout.phases[pPhIdx];
+				if (ph && ph.name === 'Main' && Array.isArray(ph.exercises) && ph.exercises.length > 1) {
+					const supResult = root.THSupersetBuilder.pairAntagonistExercises(ph.exercises);
+					if (supResult && Array.isArray(supResult.pairs) && supResult.pairs.length > 0) {
+						const reordered = [];
+						for (let sPair = 0; sPair < supResult.pairs.length; sPair++) {
+							reordered.push(supResult.pairs[sPair][0]);
+							reordered.push(supResult.pairs[sPair][1]);
+						}
+						if (Array.isArray(supResult.unpaired)) {
+							for (let sUnp = 0; sUnp < supResult.unpaired.length; sUnp++) {
+								reordered.push(supResult.unpaired[sUnp]);
+							}
+						}
+						ph.exercises = reordered;
+						workout.supersetInfo = {
+							active: true,
+							timeSavedPercent: supResult.timeSavedPercent,
+							pairsCount: supResult.pairs.length
+						};
+					}
+				}
+			}
+		}
 
 		var adaptationReport =
 			Adaptation && typeof Adaptation.buildAdaptationReport === "function"
@@ -922,8 +949,23 @@
 
 	// prescription + wantedCount are exported so the rules panel can quote the
 	// numbers this engine actually runs instead of keeping a second copy of them.
+	var BalanceMobility = root.THBalanceMobility || (typeof require === "function" ? require("./balance-mobility.js") : null);
+
+	function buildSessionWithBalance(text, catalogOrList, opts) {
+		var res = buildSession(text, catalogOrList, opts);
+		if (opts?.includeBalanceBlock && BalanceMobility && typeof BalanceMobility.buildBalanceMobilityBlock === "function") {
+			var level = res.request?.level ? res.request.level : "beginner";
+			var block = BalanceMobility.buildBalanceMobilityBlock(level, opts.limitations || opts.profile?.limitations);
+			if (res.workout?.phases?.[0]) {
+				res.workout.phases[0].exercises = res.workout.phases[0].exercises.concat(block.exercises);
+			}
+			res.balanceMobilityBlock = block;
+		}
+		return res;
+	}
+
 	var api = {
-		buildSession: buildSession,
+		buildSession: buildSessionWithBalance,
 		scoreEntry: scoreEntry,
 		groupPlan: groupPlan,
 		prescription: prescription,
