@@ -1,3 +1,8 @@
 [default.extend-identifiers]
 # Instagram reel shortcode. typos splits it into the word "Jus".
 DEQ2kTJusT4 = "DEQ2kTJusT4"
+
+# PNG icons (icons/icon-*.png) are binary; read as text they only yield false positives.
+[type.png]
+extend-glob = ["*.png"]
+check-file = false
