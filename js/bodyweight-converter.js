@@ -20,8 +20,7 @@
   'use strict';
 
   var ProfileFilter =
-    root.THLibraryProfileFilter ||
-    (typeof require === 'function' ? require('./library-profile-filter.js') : null);
+    root.THLibraryProfileFilter || (typeof require === 'function' ? require('./library-profile-filter.js') : null);
 
   var BODYWEIGHT_ALTERNATIVES = {
     chest: { id: 'push_up', name: 'שכיבות סמיכה', muscles: ['chest'], equipment: ['none'] },
