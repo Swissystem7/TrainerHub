@@ -4,13 +4,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const THRules = require('../js/rules-with-sources.js');
 const THEngine = require('../js/session-builder.js');
+const THInfer = require('../js/infer.js');
+const THPrompt = require('../js/prompt-parser.js');
+const THAnalyzer = require('../js/analyzer.js');
 const TH = require('../js/core.js');
 
 const root = path.join(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const rulesSourceCode = fs.readFileSync(path.join(root, 'js/rules-with-sources.js'), 'utf8');
 
 const FULL = 'אימון בטן למתחילים של 45 דקות בלי ציוד ל-12 חניכים למטרת כוח';
 
@@ -186,4 +191,303 @@ test('the main page loads the rules module and renders the panel', function () {
   assert.match(indexHtml, /\.rule-source/, 'the panel is styled on the page');
   // The panel must sit above the actions, so the rules can be read before the plan is started.
   assert.ok(indexHtml.indexOf('rulesMarkup') < indexHtml.indexOf('id="startBtn"'));
+});
+
+test('SOURCES defines complete metadata for every rule source and result.sources lists only used sources', () => {
+  assert.deepEqual(THRules.SOURCES, {
+    prompt: {
+      id: 'prompt',
+      kind: 'user',
+      he: 'מה שביקשת',
+      detail: 'נקרא מתוך התיאור והשדות שמילאת.',
+      ref: null
+    },
+    engine: {
+      id: 'engine',
+      kind: 'engine',
+      he: 'טבלה קבועה במנוע',
+      detail: 'מספרים שכתובים בקוד ורצים אותו דבר בכל אימון.',
+      ref: 'js/session-builder.js'
+    },
+    default: {
+      id: 'default',
+      kind: 'default',
+      he: 'ברירת מחדל של TrainerHub',
+      detail: 'לא ביקשת — השלמנו, ואפשר לשנות בשדות שמעל.',
+      ref: 'js/rules-with-sources.js'
+    },
+    catalog: {
+      id: 'catalog',
+      kind: 'catalog',
+      he: 'המאגר שלך',
+      detail: 'נקבע לפי הסרטונים שקיימים אצלך במאגר.',
+      ref: 'js/catalog.json'
+    },
+    policy: {
+      id: 'policy',
+      kind: 'policy',
+      he: 'כלל היושרה של TrainerHub',
+      detail: 'חוסם הבטחת תוצאה גופנית בכל תוכנית.',
+      ref: 'js/analyzer.js'
+    }
+  });
+
+  const result = THRules.rulesWithSources(FULL);
+  const expectedSourceIds = [...new Set(result.rules.map((r) => r.source.id))];
+  assert.deepEqual(result.sources.map((s) => s.id), expectedSourceIds);
+});
+
+test('goal, focus, equipment, level, and duration formatting cover every branch', () => {
+  assert.equal(byId(THRules.rulesWithSources({ goal: 'hypertrophy' }), 'goal').value, 'מסת שריר');
+  assert.equal(byId(THRules.rulesWithSources({ goal: 'endurance' }), 'goal').value, 'סיבולת');
+  assert.equal(byId(THRules.rulesWithSources({ goal: 'core' }), 'goal').value, 'ליבה וייצוב');
+  assert.equal(byId(THRules.rulesWithSources({}), 'goal').value, 'מסת שריר');
+  assert.equal(byId(THRules.rulesWithSources({ focus: 'core', muscles: ['core'] }), 'goal').value, 'ליבה וייצוב — נגזר מהמיקוד שביקשת');
+
+  // Multiple muscles and equipment are comma-separated.
+  const multi = THRules.rulesWithSources({
+    muscles: ['chest', 'back'],
+    equipment: ['dumbbells', 'kettlebell']
+  });
+  assert.equal(byId(multi, 'focus').value, `${THInfer.MUSCLE_LABELS.chest}, ${THInfer.MUSCLE_LABELS.back}`);
+  assert.equal(byId(multi, 'equipment').value, `${THInfer.EQ_LABELS.dumbbells}, ${THInfer.EQ_LABELS.kettlebell}`);
+
+  // Excluded muscles and explicit full-body keywords are credited to the prompt.
+  const excluded = THRules.rulesWithSources('אימון בלי רגליים');
+  assert.equal(byId(excluded, 'focus').value, `גוף מלא בלי ${THInfer.MUSCLE_LABELS.legs}`);
+  assert.equal(byId(excluded, 'focus').source.id, 'prompt');
+
+  for (const phrase of ['אימון פולבודי', 'אימון fullbody', 'אימון גוף מלא']) {
+    const fullBody = THRules.rulesWithSources(phrase);
+    assert.equal(byId(fullBody, 'focus').value, 'גוף מלא');
+    assert.equal(byId(fullBody, 'focus').source.id, 'prompt');
+  }
+
+  // Defaults for equipment, level, and single-participant stations text.
+  const bare = THRules.rulesWithSources({});
+  assert.equal(byId(bare, 'equipment').value, 'לפי מה שיש במאגר');
+  assert.equal(byId(bare, 'level').value, 'לא צוינה — בלי סינון לפי רמה');
+  assert.equal(byId(bare, 'participants').value, '1 חניך — בלי חלוקה לתחנות');
+
+  // Singular minute text (1 minute -> "דקה").
+  const oneMin = THRules.rulesWithSources({ duration: 1, durationSpecified: true });
+  assert.equal(byId(oneMin, 'duration').value, 'דקה');
+  assert.equal(byId(oneMin, 'exercise_count').value, '3 תרגילים לאימון של דקה');
+});
+
+test('toRequest normalizes missing, null, and malformed fields safely', () => {
+  const fromEmptyObj = THRules.rulesWithSources({});
+  assert.equal(fromEmptyObj.description, '');
+  assert.deepEqual(fromEmptyObj.request.muscles, []);
+  assert.deepEqual(fromEmptyObj.request.excludedMuscles, []);
+  assert.deepEqual(fromEmptyObj.request.equipment, []);
+  assert.equal(fromEmptyObj.request.focus, 'full');
+
+  assert.equal(THRules.rulesWithSources({ raw: null }).description, '');
+  assert.equal(THRules.rulesWithSources(null).description, '');
+  assert.equal(THRules.rulesWithSources(undefined).description, '');
+
+  const withNullRequest = THRules.rulesWithSources({ request: null, duration: 30, durationSpecified: true });
+  assert.equal(byId(withNullRequest, 'duration').value, '30 דקות');
+  assert.equal(byId(withNullRequest, 'duration').source.id, 'prompt');
+
+  const withStringRequest = THRules.rulesWithSources({ request: 'ignored', duration: 30, durationSpecified: true });
+  assert.equal(byId(withStringRequest, 'duration').value, '30 דקות');
+  assert.equal(byId(withStringRequest, 'duration').source.id, 'prompt');
+});
+
+test('rxText and workout inspection report exact sets, shortfalls, trimmed sets, and group plans', () => {
+  // Exact reps and timed prescription strings.
+  const strength = THRules.rulesWithSources({ goal: 'strength', duration: 20 });
+  assert.equal(byId(strength, 'prescription').value, '4 סטים × 4-6 חזרות · 120 שנ׳ מנוחה בין סטים');
+  assert.equal(byId(strength, 'exercise_count').value, '2 תרגילים לאימון של 20 דקות');
+
+  const core = THRules.rulesWithSources({ focus: 'core', muscles: ['core'] });
+  assert.equal(byId(core, 'prescription').value, '3 סטים × 40 שנ׳ עבודה · 30 שנ׳ מנוחה בין סטים');
+
+  // Main phase with Warmup and null phase before it, plus catalog shortfall (2 < 5).
+  const shortfall = THRules.rulesWithSources({
+    request: { duration: 20, participants: 6, participantsSpecified: true },
+    workout: {
+      group_plan: { he: 'תוכנית תחנות מותאמת' },
+      phases: [
+        null,
+        { name: 'Warmup', exercises: [{ sets: 1 }] },
+        { name: 'Main', exercises: [{ sets: 3 }, { sets: 3 }] }
+      ]
+    }
+  });
+  assert.equal(byId(shortfall, 'exercise_count').value, '5 תרגילים לאימון של 20 דקות — במאגר נמצאו רק 2');
+  assert.equal(byId(shortfall, 'prescription').value, '3 סטים × 8-12 חזרות · 60 שנ׳ מנוחה בין סטים');
+  assert.equal(byId(shortfall, 'participants').value, 'תוכנית תחנות מותאמת');
+
+  // Exact match between main exercises count and wantedCount has no shortfall suffix.
+  const exactCount = THRules.rulesWithSources({
+    request: { duration: 20 },
+    workout: {
+      phases: [{ name: 'Main', exercises: [{ sets: 3 }, { sets: 3 }, { sets: 3 }, { sets: 3 }, { sets: 3 }] }]
+    }
+  });
+  assert.equal(byId(exactCount, 'exercise_count').value, '5 תרגילים לאימון של 20 דקות');
+
+  // Partial set reduction (fitSetsEach): 3 sets -> 2 sets in 2 of 3 exercises.
+  const fewerPlural = THRules.rulesWithSources({
+    request: { duration: 20 },
+    workout: {
+      phases: [{ name: 'Main', exercises: [{ sets: 3 }, { sets: 2 }, { sets: 2 }] }]
+    }
+  });
+  assert.equal(
+    byId(fewerPlural, 'prescription').value,
+    '3 סטים × 8-12 חזרות · 60 שנ׳ מנוחה בין סטים — ב-2 מתוך 3 התרגילים 2 סטים, כדי שייכנס בזמן'
+  );
+
+  // Partial set reduction where sets - 1 === 1 ("סט אחד").
+  const fewerSingle = THRules.rulesWithSources({
+    request: { duration: 20 },
+    workout: {
+      phases: [{ name: 'Main', exercises: [{ sets: 2 }, { sets: 1 }] }]
+    }
+  });
+  assert.equal(
+    byId(fewerSingle, 'prescription').value,
+    '2 סטים × 8-12 חזרות · 60 שנ׳ מנוחה בין סטים — ב-1 מתוך 2 התרגילים סט אחד, כדי שייכנס בזמן'
+  );
+
+  // Uniform set reduction (fitSets): all exercises trimmed to 2 sets.
+  const trimmedPlural = THRules.rulesWithSources({
+    request: { duration: 20 },
+    workout: {
+      phases: [{ name: 'Main', exercises: [{ sets: 2 }, { sets: 2 }] }]
+    }
+  });
+  assert.equal(
+    byId(trimmedPlural, 'prescription').value,
+    '2 סטים × 8-12 חזרות · 60 שנ׳ מנוחה בין סטים — קוצר מ-3 סטים כדי שייכנס בזמן'
+  );
+
+  // Uniform set reduction to a single set ("סט אחד ... מנוחה אחרי הסט").
+  const trimmedSingle = THRules.rulesWithSources({
+    request: { duration: 20 },
+    workout: {
+      phases: [{ name: 'Main', exercises: [{ sets: 1 }, { sets: 1 }] }]
+    }
+  });
+  assert.equal(
+    byId(trimmedSingle, 'prescription').value,
+    'סט אחד × 8-12 חזרות · 60 שנ׳ מנוחה אחרי הסט — קוצר מ-3 סטים כדי שייכנס בזמן'
+  );
+
+  // Zero sets / missing phases / non-object workout fall back cleanly to the table prescription.
+  const zeroSets = THRules.rulesWithSources({
+    request: { duration: 20 },
+    workout: { phases: [{ name: 'Main', exercises: [{ sets: 0 }, {}] }] }
+  });
+  assert.equal(byId(zeroSets, 'prescription').value, '3 סטים × 8-12 חזרות · 60 שנ׳ מנוחה בין סטים');
+
+  const noPhases = THRules.rulesWithSources({ request: { duration: 20 }, workout: {} });
+  assert.equal(byId(noPhases, 'exercise_count').value, '5 תרגילים לאימון של 20 דקות');
+
+  const fnWorkout = () => {};
+  fnWorkout.group_plan = { he: 'should-not-be-used' };
+  const badWorkout = THRules.rulesWithSources({ request: { duration: 20, participants: 6 }, workout: fnWorkout });
+  assert.notEqual(byId(badWorkout, 'participants').value, 'should-not-be-used');
+
+  const fnInput = () => {};
+  fnInput.workout = { group_plan: { he: 'should-not-be-used' } };
+  const fromFnInput = THRules.rulesWithSources(fnInput);
+  assert.equal(byId(fromFnInput, 'duration').source.id, 'default');
+});
+
+test('findRule trims queries and searches across detail and value separated by a space', () => {
+  assert.equal(THRules.findRule(FULL, '   '), null);
+  assert.equal(THRules.findRule(FULL, '  duration  ').id, 'duration');
+  assert.equal(THRules.findRule(FULL, 'לתוכנית. 45').id, 'duration');
+});
+
+test('rulesMarkup renders exact HTML structure, optional ref, precomputed results, and fallbacks', () => {
+  const html = THRules.rulesMarkup(FULL);
+  assert.ok(html.startsWith('<section class="card rules" aria-labelledby="rulesTitle"><h2 id="rulesTitle">הנחות האימון ומקורותיהן</h2><p class="honest">כל כלל שהמנוע הפעיל על הבקשה הזו, ומאיפה הוא בא. עברו על הרשימה לפני שמתחילים.</p>'));
+  assert.ok(html.includes(`<p class="rules-for">נבנה לפי הבקשה: «${FULL}»</p><ul class="rules-list">`));
+  assert.ok(html.includes(
+    '<li class="rule" data-rule-id="duration"><b>משך האימון</b>' +
+    '<span class="rule-value">45 דקות</span>' +
+    '<span class="pill rule-source">מקור: מה שביקשת</span>' +
+    '<small class="rule-detail">קובע כמה תרגילים נכנסים לתוכנית. נקרא מתוך התיאור והשדות שמילאת.</small></li>'
+  ));
+  assert.ok(html.includes(' · js/session-builder.js</small></li><li class="rule"'));
+  assert.ok(html.endsWith('</li></ul></section>'));
+
+  // Empty description omits the request paragraph with no extra text.
+  const emptyHtml = THRules.rulesMarkup('');
+  assert.ok(emptyHtml.includes('עברו על הרשימה לפני שמתחילים.</p><ul class="rules-list">'));
+  assert.doesNotMatch(emptyHtml, /rules-for/);
+
+  // Custom title and className.
+  const custom = THRules.rulesMarkup(FULL, { title: 'כותרת מותאמת', className: 'custom-class' });
+  assert.ok(custom.startsWith('<section class="custom-class" aria-labelledby="rulesTitle"><h2 id="rulesTitle">כותרת מותאמת</h2>'));
+
+  // Precomputed rules object is rendered directly without recomputing.
+  const precomputed = THRules.rulesMarkup({
+    description: 'בדיקה',
+    rules: [{ id: 'custom_rule', he: 'כלל', detail: 'פירוט', value: 'ערך', source: THRules.SOURCES.prompt }]
+  });
+  assert.ok(precomputed.includes('<li class="rule" data-rule-id="custom_rule"><b>כלל</b><span class="rule-value">ערך</span>'));
+
+  // Non-array rules and null/undefined inputs fall back to rulesWithSources.
+  const nonArrayRules = THRules.rulesMarkup({ rules: 'not-an-array' });
+  assert.ok(nonArrayRules.includes('data-rule-id="duration"'));
+  const fromNull = THRules.rulesMarkup(null);
+  assert.ok(fromNull.includes('data-rule-id="duration"'));
+});
+
+test('browser classic-script mode attaches window.THRules and exercises fallback escaping and engine fallbacks', () => {
+  // 1. Classic browser script without Core.esc, with mock engine returning duration: 0 and groupPlan: null.
+  const win = {
+    THInfer,
+    THPrompt,
+    THAnalyzer,
+    THEngine: {
+      coreOnly: THEngine.coreOnly,
+      wantedCount: THEngine.wantedCount,
+      prescription: () => ({ sets: 3, reps: null, rest: 30, duration: 0 }),
+      groupPlan: () => null
+    },
+    TH: {}
+  };
+  vm.runInNewContext(rulesSourceCode, { window: win, process });
+
+  assert.ok(win.THRules && typeof win.THRules.rulesMarkup === 'function');
+
+  // Exercises fallback rx.duration || 40 and stationsText fallback when groupPlan returns null.
+  const res = win.THRules.rulesWithSources({ participants: 5, participantsSpecified: true });
+  assert.equal(byId(res, 'prescription').value, '3 סטים × 40 שנ׳ עבודה · 30 שנ׳ מנוחה בין סטים');
+  assert.equal(byId(res, 'participants').value, '5 חניכים');
+
+  // Exercises fallback HTML escaper for &, <, >, ", ' and null.
+  const escaped = win.THRules.rulesMarkup({
+    description: `& < > " '`,
+    rules: [{ id: null, he: 'א', detail: 'ב', value: 'ג', source: win.THRules.SOURCES.prompt }]
+  });
+  assert.ok(escaped.includes('«&amp; &lt; &gt; &quot; &#39;»'));
+  assert.ok(escaped.includes('data-rule-id=""'));
+
+  // 2. When Core.esc is provided, rulesMarkup delegates to Core.esc.
+  let escCalls = 0;
+  const spyWin = {
+    THInfer,
+    THPrompt,
+    THAnalyzer,
+    THEngine,
+    TH: {
+      esc: (s) => {
+        escCalls += 1;
+        return `ESC(${String(s)})`;
+      }
+    }
+  };
+  vm.runInNewContext(rulesSourceCode, { window: spyWin, process });
+  const spyHtml = spyWin.THRules.rulesMarkup('אימון');
+  assert.ok(escCalls > 0);
+  assert.ok(spyHtml.includes('ESC(card rules)'));
 });
