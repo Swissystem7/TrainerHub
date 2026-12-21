@@ -203,6 +203,32 @@
         <button type="button" class="th-btn ghost" id="supersetModeBtn" aria-label="הפעל מצב סופר-סטים אנטגוניסטיים לחיסכון בזמן">מצב סופר-סטים (חיסכון בזמן)</button>
         <span id="supersetPairsOut" class="field-help" style="margin: 0;"></span>
       </div>
+      <section id="tempGearOverridePanel" class="card" aria-labelledby="builderTempGearHeading" style="margin: 10px 0; padding: 12px;">
+        <h3 id="builderTempGearHeading" style="margin: 0 0 8px 0; font-size: 0.95rem;">ציוד לא זמין היום (עקיפה זמנית לסשן)</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;" role="group" aria-labelledby="builderTempGearHeading">
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-bar" value="bar" data-gear-id="bar">
+            <label for="builderTempGear-bar">מוט מתח</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-band" value="band" data-gear-id="band">
+            <label for="builderTempGear-band">גומיות</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-cones" value="cones" data-gear-id="cones">
+            <label for="builderTempGear-cones">קונוסים</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-ball" value="ball" data-gear-id="ball">
+            <label for="builderTempGear-ball">כדור</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-stairs" value="stairs" data-gear-id="stairs">
+            <label for="builderTempGear-stairs">מדרגות</label>
+          </span>
+        </div>
+        <p id="builderTempGearStatus" class="field-help" role="status" aria-live="polite" style="margin: 8px 0 0 0;"></p>
+      </section>
       <div style="margin: 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <button type="button" class="th-btn ghost" id="expressModeBtn" aria-label="אימון בזק 15 דקות">אימון בזק (15 דקות)</button>
       </div>
@@ -291,6 +317,7 @@
 <script src="./js/plan-link-codec.js"></script>
 <script src="./js/live-tempo-cue.js"></script>
 <script src="./js/custom-templates.js"></script>
+<script src="./js/gym-availability.js"></script>
 <script src="./js/express-workout.js"></script>
 <script>
 (() => {
@@ -320,6 +347,26 @@
   var $ = (id) => document.getElementById(id);
   var trackStartedAt = 0;
   var activeBuiltWorkout = null;
+  var baseBuiltResult = null;
+
+  function applyBuilderTempGearOverride(built) {
+    if (!built || !built.workout || typeof THGymAvailability === 'undefined') return built;
+    var panel = $('tempGearOverridePanel');
+    var unavailable = THGymAvailability.getSelectedUnavailableGear(panel);
+    if (!unavailable.length) return built;
+    var overridden = THGymAvailability.overrideUnavailableEquipment(built.workout, unavailable, TH.catalog);
+    if (!overridden) return built;
+    var statusEl = $('builderTempGearStatus');
+    var count = (overridden.temporaryGearOverride && overridden.temporaryGearOverride.replacements)
+      ? overridden.temporaryGearOverride.replacements.length
+      : 0;
+    if (statusEl) {
+      statusEl.textContent = count > 0
+        ? 'עקיפה זמנית לסשן: הוחלפו ' + count + ' תרגילים'
+        : 'עקיפה זמנית פעילה — אין תרגילים התלויים בציוד שסומן';
+    }
+    return Object.assign({}, built, { workout: overridden });
+  }
 
   function muscleList(ids) {
     return (ids || []).map((m) => TH.muscleLabel(m)).join(', ') || '—';
@@ -779,7 +826,9 @@
     if (equipment !== 'auto') req.equipment = [equipment];
     var goalVal = $('goalSelect') ? $('goalSelect').value : null;
     if (goalVal) req.goal = goalVal;
-    render(THEngine.buildSession(req, null, { useSupersets: supersetEnabled }));
+    var built = THEngine.buildSession(req, null, { useSupersets: supersetEnabled });
+    baseBuiltResult = built;
+    render(applyBuilderTempGearOverride(built));
   }
 
   function currentDriveId() {
@@ -1097,6 +1146,17 @@
     fillSegSelect();
     checkSharedCoachPlan();
     initCustomTemplates();
+    if (typeof THGymAvailability !== 'undefined' && $('tempGearOverridePanel')) {
+      THGymAvailability.initTempGearOverridePanel($('tempGearOverridePanel'), {
+        idPrefix: 'builderTempGear',
+        headingTag: 'h3',
+        onChange: () => {
+          if (baseBuiltResult) {
+            render(applyBuilderTempGearOverride(baseBuiltResult));
+          }
+        }
+      });
+    }
     if ($('prompt').value.trim()) {
       syncFieldsFromPrompt();
       run();
