@@ -753,30 +753,38 @@
 		return restored;
 	}
 
+	function isPlainObject(v) {
+		return Boolean(v && typeof v === "object" && !Array.isArray(v));
+	}
+
+	function firstArrayField(obj, keys) {
+		for (var i = 0; i < keys.length; i++) {
+			if (Array.isArray(obj[keys[i]])) return obj[keys[i]].slice();
+		}
+		return [];
+	}
+
+	function resolveRawLibraryProfile(clientId) {
+		var rawMap = storeGet(KEYS.clientProfiles, {});
+		var map = isPlainObject(rawMap) ? rawMap : {};
+		var id = String(clientId || "").trim();
+		var raw = id ? map[id] : map[Object.keys(map)[0] || ""];
+		if (raw && typeof raw === "object") return raw;
+		var user = storeGet(KEYS.user, null);
+		return user && typeof user === "object" ? user : {};
+	}
+
 	/** Safe personal-profile read for the exercise library. Never throws. */
 	function getLibraryProfile(clientId) {
 		try {
-			var map = storeGet(KEYS.clientProfiles, {});
-			if (!map || typeof map !== "object" || Array.isArray(map)) map = {};
-			var id = String(clientId || "").trim();
-			var raw = id ? map[id] : map[Object.keys(map)[0] || ""];
-			if (!raw || typeof raw !== "object") {
-				var user = storeGet(KEYS.user, null);
-				raw = user && typeof user === "object" ? user : {};
-			}
+			var raw = resolveRawLibraryProfile(clientId);
 			return {
-				equipment: Array.isArray(raw.equipment)
-					? raw.equipment.slice()
-					: Array.isArray(raw.availableEquipment)
-						? raw.availableEquipment.slice()
-						: [],
-				limitations: Array.isArray(raw.limitations)
-					? raw.limitations.slice()
-					: Array.isArray(raw.restrictions)
-						? raw.restrictions.slice()
-						: Array.isArray(raw.injuries)
-							? raw.injuries.slice()
-							: [],
+				equipment: firstArrayField(raw, ["equipment", "availableEquipment"]),
+				limitations: firstArrayField(raw, [
+					"limitations",
+					"restrictions",
+					"injuries",
+				]),
 			};
 		} catch (e) {
 			return { equipment: [], limitations: [] };
@@ -1453,66 +1461,81 @@
 		});
 	}
 
+	function entryHasDriveId(entry, fileId) {
+		var ids = [entry.driveId, entry.drivePlayId, entry.legacyDriveId];
+		return ids.indexOf(fileId) !== -1;
+	}
+
+	function findCatalogByDriveId(fileId) {
+		var keys = Object.keys(catalog);
+		for (var i = 0; i < keys.length; i++) {
+			var entry = catalog[keys[i]];
+			if (entry && isPlayable(entry) && entryHasDriveId(entry, fileId)) {
+				return entry;
+			}
+		}
+		return null;
+	}
+
 	function reelClip(step) {
 		var id = step && typeof step.id === "string" ? step.id : "";
 		var m = id.match(/^(drive|ig)-([A-Za-z0-9_-]+)$/);
-		var fileId, keys, i, entry;
 		if (!m) return null;
-		fileId = m[1] === "drive" ? m[2] : reelDrive[m[2]];
+		var fileId = m[1] === "drive" ? m[2] : reelDrive[m[2]];
 		if (!fileId || !reelDriveIds[fileId]) return null;
-		keys = Object.keys(catalog);
-		for (i = 0; i < keys.length; i++) {
-			entry = catalog[keys[i]];
-			if (
-				entry &&
-				isPlayable(entry) &&
-				(entry.driveId === fileId ||
-					entry.drivePlayId === fileId ||
-					entry.legacyDriveId === fileId)
-			)
-				return entry;
-		}
-		if (!reelEntries[id])
+		var existing = findCatalogByDriveId(fileId);
+		if (existing) return existing;
+		if (!reelEntries[id]) {
 			reelEntries[id] = {
 				id: id,
 				he: step.name || "",
 				driveId: fileId,
 				source: "drive-reel",
 			};
+		}
 		return reelEntries[id];
 	}
 
-	function findExercise(step) {
-		if (!step) return null;
-		var id = step.id || step.name;
-		if (id && catalog[id] && isPlayable(catalog[id])) return catalog[id];
-		var reel = reelClip(step);
-		if (reel) return reel;
-		var name = step.name;
+	function matchesDirectKey(entry, key, id, name) {
+		if (id && (entry.id === id || key === id)) return true;
+		if (!name) return false;
+		return entry.he === name || key === name || HE_NAMES[key] === name;
+	}
+
+	function findCatalogDirect(id, name) {
 		var keys = Object.keys(catalog);
-		var i, entry, viaMap, candidates, c, hit;
-		for (i = 0; i < keys.length; i++) {
-			entry = catalog[keys[i]];
+		for (var i = 0; i < keys.length; i++) {
+			var entry = catalog[keys[i]];
 			if (!entry || !isPlayable(entry)) continue;
-			if (id && (entry.id === id || keys[i] === id)) return entry;
-			if (
-				name &&
-				(entry.he === name || keys[i] === name || HE_NAMES[keys[i]] === name)
-			)
-				return entry;
+			if (matchesDirectKey(entry, keys[i], id, name)) return entry;
 		}
-		viaMap = mappedAlias(id);
+		return null;
+	}
+
+	function matchesAliasOrFolded(entry, id, name) {
+		if (aliasListHas(entry, id)) return true;
+		if (!name) return false;
+		if (aliasListHas(entry, name)) return true;
+		return foldHe(entry.he) === foldHe(name);
+	}
+
+	function findCatalogByAlias(id, name) {
+		var viaMap = mappedAlias(id);
 		if (!viaMap && name && name !== id) viaMap = mappedAlias(name);
 		if (viaMap) return viaMap;
-		for (i = 0; i < keys.length; i++) {
-			entry = catalog[keys[i]];
+		var keys = Object.keys(catalog);
+		for (var i = 0; i < keys.length; i++) {
+			var entry = catalog[keys[i]];
 			if (!entry || !isPlayable(entry)) continue;
-			if (aliasListHas(entry, id) || (name && aliasListHas(entry, name)))
-				return entry;
-			if (name && foldHe(entry.he) === foldHe(name)) return entry;
+			if (matchesAliasOrFolded(entry, id, name)) return entry;
 		}
+		return null;
+	}
+
+	function findCatalogByNameCandidates(name) {
 		if (!name) return null;
-		candidates = nameCandidates(name);
+		var candidates = nameCandidates(name);
+		var c, hit;
 		for (c = 0; c < candidates.length; c++) {
 			if (candidates[c] === name) continue;
 			hit = matchPlayableName(candidates[c]);
@@ -1526,15 +1549,25 @@
 		return null;
 	}
 
+	function findExercise(step) {
+		if (!step) return null;
+		var id = step.id || step.name;
+		var direct = id ? catalog[id] : null;
+		if (direct && isPlayable(direct)) return direct;
+		var reel = reelClip(step);
+		if (reel) return reel;
+		var name = step.name;
+		return (
+			findCatalogDirect(id, name) ||
+			findCatalogByAlias(id, name) ||
+			findCatalogByNameCandidates(name)
+		);
+	}
+
 	function catalogSrc(file) {
 		if (!file) return "";
 		if (/^https?:\/\//i.test(file)) return file;
-		if (
-			file.indexOf("../") === 0 ||
-			file.indexOf("./") === 0 ||
-			file.charAt(0) === "/"
-		)
-			return file;
+		if (/^(\.\.\/|\.\/|\/)/.test(file)) return file;
 		var name = String(file).replace(/^videos\//, "");
 		var encoded = name
 			.split("/")
@@ -1549,81 +1582,42 @@
 		return PHASE_LABELS[name] || name;
 	}
 
-	function toPhasesWorkout(d, meta) {
-		meta = meta || {};
-		if (d && Array.isArray(d.phases) && d.phases.length) {
-			return {
-				title: d.title || "אימון " + (d.day || ""),
-				duration_minutes: d.duration_minutes || phasesMinutes(d.phases) || 45,
-				participants: 1,
-				equipment: meta.equipment || [],
-				intensity: meta.intensity || "medium",
-				tags: meta.tags || ["program"],
-				phases: d.phases,
-			};
-		}
-		var mainEx = (d.exercises || []).map(function (x) {
-			return {
-				name: heName(x.name),
-				id: x.id || x.name,
-				sets: x.sets != null ? x.sets : null,
-				reps: x.reps != null ? x.reps : null,
-				duration_seconds:
-					x.duration_seconds != null ? x.duration_seconds : null,
-				rest_seconds:
-					x.restSeconds != null
-						? x.restSeconds
-						: x.rest_seconds != null
-							? x.rest_seconds
-							: null,
-				notes: x.notes || null,
-			};
-		});
-		var warm = d.warmUp
-			? [
-					{
-						name: heName(d.warmUp),
-						id: d.warmUp,
-						sets: 1,
-						reps: null,
-						duration_seconds: 180,
-						rest_seconds: null,
-						notes: null,
-					},
-				]
-			: [];
-		var cool = d.coolDown
-			? [
-					{
-						name: heName(d.coolDown),
-						id: d.coolDown,
-						sets: 1,
-						reps: null,
-						duration_seconds: 180,
-						rest_seconds: null,
-						notes: null,
-					},
-				]
-			: [];
-		// The Main phase lasts as long as its sets and rests: a beginner's four
-		// 3×8-12 exercises take about 14 minutes and an advanced strength day's
-		// six 4×4-6 with 2-minute rests about 42, so the trainee page and the
-		// print sheet do not promise «45 דקות» for either.
-		var mainSeconds = mainEx.reduce(function (a, ex) {
-			return a + draftExerciseSeconds(ex);
-		}, 0);
-		var phases = [
-			{ name: "Warm-up", duration_minutes: 5, exercises: warm },
+	function exerciseRestSeconds(x) {
+		if (x.restSeconds != null) return x.restSeconds;
+		return x.rest_seconds != null ? x.rest_seconds : null;
+	}
+
+	function toMainPhaseExercise(x) {
+		return {
+			name: heName(x.name),
+			id: x.id || x.name,
+			sets: x.sets != null ? x.sets : null,
+			reps: x.reps != null ? x.reps : null,
+			duration_seconds: x.duration_seconds != null ? x.duration_seconds : null,
+			rest_seconds: exerciseRestSeconds(x),
+			notes: x.notes || null,
+		};
+	}
+
+	function toTimedBlockExercises(name) {
+		if (!name) return [];
+		return [
 			{
-				name: "Main",
-				duration_minutes: Math.round(mainSeconds / 60),
-				exercises: mainEx,
+				name: heName(name),
+				id: name,
+				sets: 1,
+				reps: null,
+				duration_seconds: 180,
+				rest_seconds: null,
+				notes: null,
 			},
-			{ name: "Cool-down", duration_minutes: 5, exercises: cool },
 		];
+	}
+
+	function buildWorkoutEnvelope(d, meta, phases, duration) {
 		return {
 			title: d.title || "אימון " + (d.day || ""),
-			duration_minutes: phasesMinutes(phases),
+			duration_minutes: duration,
 			participants: 1,
 			equipment: meta.equipment || [],
 			intensity: meta.intensity || "medium",
@@ -1632,23 +1626,56 @@
 		};
 	}
 
+	function toPhasesWorkout(d, meta) {
+		meta = meta || {};
+		if (d && Array.isArray(d.phases) && d.phases.length) {
+			var existingDur = d.duration_minutes || phasesMinutes(d.phases) || 45;
+			return buildWorkoutEnvelope(d, meta, d.phases, existingDur);
+		}
+		var mainEx = (d.exercises || []).map(toMainPhaseExercise);
+		var mainSeconds = mainEx.reduce(function (a, ex) {
+			return a + draftExerciseSeconds(ex);
+		}, 0);
+		var phases = [
+			{
+				name: "Warm-up",
+				duration_minutes: 5,
+				exercises: toTimedBlockExercises(d.warmUp),
+			},
+			{
+				name: "Main",
+				duration_minutes: Math.round(mainSeconds / 60),
+				exercises: mainEx,
+			},
+			{
+				name: "Cool-down",
+				duration_minutes: 5,
+				exercises: toTimedBlockExercises(d.coolDown),
+			},
+		];
+		return buildWorkoutEnvelope(d, meta, phases, phasesMinutes(phases));
+	}
+
 	function phasesMinutes(phases) {
 		return (phases || []).reduce(function (a, ph) {
 			return a + (Number(ph && ph.duration_minutes) || 0);
 		}, 0);
 	}
 
+	function singleSetVolume(set) {
+		if (!set || typeof set !== "object") return 0;
+		if (typeof set.reps !== "number" || typeof set.weightKg !== "number") {
+			return 0;
+		}
+		if (!(set.reps > 0) || !(set.weightKg > 0)) return 0;
+		return set.reps * set.weightKg;
+	}
+
 	function workoutVolume(sets) {
 		if (!Array.isArray(sets)) return 0;
 		var total = 0;
-		var i, set;
-		for (i = 0; i < sets.length; i++) {
-			set = sets[i];
-			if (!set || typeof set !== "object") continue;
-			if (typeof set.reps !== "number" || typeof set.weightKg !== "number")
-				continue;
-			if (!(set.reps > 0) || !(set.weightKg > 0)) continue;
-			total += set.reps * set.weightKg;
+		for (var i = 0; i < sets.length; i++) {
+			total += singleSetVolume(sets[i]);
 		}
 		return Math.round(total * 10) / 10;
 	}
@@ -1673,6 +1700,33 @@
 		return new TextDecoder().decode(bytes);
 	}
 
+	function compactGroupPlan(g) {
+		if (!g) return null;
+		return {
+			s: g.stations || 1,
+			p: g.per_station || 1,
+			h: g.he || "",
+		};
+	}
+
+	function compactExerciseRow(ex) {
+		var row = { n: ex.name };
+		if (ex.id) row.id = ex.id;
+		if (ex.sets != null) row.s = ex.sets;
+		if (ex.reps != null) row.r = ex.reps;
+		if (ex.duration_seconds != null) row.ds = ex.duration_seconds;
+		if (ex.rest_seconds != null) row.rs = ex.rest_seconds;
+		if (ex.notes != null && ex.notes !== "") row.no = ex.notes;
+		return row;
+	}
+
+	function compactPlanPhase(ph) {
+		return {
+			n: ph.name,
+			e: (ph.exercises || []).map(compactExerciseRow),
+		};
+	}
+
 	function compactPlan(w) {
 		w = w || {};
 		return {
@@ -1681,28 +1735,37 @@
 			i: w.intensity || null,
 			c: w.participants || 1,
 			q: w.equipment || [],
-			g: w.group_plan
-				? {
-						s: w.group_plan.stations || 1,
-						p: w.group_plan.per_station || 1,
-						h: w.group_plan.he || "",
-					}
-				: null,
-			p: (w.phases || []).map(function (ph) {
-				return {
-					n: ph.name,
-					e: (ph.exercises || []).map(function (ex) {
-						var row = { n: ex.name };
-						if (ex.id) row.id = ex.id;
-						if (ex.sets != null) row.s = ex.sets;
-						if (ex.reps != null) row.r = ex.reps;
-						if (ex.duration_seconds != null) row.ds = ex.duration_seconds;
-						if (ex.rest_seconds != null) row.rs = ex.rest_seconds;
-						if (ex.notes != null && ex.notes !== "") row.no = ex.notes;
-						return row;
-					}),
-				};
-			}),
+			g: compactGroupPlan(w.group_plan),
+			p: (w.phases || []).map(compactPlanPhase),
+		};
+	}
+
+	function expandGroupPlan(g) {
+		if (!g) return null;
+		return {
+			stations: g.s || 1,
+			per_station: g.p || 1,
+			he: g.h || "",
+		};
+	}
+
+	function expandExerciseRow(ex) {
+		var hasNotes = ex.no != null && ex.no !== "";
+		return {
+			name: ex.n,
+			id: ex.id || null,
+			sets: ex.s != null ? ex.s : null,
+			reps: ex.r != null ? ex.r : null,
+			duration_seconds: ex.ds != null ? ex.ds : null,
+			rest_seconds: ex.rs != null ? ex.rs : null,
+			notes: hasNotes ? ex.no : null,
+		};
+	}
+
+	function expandPlanPhase(ph) {
+		return {
+			name: ph.n,
+			exercises: (ph.e || []).map(expandExerciseRow),
 		};
 	}
 
@@ -1714,25 +1777,8 @@
 			intensity: c.i || null,
 			participants: c.c || 1,
 			equipment: c.q || [],
-			group_plan: c.g
-				? { stations: c.g.s || 1, per_station: c.g.p || 1, he: c.g.h || "" }
-				: null,
-			phases: (c.p || []).map(function (ph) {
-				return {
-					name: ph.n,
-					exercises: (ph.e || []).map(function (ex) {
-						return {
-							name: ex.n,
-							id: ex.id || null,
-							sets: ex.s != null ? ex.s : null,
-							reps: ex.r != null ? ex.r : null,
-							duration_seconds: ex.ds != null ? ex.ds : null,
-							rest_seconds: ex.rs != null ? ex.rs : null,
-							notes: ex.no != null && ex.no !== "" ? ex.no : null,
-						};
-					}),
-				};
-			}),
+			group_plan: expandGroupPlan(c.g),
+			phases: (c.p || []).map(expandPlanPhase),
 		};
 	}
 
@@ -1814,26 +1860,30 @@
 		);
 	}
 
+	function clearManualCopyBox(anchor) {
+		var host = anchor && anchor.parentNode;
+		if (!host || !host.querySelector) return;
+		var prev = host.querySelector(".th-manual-copy");
+		if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+	}
+
+	function insertManualCopyBox(anchor, position, text) {
+		if (!anchor || !anchor.insertAdjacentHTML) return;
+		anchor.insertAdjacentHTML(position || "afterend", manualCopyMarkup(text));
+	}
+
 	// Copy, or show the text for a manual copy next to `anchor`. onOk runs only after a real copy.
 	// A box left by an earlier refused copy is removed either way: after a later
 	// successful copy it would still show the old link (e.g. the plan before the
 	// dropdown changed) as if it were the one to send.
 	function copyOrShow(text, anchor, onOk, position) {
 		return copyText(text).then(function (r) {
-			var host = anchor && anchor.parentNode;
-			var prev =
-				host && host.querySelector && host.querySelector(".th-manual-copy");
-			if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+			clearManualCopyBox(anchor);
 			if (r.ok) {
 				if (onOk) onOk();
 				return r;
 			}
-			if (anchor && anchor.insertAdjacentHTML) {
-				anchor.insertAdjacentHTML(
-					position || "afterend",
-					manualCopyMarkup(text),
-				);
-			}
+			insertManualCopyBox(anchor, position, text);
 			return r;
 		});
 	}
@@ -1856,23 +1906,30 @@
 		);
 	}
 
+	function extractHashToken(raw) {
+		if (raw.indexOf("TH.") === 0) return raw.slice(3);
+		if (raw.indexOf("p=") === 0) return raw.slice(2);
+		return null;
+	}
+
+	function decodeHashPayload(token) {
+		var data = JSON.parse(b64urlToUtf8(token));
+		if (!data || !data.p) return null;
+		return {
+			workout: expandPlan(data.p),
+			wa: data.wa || "",
+			name: data.n || "",
+			tid: data.tid || "",
+		};
+	}
+
 	function decodeHash(hash) {
-		var raw = String(hash || location.hash || "").replace(/^#/, "");
-		if (!raw) return null;
-		var token = raw;
-		var data;
-		if (raw.indexOf("TH.") === 0) token = raw.slice(3);
-		else if (raw.indexOf("p=") === 0) token = raw.slice(2);
-		else return null;
+		var source = hash || location.hash || "";
+		var raw = String(source).replace(/^#/, "");
+		var token = raw ? extractHashToken(raw) : null;
+		if (!token) return null;
 		try {
-			data = JSON.parse(b64urlToUtf8(token));
-			if (!data || !data.p) return null;
-			return {
-				workout: expandPlan(data.p),
-				wa: data.wa || "",
-				name: data.n || "",
-				tid: data.tid || "",
-			};
+			return decodeHashPayload(token);
 		} catch (e) {
 			return null;
 		}
@@ -1965,137 +2022,147 @@
 		for (pos = size - 7; res.length < n; pos -= step) res.splice(1, 0, pos);
 		return res;
 	}
-	function qrPenalty(m, size) {
-		var p = 0,
-			x,
-			y,
-			dark = 0,
-			c;
-		function lines(get) {
-			var a, b, run, s, v, pad, k;
-			for (a = 0; a < size; a++) {
-				run = 1;
-				s = "";
-				for (b = 0; b < size; b++) {
-					v = get(a, b);
-					s += v ? "1" : "0";
-					if (b > 0 && v === get(a, b - 1)) run++;
-					else {
-						if (run >= 5) p += run - 2;
-						run = 1;
-					}
-				}
+	function qrCountPattern(str, pat) {
+		var hits = 0;
+		var idx = str.indexOf(pat, 0);
+		while (idx !== -1) {
+			hits++;
+			idx = str.indexOf(pat, idx + 1);
+		}
+		return hits;
+	}
+
+	function qrSingleLinePenalty(size, readCell) {
+		var p = 0;
+		var run = 1;
+		var s = "";
+		for (var b = 0; b < size; b++) {
+			var v = readCell(b);
+			s += v ? "1" : "0";
+			if (b > 0 && v === readCell(b - 1)) {
+				run++;
+			} else {
 				if (run >= 5) p += run - 2;
-				pad = "0000" + s + "0000";
-				k = -1;
-				k = pad.indexOf("10111010000", k + 1);
-				while (k !== -1) {
-					p += 40;
-					k = pad.indexOf("10111010000", k + 1);
-				}
-				k = pad.indexOf("00001011101", 0);
-				while (k !== -1) {
-					p += 40;
-					k = pad.indexOf("00001011101", k + 1);
-				}
+				run = 1;
 			}
 		}
-		lines(function (a, b) {
-			return m[a][b];
-		});
-		lines(function (a, b) {
-			return m[b][a];
-		});
-		for (y = 0; y < size; y++) {
-			for (x = 0; x < size; x++) {
-				if (m[y][x]) dark++;
-				if (x < size - 1 && y < size - 1) {
-					c = m[y][x];
-					if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1])
-						p += 3;
-				}
-			}
-		}
-		var total = size * size;
-		p +=
-			Math.max(0, Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+		if (run >= 5) p += run - 2;
+		var pad = "0000" + s + "0000";
+		p += qrCountPattern(pad, "10111010000") * 40;
+		p += qrCountPattern(pad, "00001011101") * 40;
 		return p;
 	}
 
-	// Returns {version, ecl, size, modules[y][x] booleans} or null when the text
-	// is too long for any version.
-	function qrMatrix(text) {
-		var bytes = [];
-		var utf = unescape(encodeURIComponent(String(text || "")));
-		var i,
-			j,
-			pad,
-			byte,
-			dat,
-			ecc,
-			ay,
-			ax,
-			r,
-			vb,
-			on,
-			a,
-			b,
-			right,
-			vert,
-			x,
-			up,
-			y,
-			mk,
-			pen;
-		for (i = 0; i < utf.length; i++) bytes.push(utf.charCodeAt(i));
-		var ver = 0,
-			ecl = null;
-		["M", "L"].some(function (e) {
-			var v, bits;
-			for (v = 1; v <= 40; v++) {
-				bits = 4 + (v < 10 ? 8 : 16) + bytes.length * 8;
-				if (bits <= qrDataCodewords(v, e) * 8) {
-					ver = v;
-					ecl = e;
-					return true;
+	function qrLinesPenalty(size, get) {
+		var p = 0;
+		for (var a = 0; a < size; a++) {
+			p += qrSingleLinePenalty(size, function (b) {
+				return get(a, b);
+			});
+		}
+		return p;
+	}
+
+	function qrIsUniformBlock(m, x, y) {
+		var c = m[y][x];
+		if (c !== m[y][x + 1]) return false;
+		return c === m[y + 1][x] && c === m[y + 1][x + 1];
+	}
+
+	function qrBlockAndDarkStats(m, size) {
+		var p = 0;
+		var dark = 0;
+		for (var y = 0; y < size; y++) {
+			for (var x = 0; x < size; x++) {
+				if (m[y][x]) dark++;
+				if (x < size - 1 && y < size - 1 && qrIsUniformBlock(m, x, y)) {
+					p += 3;
 				}
 			}
-			return false;
-		});
-		if (!ver) return null;
-		var cap = qrDataCodewords(ver, ecl) * 8;
-		var bb = [];
-		function put(val, len) {
-			var k;
-			for (k = len - 1; k >= 0; k--) bb.push((val >>> k) & 1);
 		}
-		put(4, 4);
-		put(bytes.length, ver < 10 ? 8 : 16);
-		bytes.forEach(function (b) {
-			put(b, 8);
+		return { penalty: p, dark: dark };
+	}
+
+	function qrPenalty(m, size) {
+		var p = qrLinesPenalty(size, function (a, b) {
+			return m[a][b];
 		});
-		put(0, Math.min(4, cap - bb.length));
-		put(0, (8 - (bb.length % 8)) % 8);
-		for (pad = 0xec; bb.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
+		p += qrLinesPenalty(size, function (a, b) {
+			return m[b][a];
+		});
+		var stats = qrBlockAndDarkStats(m, size);
+		var total = size * size;
+		var balance =
+			Math.max(0, Math.ceil(Math.abs(stats.dark * 20 - total * 10) / total) - 1) *
+			10;
+		return p + stats.penalty + balance;
+	}
+
+	function qrUtf8Bytes(text) {
+		var utf = unescape(encodeURIComponent(String(text || "")));
+		var bytes = [];
+		for (var i = 0; i < utf.length; i++) bytes.push(utf.charCodeAt(i));
+		return bytes;
+	}
+
+	function qrPickVersionForEcl(byteLen, ecl) {
+		for (var v = 1; v <= 40; v++) {
+			var bits = 4 + (v < 10 ? 8 : 16) + byteLen * 8;
+			if (bits <= qrDataCodewords(v, ecl) * 8) return { ver: v, ecl: ecl };
+		}
+		return null;
+	}
+
+	function qrPickVersion(byteLen) {
+		return (
+			qrPickVersionForEcl(byteLen, "M") || qrPickVersionForEcl(byteLen, "L")
+		);
+	}
+
+	function qrPushBits(bb, val, len) {
+		for (var k = len - 1; k >= 0; k--) bb.push((val >>> k) & 1);
+	}
+
+	function qrBitsToBytes(bb) {
 		var data = [];
-		for (i = 0; i < bb.length; i += 8) {
-			byte = 0;
-			for (j = 0; j < 8; j++) byte = (byte << 1) | bb[i + j];
+		for (var i = 0; i < bb.length; i += 8) {
+			var byte = 0;
+			for (var j = 0; j < 8; j++) byte = (byte << 1) | bb[i + j];
 			data.push(byte);
 		}
-		// Split into blocks, add Reed-Solomon, interleave.
-		var nb = QR_BLOCKS[ecl][ver],
-			eccLen = QR_ECC[ecl][ver];
+		return data;
+	}
+
+	function qrEncodeBytes(bytes, ver, ecl) {
+		var cap = qrDataCodewords(ver, ecl) * 8;
+		var bb = [];
+		qrPushBits(bb, 4, 4);
+		qrPushBits(bb, bytes.length, ver < 10 ? 8 : 16);
+		bytes.forEach(function (b) {
+			qrPushBits(bb, b, 8);
+		});
+		qrPushBits(bb, 0, Math.min(4, cap - bb.length));
+		qrPushBits(bb, 0, (8 - (bb.length % 8)) % 8);
+		for (var pad = 0xec; bb.length < cap; pad ^= 0xec ^ 0x11) {
+			qrPushBits(bb, pad, 8);
+		}
+		return qrBitsToBytes(bb);
+	}
+
+	function qrInterleaveBlocks(data, ver, ecl) {
+		var nb = QR_BLOCKS[ecl][ver];
+		var eccLen = QR_ECC[ecl][ver];
 		var raw = Math.floor(qrRawModules(ver) / 8);
-		var nShort = nb - (raw % nb),
-			shortLen = Math.floor(raw / nb);
-		var div = rsDivisor(eccLen),
-			blocks = [],
-			k = 0;
+		var nShort = nb - (raw % nb);
+		var shortLen = Math.floor(raw / nb);
+		var div = rsDivisor(eccLen);
+		var blocks = [];
+		var k = 0;
+		var i, j;
 		for (i = 0; i < nb; i++) {
-			dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
+			var dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
 			k += dat.length;
-			ecc = rsRemainder(dat, div);
+			var ecc = rsRemainder(dat, div);
 			if (i < nShort) dat.push(0);
 			blocks.push(dat.concat(ecc));
 		}
@@ -2105,151 +2172,212 @@
 				if (i !== shortLen - eccLen || j >= nShort) words.push(blocks[j][i]);
 			}
 		}
-		var size = ver * 4 + 17,
-			mod = [],
-			fn = [];
-		for (i = 0; i < size; i++) {
+		return words;
+	}
+
+	function qrCreateGrid(size) {
+		var mod = [];
+		var fn = [];
+		for (var i = 0; i < size; i++) {
 			mod.push(new Array(size).fill(false));
 			fn.push(new Array(size).fill(false));
 		}
-		function setFn(x, y, d) {
-			mod[y][x] = d;
-			fn[y][x] = true;
+		return {
+			size: size,
+			mod: mod,
+			fn: fn,
+			setFn: function (x, y, d) {
+				mod[y][x] = d;
+				fn[y][x] = true;
+			},
+		};
+	}
+
+	function qrDrawFinderAt(grid, cx, cy) {
+		for (var dy = -4; dy <= 4; dy++) {
+			for (var dx = -4; dx <= 4; dx++) {
+				var xx = cx + dx;
+				var yy = cy + dy;
+				if (xx < 0 || xx >= grid.size || yy < 0 || yy >= grid.size) continue;
+				var d = Math.max(Math.abs(dx), Math.abs(dy));
+				grid.setFn(xx, yy, d !== 2 && d !== 4);
+			}
 		}
-		for (i = 0; i < size; i++) {
-			setFn(6, i, i % 2 === 0);
-			setFn(i, 6, i % 2 === 0);
+	}
+
+	function qrDrawFinderAndTiming(grid) {
+		var size = grid.size;
+		for (var i = 0; i < size; i++) {
+			grid.setFn(6, i, i % 2 === 0);
+			grid.setFn(i, 6, i % 2 === 0);
 		}
-		[
-			[3, 3],
-			[size - 4, 3],
-			[3, size - 4],
-		].forEach(function (c) {
-			var dy, dx, d, xx, yy;
-			for (dy = -4; dy <= 4; dy++) {
-				for (dx = -4; dx <= 4; dx++) {
-					d = Math.max(Math.abs(dx), Math.abs(dy));
-					xx = c[0] + dx;
-					yy = c[1] + dy;
-					if (xx >= 0 && xx < size && yy >= 0 && yy < size)
-						setFn(xx, yy, d !== 2 && d !== 4);
+		qrDrawFinderAt(grid, 3, 3);
+		qrDrawFinderAt(grid, size - 4, 3);
+		qrDrawFinderAt(grid, 3, size - 4);
+	}
+
+	function qrIsCornerAlign(i, j, na) {
+		if (i === 0 && j === 0) return true;
+		if (i === 0 && j === na - 1) return true;
+		return i === na - 1 && j === 0;
+	}
+
+	function qrDrawAlignSquare(grid, cx, cy) {
+		for (var ay = -2; ay <= 2; ay++) {
+			for (var ax = -2; ax <= 2; ax++) {
+				grid.setFn(
+					cx + ax,
+					cy + ay,
+					Math.max(Math.abs(ax), Math.abs(ay)) !== 1,
+				);
+			}
+		}
+	}
+
+	function qrDrawAlignmentPatterns(grid, ver) {
+		var al = qrAlignPositions(ver, grid.size);
+		var na = al.length;
+		for (var i = 0; i < na; i++) {
+			for (var j = 0; j < na; j++) {
+				if (!qrIsCornerAlign(i, j, na)) {
+					qrDrawAlignSquare(grid, al[i], al[j]);
 				}
 			}
-		});
-		var al = qrAlignPositions(ver, size),
-			na = al.length;
-		for (i = 0; i < na; i++) {
-			for (j = 0; j < na; j++) {
-				if (
-					(i === 0 && j === 0) ||
-					(i === 0 && j === na - 1) ||
-					(i === na - 1 && j === 0)
-				)
-					continue;
-				for (ay = -2; ay <= 2; ay++) {
-					for (ax = -2; ax <= 2; ax++)
-						setFn(
-							al[i] + ax,
-							al[j] + ay,
-							Math.max(Math.abs(ax), Math.abs(ay)) !== 1,
-						);
-				}
-			}
 		}
-		function formatBits(mask) {
-			var d = ((ecl === "L" ? 1 : 0) << 3) | mask,
-				r = d,
-				q;
-			for (q = 0; q < 10; q++) r = (r << 1) ^ ((r >>> 9) * 0x537);
-			var bits = ((d << 10) | r) ^ 0x5412;
-			function bit(n) {
-				return ((bits >>> n) & 1) !== 0;
-			}
-			for (q = 0; q <= 5; q++) setFn(8, q, bit(q));
-			setFn(8, 7, bit(6));
-			setFn(8, 8, bit(7));
-			setFn(7, 8, bit(8));
-			for (q = 9; q < 15; q++) setFn(14 - q, 8, bit(q));
-			for (q = 0; q < 8; q++) setFn(size - 1 - q, 8, bit(q));
-			for (q = 8; q < 15; q++) setFn(8, size - 15 + q, bit(q));
-			setFn(8, size - 8, true);
+	}
+
+	function qrDrawFormatBits(grid, ecl, mask) {
+		var d = ((ecl === "L" ? 1 : 0) << 3) | mask;
+		var r = d;
+		var q;
+		for (q = 0; q < 10; q++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+		var bits = ((d << 10) | r) ^ 0x5412;
+		function bit(n) {
+			return ((bits >>> n) & 1) !== 0;
 		}
-		formatBits(0);
-		if (ver >= 7) {
-			r = ver;
-			for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25);
-			vb = (ver << 12) | r;
-			for (i = 0; i < 18; i++) {
-				on = ((vb >>> i) & 1) !== 0;
-				a = size - 11 + (i % 3);
-				b = Math.floor(i / 3);
-				setFn(a, b, on);
-				setFn(b, a, on);
-			}
+		for (q = 0; q <= 5; q++) grid.setFn(8, q, bit(q));
+		grid.setFn(8, 7, bit(6));
+		grid.setFn(8, 8, bit(7));
+		grid.setFn(7, 8, bit(8));
+		for (q = 9; q < 15; q++) grid.setFn(14 - q, 8, bit(q));
+		for (q = 0; q < 8; q++) grid.setFn(grid.size - 1 - q, 8, bit(q));
+		for (q = 8; q < 15; q++) grid.setFn(8, grid.size - 15 + q, bit(q));
+		grid.setFn(8, grid.size - 8, true);
+	}
+
+	function qrDrawVersionBits(grid, ver) {
+		if (ver < 7) return;
+		var r = ver;
+		var i;
+		for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25);
+		var vb = (ver << 12) | r;
+		for (i = 0; i < 18; i++) {
+			var on = ((vb >>> i) & 1) !== 0;
+			var a = grid.size - 11 + (i % 3);
+			var b = Math.floor(i / 3);
+			grid.setFn(a, b, on);
+			grid.setFn(b, a, on);
 		}
+	}
+
+	function qrPlaceDataWords(grid, words) {
+		var size = grid.size;
+		var totalBits = words.length * 8;
 		var bi = 0;
-		for (right = size - 1; right >= 1; right -= 2) {
+		for (var right = size - 1; right >= 1; right -= 2) {
 			if (right === 6) right = 5;
-			for (vert = 0; vert < size; vert++) {
-				for (j = 0; j < 2; j++) {
-					x = right - j;
-					up = ((right + 1) & 2) === 0;
-					y = up ? size - 1 - vert : vert;
-					if (!fn[y][x] && bi < words.length * 8) {
-						mod[y][x] = ((words[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0;
+			var up = ((right + 1) & 2) === 0;
+			for (var vert = 0; vert < size; vert++) {
+				var y = up ? size - 1 - vert : vert;
+				for (var j = 0; j < 2; j++) {
+					var x = right - j;
+					if (!grid.fn[y][x] && bi < totalBits) {
+						grid.mod[y][x] = ((words[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0;
 						bi++;
 					}
 				}
 			}
 		}
-		function applyMask(mask) {
-			var yy, xx, inv;
-			for (yy = 0; yy < size; yy++) {
-				for (xx = 0; xx < size; xx++) {
-					switch (mask) {
-						case 0:
-							inv = (xx + yy) % 2 === 0;
-							break;
-						case 1:
-							inv = yy % 2 === 0;
-							break;
-						case 2:
-							inv = xx % 3 === 0;
-							break;
-						case 3:
-							inv = (xx + yy) % 3 === 0;
-							break;
-						case 4:
-							inv = (Math.floor(xx / 3) + Math.floor(yy / 2)) % 2 === 0;
-							break;
-						case 5:
-							inv = ((xx * yy) % 2) + ((xx * yy) % 3) === 0;
-							break;
-						case 6:
-							inv = (((xx * yy) % 2) + ((xx * yy) % 3)) % 2 === 0;
-							break;
-						default:
-							inv = (((xx + yy) % 2) + ((xx * yy) % 3)) % 2 === 0;
-					}
-					if (inv && !fn[yy][xx]) mod[yy][xx] = !mod[yy][xx];
+	}
+
+	var QR_MASK_FNS = [
+		function (x, y) {
+			return (x + y) % 2 === 0;
+		},
+		function (x, y) {
+			return y % 2 === 0;
+		},
+		function (x) {
+			return x % 3 === 0;
+		},
+		function (x, y) {
+			return (x + y) % 3 === 0;
+		},
+		function (x, y) {
+			return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+		},
+		function (x, y) {
+			return ((x * y) % 2) + ((x * y) % 3) === 0;
+		},
+		function (x, y) {
+			return (((x * y) % 2) + ((x * y) % 3)) % 2 === 0;
+		},
+		function (x, y) {
+			return (((x + y) % 2) + ((x * y) % 3)) % 2 === 0;
+		},
+	];
+
+	function qrApplyMask(grid, mask) {
+		var test = QR_MASK_FNS[mask] || QR_MASK_FNS[7];
+		for (var yy = 0; yy < grid.size; yy++) {
+			for (var xx = 0; xx < grid.size; xx++) {
+				if (!grid.fn[yy][xx] && test(xx, yy)) {
+					grid.mod[yy][xx] = !grid.mod[yy][xx];
 				}
 			}
 		}
-		var best = 0,
-			bestP = Infinity;
-		for (mk = 0; mk < 8; mk++) {
-			applyMask(mk);
-			formatBits(mk);
-			pen = qrPenalty(mod, size);
+	}
+
+	function qrChooseBestMask(grid, ecl) {
+		var best = 0;
+		var bestP = Infinity;
+		for (var mk = 0; mk < 8; mk++) {
+			qrApplyMask(grid, mk);
+			qrDrawFormatBits(grid, ecl, mk);
+			var pen = qrPenalty(grid.mod, grid.size);
 			if (pen < bestP) {
 				bestP = pen;
 				best = mk;
 			}
-			applyMask(mk);
+			qrApplyMask(grid, mk);
 		}
-		applyMask(best);
-		formatBits(best);
-		return { version: ver, ecl: ecl, size: size, mask: best, modules: mod };
+		return best;
+	}
+
+	// Returns {version, ecl, size, modules[y][x] booleans} or null when the text
+	// is too long for any version.
+	function qrMatrix(text) {
+		var bytes = qrUtf8Bytes(text);
+		var spec = qrPickVersion(bytes.length);
+		if (!spec) return null;
+		var data = qrEncodeBytes(bytes, spec.ver, spec.ecl);
+		var words = qrInterleaveBlocks(data, spec.ver, spec.ecl);
+		var grid = qrCreateGrid(spec.ver * 4 + 17);
+		qrDrawFinderAndTiming(grid);
+		qrDrawAlignmentPatterns(grid, spec.ver);
+		qrDrawFormatBits(grid, spec.ecl, 0);
+		qrDrawVersionBits(grid, spec.ver);
+		qrPlaceDataWords(grid, words);
+		var best = qrChooseBestMask(grid, spec.ecl);
+		qrApplyMask(grid, best);
+		qrDrawFormatBits(grid, spec.ecl, best);
+		return {
+			version: spec.ver,
+			ecl: spec.ecl,
+			size: grid.size,
+			mask: best,
+			modules: grid.mod,
+		};
 	}
 
 	// SVG with a 4-module quiet zone, dark on white so phone cameras read it on a dark page.
@@ -2298,42 +2426,57 @@
 		);
 	}
 
+	function valOrDefault(val, fallback) {
+		return val != null ? val : fallback;
+	}
+
+	function pickNumericField(primary, fallback) {
+		var raw = primary != null ? primary : fallback;
+		return Number(raw) || 0;
+	}
+
 	function encodeResult(result) {
-		result = result || {};
+		var r = result || {};
 		var payload = {
 			v: 1,
-			n: result.name || "",
-			t: result.title || "",
-			at: result.doneAt || new Date().toISOString(),
-			m: result.minutes != null ? result.minutes : 0,
-			e: result.exercises != null ? result.exercises : 0,
-			s: result.sets != null ? result.sets : 0,
-			sk: result.skipped != null ? result.skipped : 0,
-			tid: result.tid || "",
-			rpe: result.rpe != null ? result.rpe : null,
-			pl: result.plan || null,
+			n: r.name || "",
+			t: r.title || "",
+			at: r.doneAt || new Date().toISOString(),
+			m: valOrDefault(r.minutes, 0),
+			e: valOrDefault(r.exercises, 0),
+			s: valOrDefault(r.sets, 0),
+			sk: valOrDefault(r.skipped, 0),
+			tid: r.tid || "",
+			rpe: valOrDefault(r.rpe, null),
+			pl: r.plan || null,
 		};
 		// Optional per-exercise detail, added later. Old readers ignore «x», and a
 		// code without it decodes to an empty log, so old and new codes both import.
-		var x = compactExerciseLog(result.log);
+		var x = compactExerciseLog(r.log);
 		if (x.length) payload.x = x;
 		return "TH1." + utf8ToB64url(JSON.stringify(payload));
+	}
+
+	function firstNonEmpty(a, b, fallback) {
+		if (a) return a;
+		if (b) return b;
+		return fallback;
 	}
 
 	function normalizeResult(obj) {
 		if (!obj || typeof obj !== "object") return null;
 		return {
 			v: 1,
-			name: obj.n || obj.name || "",
-			title: obj.t || obj.title || "אימון",
-			doneAt: obj.at || obj.doneAt || new Date().toISOString(),
-			minutes: Number(obj.m != null ? obj.m : obj.minutes) || 0,
-			exercises: Number(obj.e != null ? obj.e : obj.exercises) || 0,
-			sets: Number(obj.s != null ? obj.s : obj.sets) || 0,
-			skipped: Number(obj.sk != null ? obj.sk : obj.skipped) || 0,
+			name: firstNonEmpty(obj.n, obj.name, ""),
+			title: firstNonEmpty(obj.t, obj.title, "אימון"),
+			doneAt: firstNonEmpty(obj.at, obj.doneAt, new Date().toISOString()),
+			minutes: pickNumericField(obj.m, obj.minutes),
+			exercises: pickNumericField(obj.e, obj.exercises),
+			sets: pickNumericField(obj.s, obj.sets),
+			skipped: pickNumericField(obj.sk, obj.skipped),
 			tid: obj.tid || "",
 			rpe: obj.rpe != null ? Number(obj.rpe) : null,
-			plan: obj.pl || obj.plan || null,
+			plan: firstNonEmpty(obj.pl, obj.plan, null),
 			log: expandExerciseLog(obj.x || obj.log),
 		};
 	}
@@ -2341,65 +2484,75 @@
 	// log: [{id, sets:[{reps, weightKg}], rpe}] <-> x: [[id, [[reps, kg], ...], rpe]]
 	function cleanNum(v, max) {
 		var n = Number(v);
-		return isFinite(n) && n > 0 && n <= max ? Math.round(n * 10) / 10 : 0;
+		if (!isFinite(n) || n <= 0 || n > max) return 0;
+		return Math.round(n * 10) / 10;
 	}
+
+	function compactLogSet(st) {
+		var r = cleanNum(st && st.reps, 1000);
+		return r ? [r, cleanNum(st.weightKg, 1000)] : null;
+	}
+
+	function compactLogEntry(ex) {
+		if (!ex || !ex.id) return null;
+		var rawSets = Array.isArray(ex.sets) ? ex.sets : [];
+		var sets = rawSets.map(compactLogSet).filter(Boolean);
+		var rpe = cleanNum(ex.rpe, 10);
+		if (!sets.length && !rpe) return null;
+		return [String(ex.id).slice(0, 80), sets, rpe];
+	}
+
 	function compactExerciseLog(log) {
 		if (!Array.isArray(log)) return [];
-		return log
-			.map(function (ex) {
-				if (!ex || !ex.id) return null;
-				var sets = (Array.isArray(ex.sets) ? ex.sets : [])
-					.map(function (st) {
-						var r = cleanNum(st && st.reps, 1000);
-						return r ? [r, cleanNum(st.weightKg, 1000)] : null;
-					})
-					.filter(Boolean);
-				var rpe = cleanNum(ex.rpe, 10);
-				if (!sets.length && !rpe) return null;
-				return [String(ex.id).slice(0, 80), sets, rpe];
-			})
-			.filter(Boolean);
+		return log.map(compactLogEntry).filter(Boolean);
 	}
+
+	function expandLogSet(st) {
+		return {
+			reps: cleanNum(st && st[0], 1000),
+			weightKg: cleanNum(st && st[1], 1000),
+		};
+	}
+
+	function expandLogTuple(row) {
+		var rawSets = Array.isArray(row[1]) ? row[1] : [];
+		return {
+			id: String(row[0] || ""),
+			sets: rawSets.map(expandLogSet).filter(function (st) {
+				return st.reps;
+			}),
+			rpe: cleanNum(row[2], 10) || null,
+		};
+	}
+
+	function expandLogRow(row) {
+		if (Array.isArray(row)) return expandLogTuple(row);
+		if (row && row.id) {
+			return expandExerciseLog(compactExerciseLog([row]))[0] || null;
+		}
+		return null;
+	}
+
 	function expandExerciseLog(x) {
 		if (!Array.isArray(x)) return [];
-		return x
-			.map(function (row) {
-				if (Array.isArray(row)) {
-					return {
-						id: String(row[0] || ""),
-						sets: (Array.isArray(row[1]) ? row[1] : [])
-							.map(function (st) {
-								return {
-									reps: cleanNum(st && st[0], 1000),
-									weightKg: cleanNum(st && st[1], 1000),
-								};
-							})
-							.filter(function (st) {
-								return st.reps;
-							}),
-						rpe: cleanNum(row[2], 10) || null,
-					};
-				}
-				if (row && row.id)
-					return expandExerciseLog(compactExerciseLog([row]))[0] || null;
-				return null;
-			})
-			.filter(function (e) {
-				return e && e.id;
-			});
+		return x.map(expandLogRow).filter(function (e) {
+			return e && e.id;
+		});
+	}
+
+	function decodeRawJsonResult(text) {
+		try {
+			var obj = JSON.parse(String(text || "").trim());
+			var looksValid = Boolean(obj && (obj.v === 1 || obj.at || obj.t));
+			return looksValid ? normalizeResult(obj) : null;
+		} catch (e) {
+			return null;
+		}
 	}
 
 	function decodeResult(text) {
 		var m = String(text || "").match(/TH1\.[A-Za-z0-9_-]+/);
-		var obj;
-		if (!m) {
-			try {
-				obj = JSON.parse(String(text || "").trim());
-				if (obj && (obj.v === 1 || obj.at || obj.t))
-					return normalizeResult(obj);
-			} catch (e) {}
-			return null;
-		}
+		if (!m) return decodeRawJsonResult(text);
 		try {
 			return normalizeResult(JSON.parse(b64urlToUtf8(m[0].slice(4))));
 		} catch (e) {
@@ -2407,7 +2560,7 @@
 		}
 	}
 
-	function waShareUrl(phone, message) {
+	function normalizeWaPhone(phone) {
 		var digits = String(phone || "").replace(/\D/g, "");
 		// «00972…» is the dialled international prefix, and «+972-050-…» keeps the
 		// trunk 0 after the country code; wa.me wants neither.
@@ -2415,7 +2568,11 @@
 		if (intl.charAt(0) === "0") intl = "972" + intl.slice(1);
 		if (intl.indexOf("9720") === 0) intl = "972" + intl.slice(4);
 		else if (intl.length === 9 && intl.charAt(0) === "5") intl = "972" + intl;
-		if (intl && !/^\d{8,15}$/.test(intl)) intl = "";
+		return /^\d{8,15}$/.test(intl) ? intl : "";
+	}
+
+	function waShareUrl(phone, message) {
+		var intl = normalizeWaPhone(phone);
 		var base = intl ? "https://wa.me/" + intl : "https://wa.me/";
 		return base + "?text=" + encodeURIComponent(message);
 	}
@@ -2494,60 +2651,65 @@
 		return fromSplit.length ? fromSplit : ["core"];
 	}
 
+	function preferMatching(list, predicate) {
+		var matched = list.filter(predicate);
+		return matched.length ? matched : list;
+	}
+
+	function hasReservedOtherTag(ex, audience) {
+		var reserved = ["kids", "sport", "partner"];
+		var tags = ex.tags || [];
+		return reserved.some(function (tag) {
+			return tag !== audience && tags.indexOf(tag) !== -1;
+		});
+	}
+
+	function filterByRequestedEquipment(list, equipment) {
+		var requested = (equipment || []).filter(function (eq) {
+			return eq && eq !== "none";
+		});
+		if (!requested.length) return list;
+		return preferMatching(list, function (ex) {
+			return (ex.equipment || []).some(function (eq) {
+				return requested.indexOf(eq) !== -1;
+			});
+		});
+	}
+
+	function applyClipPreference(list) {
+		// A clip outranks the program's own exercise only when one of them has a clip.
+		// When none of the slot's built-in exercises has a clip, they come first and
+		// the catalog drills fill in.
+		var builtins = list.filter(function (ex) {
+			return ex.builtin;
+		});
+		var builtinHasClip = builtins.some(function (ex) {
+			return ex.hasClip;
+		});
+		if (builtins.length && !builtinHasClip) return builtins;
+		return preferMatching(list, function (ex) {
+			return ex.hasClip;
+		});
+	}
+
 	function rankCandidates(candidates, opts) {
 		opts = opts || {};
 		var audience =
 			opts.audience === "kids" || opts.audience === "sport"
 				? opts.audience
 				: "";
-		var reservedTags = ["kids", "sport", "partner"];
-		var tagged, equipped, builtins, clipped;
 		var list = candidates.filter(function (ex) {
-			var tags = ex.tags || [];
-			return !reservedTags.some(function (tag) {
-				return tags.indexOf(tag) !== -1 && tag !== audience;
-			});
+			return !hasReservedOtherTag(ex, audience);
 		});
 		// Audience first: a kids plan with dumbbells or bands must keep its kids drills, and only
 		// then prefer the ones that use the chosen equipment.
 		if (audience) {
-			tagged = list.filter(function (ex) {
+			list = preferMatching(list, function (ex) {
 				return (ex.tags || []).indexOf(audience) !== -1;
 			});
-			if (tagged.length) list = tagged;
 		}
-		var requestedEquipment = (opts.equipment || []).filter(function (eq) {
-			return eq && eq !== "none";
-		});
-		if (requestedEquipment.length) {
-			equipped = list.filter(function (ex) {
-				return (ex.equipment || []).some(function (eq) {
-					return requestedEquipment.indexOf(eq) !== -1;
-				});
-			});
-			if (equipped.length) list = equipped;
-		}
-		if (opts.preferClips) {
-			// A clip outranks the program's own exercise only when one of them has a clip.
-			// The catalog has no squat, lunge or glute-bridge clip, so for legs the clipped
-			// candidates were all catalog drills tagged legs («מסירות דיוק», «תרגיל תגובה»,
-			// «פסים»): a bodyweight «רגליים» program had no squat at all. When none of the
-			// slot's built-in exercises has a clip, they come first and the drills fill in.
-			builtins = list.filter(function (ex) {
-				return ex.builtin;
-			});
-			clipped = list.filter(function (ex) {
-				return ex.hasClip;
-			});
-			if (
-				builtins.length &&
-				!builtins.some(function (ex) {
-					return ex.hasClip;
-				})
-			)
-				list = builtins;
-			else if (clipped.length) list = clipped;
-		}
+		list = filterByRequestedEquipment(list, opts.equipment);
+		if (opts.preferClips) list = applyClipPreference(list);
 		return list;
 	}
 
@@ -2573,188 +2735,158 @@
 		return related;
 	}
 
-	function pickExercises(dayIndex, muscles, pool, count, rx, notes, opts) {
-		opts = opts || {};
-		var used = {};
-		var t, tier, slot, misses, muscle, candidates, primary, pick, hold;
-		// Two catalog entries can play the same video (the «ילדים קונוסים אחד על אחד» clip
-		// is filed under two ids), so a day marks the clip as used too and the trainee
-		// never watches the same drill twice under two names.
-		var usedClips = {};
-		// A built-in id plays the catalog row its Hebrew name resolves to
-		// («romanian_deadlift_db» → yt_rdl_db), and a YouTube row has no file: keyed
-		// on the file alone, one day held «דדליפט רומני משקולות» and «דדליפט רומני עם
-		// משקולות», and the arm-circles warm-up came back in Main as «סיבובי ידיים».
-		function clipOf(id) {
-			var clip = catalog[id];
-			if (!(clip && isPlayable(clip)))
-				clip = findExercise({ id: id, name: HE_NAMES[id] });
-			if (!(clip && isPlayable(clip))) return "";
-			if (clip.file) return clip.file;
-			if (clip.youtubeId) return "yt:" + clip.youtubeId;
-			if (clip.drivePlayId || clip.driveId)
-				return "drive:" + (clip.drivePlayId || clip.driveId);
-			return "id:" + clip.id;
+	// A built-in id plays the catalog row its Hebrew name resolves to
+	// («romanian_deadlift_db» → yt_rdl_db), and a YouTube row has no file: keyed
+	// on the file alone, one day held duplicate drills or repeated the warm-up in Main.
+	function clipKeyOf(id) {
+		var clip = catalog[id];
+		if (!isPlayable(clip)) {
+			clip = findExercise({ id: id, name: HE_NAMES[id] });
 		}
+		if (!isPlayable(clip)) return "";
+		if (clip.file) return clip.file;
+		if (clip.youtubeId) return "yt:" + clip.youtubeId;
+		var drive = clip.drivePlayId || clip.driveId;
+		return drive ? "drive:" + drive : "id:" + clip.id;
+	}
+
+	function buildProgramExerciseRow(pickId, rx, notes) {
+		var hold = isHoldExercise(pickId);
+		return {
+			name: pickId,
+			sets: rx.sets,
+			reps: hold ? null : rx.reps,
+			duration_seconds: hold ? rx.hold : null,
+			restSeconds: rx.rest,
+			rest_seconds: rx.rest,
+			notes: notes,
+		};
+	}
+
+	function selectSlotCandidates(ctx, muscle) {
+		var available = ctx.pool.filter(function (ex) {
+			if (ctx.used[ex.id] || ctx.usedClips[clipKeyOf(ex.id)]) return false;
+			return !muscle || ex.muscles.indexOf(muscle) !== -1;
+		});
+		var ranked = rankCandidates(available, ctx.opts);
+		// A clip built for the slot's muscle (listed first) goes before a full-body
+		// clip that merely includes it; full-body clips still fill in when those run out.
+		if (!muscle) return ranked;
+		return preferMatching(ranked, function (ex) {
+			return ex.muscles[0] === muscle;
+		});
+	}
+
+	function fillExercisesFromTier(ctx, tier, exercises) {
+		if (tier && !tier.length) return;
+		var limit = tier ? tier.length : 1;
+		var slot = 0;
+		var misses = 0;
+		while (exercises.length < ctx.count && misses < limit) {
+			var muscle = tier ? tier[slot % tier.length] : null;
+			var candidates = selectSlotCandidates(ctx, muscle);
+			if (candidates.length) {
+				var pick = candidates[(ctx.dayIndex + slot) % candidates.length];
+				ctx.markUsed(pick.id);
+				exercises.push(buildProgramExerciseRow(pick.id, ctx.rx, ctx.notes));
+				misses = 0;
+			} else {
+				misses++;
+			}
+			slot++;
+		}
+	}
+
+	function pickExercises(spec) {
+		var opts = spec.opts || {};
+		var used = {};
+		var usedClips = {};
 		function markUsed(id) {
 			used[id] = true;
-			var file = clipOf(id);
+			var file = clipKeyOf(id);
 			if (file) usedClips[file] = true;
 		}
 		// The day's warm-up / cool-down drill is not also a Main exercise.
 		(opts.exclude || []).forEach(function (id) {
 			if (id) markUsed(id);
 		});
+		var ctx = {
+			dayIndex: spec.dayIndex,
+			pool: spec.pool,
+			count: spec.count,
+			rx: spec.rx,
+			notes: spec.notes,
+			opts: opts,
+			used: used,
+			usedClips: usedClips,
+			markUsed: markUsed,
+		};
 		var exercises = [];
-		// The requested muscles fill the day first. When they run dry (a bodyweight «גב»
-		// day has two back drills for four slots) the remaining slots take the muscles that
-		// share their split, so the day carries the number of exercises its level promises
-		// (weekly.html shows «N תרגילים באימון») instead of a two-drill program, and a «גב»
-		// program still never turns into squats. Before this the fallback added a single
-		// drill, and only to a day with no exercise at all.
-		var tiers = [muscles, relatedMuscles(muscles)];
-		for (t = 0; t < tiers.length && exercises.length < count; t++) {
-			tier = tiers[t];
-			if (tier && !tier.length) continue;
-			slot = 0;
-			misses = 0;
-			while (exercises.length < count && misses < (tier ? tier.length : 1)) {
-				muscle = tier ? tier[slot % tier.length] : null;
-				candidates = rankCandidates(
-					pool.filter(function (ex) {
-						return (
-							!used[ex.id] &&
-							!usedClips[clipOf(ex.id)] &&
-							(!muscle || ex.muscles.indexOf(muscle) !== -1)
-						);
-					}),
-					opts,
-				);
-				// A clip built for the slot's muscle (listed first) goes before a full-body
-				// clip that merely includes it: the band clips «גומיות התנגדות» and «עבודה עם
-				// גומייה» are tagged chest, back, legs, core, so a band «רגליים» day got four of
-				// them and none of «גומיות ארבע ראשי» / «גומיות ירכיים», and a band «ליבה» day
-				// never got «גומיות בטן». The full-body clips still fill in when those run out.
-				if (muscle) {
-					primary = candidates.filter(function (ex) {
-						return ex.muscles[0] === muscle;
-					});
-					if (primary.length) candidates = primary;
-				}
-				if (candidates.length) {
-					pick = candidates[(dayIndex + slot) % candidates.length];
-					markUsed(pick.id);
-					hold = isHoldExercise(pick.id);
-					exercises.push({
-						name: pick.id,
-						sets: rx.sets,
-						reps: hold ? null : rx.reps,
-						duration_seconds: hold ? rx.hold : null,
-						restSeconds: rx.rest,
-						rest_seconds: rx.rest,
-						notes: notes,
-					});
-					misses = 0;
-				} else {
-					misses++;
-				}
-				slot++;
-			}
+		var tiers = [spec.muscles, relatedMuscles(spec.muscles)];
+		for (var t = 0; t < tiers.length && exercises.length < spec.count; t++) {
+			fillExercisesFromTier(ctx, tiers[t], exercises);
 		}
 		return exercises;
 	}
 
-	function generateWorkoutProgram(
-		clientProfile,
-		programDuration,
-		workoutDaysPerWeek,
-	) {
-		clientProfile = clientProfile || {};
-		var safeAge = clamp(
-			clientProfile.age != null ? clientProfile.age : 18,
-			10,
-			120,
-		);
-		var age = clamp(safeAge, 18, 100);
-		var fitnessLevel =
-			["beginner", "intermediate", "advanced"].indexOf(
-				clientProfile.fitnessLevel,
-			) !== -1
-				? clientProfile.fitnessLevel
-				: "beginner";
-		var goals =
-			Array.isArray(clientProfile.goals) && clientProfile.goals.length
-				? clientProfile.goals
-				: ["general_fitness"];
-		var equipment = Array.isArray(clientProfile.availableEquipment)
-			? clientProfile.availableEquipment
-			: [];
-		var injuries = Array.isArray(clientProfile.injuries)
-			? clientProfile.injuries
-			: [];
-		if (injuries.indexOf("all") !== -1)
-			return { programId: generateId(), durationWeeks: 0, dailyWorkouts: [] };
+	function normalizeFitnessLevel(raw) {
+		var valid = ["beginner", "intermediate", "advanced"];
+		return valid.indexOf(raw) !== -1 ? raw : "beginner";
+	}
 
-		var targetMuscles = Array.isArray(clientProfile.targetMuscles)
-			? clientProfile.targetMuscles
-			: [];
-		var previousWorkouts = Math.max(
-			0,
-			clientProfile.previousWorkouts != null
-				? clientProfile.previousWorkouts
-				: 0,
-		);
-		var isNew = previousWorkouts < 5;
-		var duration = clamp(programDuration != null ? programDuration : 1, 1, 52);
-		var daysPerWeek = clamp(
-			workoutDaysPerWeek != null ? workoutDaysPerWeek : 1,
-			1,
-			7,
-		);
-		var totalDays = duration * daysPerWeek;
-		var isSenior = age > 60;
-		var injuredParts = injuries.filter(function (p) {
-			return BODY_PARTS.indexOf(p) !== -1;
-		});
-		var goalKey = normalizeGoal(goals[0]);
-		var rx = prescriptionFor(goalKey, isSenior);
-		var audience =
-			clientProfile.audience === "kids" || clientProfile.audience === "sport"
-				? clientProfile.audience
-				: "";
-		var fromCatalog = catalogAsPool();
-		var preferClips =
-			clientProfile.preferCatalog !== false && fromCatalog.length > 0;
+	function normalizeAudience(raw) {
+		return raw === "kids" || raw === "sport" ? raw : "";
+	}
+
+	function exerciseCountForLevel(isSenior, fitnessLevel) {
+		if (isSenior || fitnessLevel === "beginner") return 4;
+		return fitnessLevel === "advanced" ? 6 : 5;
+	}
+
+	function buildProgramNotes(isSenior, isNew) {
+		var parts = [];
+		if (isSenior) parts.push("עצימות נמוכה");
+		if (isNew) parts.push("דגש על טכניקה");
+		return parts.join(" · ");
+	}
+
+	function buildProgramMeta(equipment, goalKey, audience) {
+		var eqLabels =
+			equipment[0] === "none" ? ["משקל גוף"] : equipment.map(eqLabel);
+		return {
+			equipment: eqLabels,
+			intensity: goalKey === "strength" ? "high" : "medium",
+			tags: audience ? [goalKey, audience] : [goalKey],
+		};
+	}
+
+	function enrichBuiltinPoolEntry(ex, seenIds) {
+		var copy = {
+			id: ex.id,
+			muscles: ex.muscles,
+			equipment: ex.equipment,
+			builtin: true,
+		};
+		seenIds[ex.id] = true;
+		var direct = catalog[ex.id];
+		var directPlayable = Boolean(direct && isPlayable(direct));
+		var clip = directPlayable
+			? direct
+			: findExercise({ id: ex.id, name: HE_NAMES[ex.id] });
+		if (clip && isPlayable(clip)) {
+			copy.hasClip = true;
+			copy.tags = catalogTags(clip);
+			if (directPlayable && Array.isArray(direct.equipment) && direct.equipment.length) {
+				copy.equipment = direct.equipment;
+			}
+		}
+		return copy;
+	}
+
+	function buildFilteredProgramPool(fromCatalog, equipment, injuredParts) {
 		var seenIds = {};
 		var pool = PROGRAM_POOL.map(function (ex) {
-			var copy = {
-				id: ex.id,
-				muscles: ex.muscles,
-				equipment: ex.equipment,
-				builtin: true,
-			};
-			seenIds[ex.id] = true;
-			var direct = catalog[ex.id];
-			var clip =
-				direct && isPlayable(direct)
-					? direct
-					: findExercise({ id: ex.id, name: HE_NAMES[ex.id] });
-			if (clip && isPlayable(clip)) {
-				copy.hasClip = true;
-				copy.tags = catalogTags(clip);
-				// The trainee gets the catalog clip stored under this program id, so its
-				// equipment decides what the exercise needs: bodyweight_row plays «מתח אוסטרלי»
-				// on a bar, not a bodyweight row. An aliased YouTube row (goblet_squat →
-				// yt_goblet_squat) keeps the pool's equipment.
-				if (
-					direct &&
-					isPlayable(direct) &&
-					Array.isArray(direct.equipment) &&
-					direct.equipment.length
-				)
-					copy.equipment = direct.equipment;
-			}
-			return copy;
+			return enrichBuiltinPoolEntry(ex, seenIds);
 		});
 		fromCatalog.forEach(function (ex) {
 			if (!seenIds[ex.id]) {
@@ -2762,76 +2894,106 @@
 				seenIds[ex.id] = true;
 			}
 		});
-		pool = pool.filter(function (ex) {
+		return pool.filter(function (ex) {
 			if (!userCanDo(ex, equipment)) return false;
-			if (
-				ex.muscles.some(function (m) {
-					return injuredParts.indexOf(m) !== -1;
-				})
-			)
-				return false;
-			return true;
+			return !ex.muscles.some(function (m) {
+				return injuredParts.indexOf(m) !== -1;
+			});
 		});
-		// Exercise notes reach the trainee: workout-mode shows them under the
-		// exercise, the print sheet gets a notes column and the share link carries
-		// them. The whole app speaks Hebrew, so the notes do too.
-		var noteParts = [];
-		if (isSenior) noteParts.push("עצימות נמוכה");
-		if (isNew) noteParts.push("דגש על טכניקה");
-		var notes = noteParts.join(" · ");
-		var numExercises = isSenior
-			? 4
-			: fitnessLevel === "advanced"
-				? 6
-				: fitnessLevel === "beginner"
-					? 4
-					: 5;
-		var meta = {
-			equipment:
-				equipment[0] === "none"
-					? ["משקל גוף"]
-					: equipment.map(function (e) {
-							return eqLabel(e);
-						}),
-			intensity: goalKey === "strength" ? "high" : "medium",
-			tags: audience ? [goalKey, audience] : [goalKey],
+	}
+
+	function buildProgramConfig(clientProfile, programDuration, workoutDaysPerWeek) {
+		var p = clientProfile || {};
+		var safeAge = clamp(valOrDefault(p.age, 18), 10, 120);
+		var age = clamp(safeAge, 18, 100);
+		var fitnessLevel = normalizeFitnessLevel(p.fitnessLevel);
+		var goals =
+			Array.isArray(p.goals) && p.goals.length ? p.goals : ["general_fitness"];
+		var equipment = Array.isArray(p.availableEquipment)
+			? p.availableEquipment
+			: [];
+		var injuries = Array.isArray(p.injuries) ? p.injuries : [];
+		var targetMuscles = Array.isArray(p.targetMuscles) ? p.targetMuscles : [];
+		var isSenior = age > 60;
+		var isNew = Math.max(0, valOrDefault(p.previousWorkouts, 0)) < 5;
+		var goalKey = normalizeGoal(goals[0]);
+		var audience = normalizeAudience(p.audience);
+		var fromCatalog = catalogAsPool();
+		var injuredParts = injuries.filter(function (part) {
+			return BODY_PARTS.indexOf(part) !== -1;
+		});
+		return {
+			allInjured: injuries.indexOf("all") !== -1,
+			duration: clamp(valOrDefault(programDuration, 1), 1, 52),
+			daysPerWeek: clamp(valOrDefault(workoutDaysPerWeek, 1), 1, 7),
+			targetMuscles: targetMuscles,
+			injuredParts: injuredParts,
+			rx: prescriptionFor(goalKey, isSenior),
+			notes: buildProgramNotes(isSenior, isNew),
+			numExercises: exerciseCountForLevel(isSenior, fitnessLevel),
+			meta: buildProgramMeta(equipment, goalKey, audience),
+			pool: buildFilteredProgramPool(fromCatalog, equipment, injuredParts),
+			pickOpts: {
+				preferClips: p.preferCatalog !== false && fromCatalog.length > 0,
+				audience: audience,
+				equipment: equipment,
+			},
 		};
+	}
+
+	function buildProgramDay(d, cfg) {
+		var split = splitNameForDay(d, cfg.daysPerWeek);
+		var muscles = musclesForDay(
+			d,
+			cfg.daysPerWeek,
+			cfg.targetMuscles,
+			cfg.injuredParts,
+		);
+		var warmUp = WARM_UPS[d % WARM_UPS.length];
+		var coolDown = COOL_DOWNS[d % COOL_DOWNS.length];
+		var dayOpts = Object.assign({ exclude: [warmUp, coolDown] }, cfg.pickOpts);
+		var exercises = pickExercises({
+			dayIndex: d,
+			muscles: muscles,
+			pool: cfg.pool,
+			count: cfg.numExercises,
+			rx: cfg.rx,
+			notes: cfg.notes,
+			opts: dayOpts,
+		});
+		var day = {
+			day: d + 1,
+			split: cfg.targetMuscles.length ? "focus" : split,
+			warmUp: warmUp,
+			exercises: exercises,
+			coolDown: coolDown,
+		};
+		day.phases = toPhasesWorkout(day, cfg.meta).phases;
+		day.title = "אימון " + (d + 1);
+		return day;
+	}
+
+	function generateWorkoutProgram(
+		clientProfile,
+		programDuration,
+		workoutDaysPerWeek,
+	) {
+		var cfg = buildProgramConfig(
+			clientProfile,
+			programDuration,
+			workoutDaysPerWeek,
+		);
+		if (cfg.allInjured) {
+			return { programId: generateId(), durationWeeks: 0, dailyWorkouts: [] };
+		}
+		var totalDays = cfg.duration * cfg.daysPerWeek;
 		var dailyWorkouts = [];
-		var pickOpts = {
-			preferClips: preferClips,
-			audience: audience,
-			equipment: equipment,
-		};
-		var d, split, muscles, warmUp, coolDown, dayOpts, exercises, day;
-		for (d = 0; d < totalDays; d++) {
-			split = splitNameForDay(d, daysPerWeek);
-			muscles = musclesForDay(d, daysPerWeek, targetMuscles, injuredParts);
-			warmUp = WARM_UPS[d % WARM_UPS.length];
-			coolDown = COOL_DOWNS[d % COOL_DOWNS.length];
-			dayOpts = Object.assign({ exclude: [warmUp, coolDown] }, pickOpts);
-			exercises = pickExercises(
-				d,
-				muscles,
-				pool,
-				numExercises,
-				rx,
-				notes,
-				dayOpts,
-			);
-			day = {
-				day: d + 1,
-				split: targetMuscles.length ? "focus" : split,
-				warmUp: warmUp,
-				exercises: exercises,
-				coolDown: coolDown,
-			};
-			day.phases = toPhasesWorkout(day, meta).phases;
-			day.title = "אימון " + (d + 1);
-			dailyWorkouts.push(day);
+		for (var d = 0; d < totalDays; d++) {
+			dailyWorkouts.push(buildProgramDay(d, cfg));
 		}
 		return {
 			programId: generateId(),
-			durationWeeks: duration,
+			durationWeeks: cfg.duration,
 			dailyWorkouts: dailyWorkouts,
 		};
 	}
@@ -2857,21 +3019,22 @@
 			.toLowerCase();
 	}
 
+	var SPORT_EQUIPMENT = ["football", "basketball", "tennis-ball"];
+
+	function hasSportEquipment(eq) {
+		return SPORT_EQUIPMENT.some(function (item) {
+			return eq.indexOf(item) !== -1;
+		});
+	}
+
 	function catalogTags(entry) {
-		var blob = foldHe(
-			((entry && entry.he) || "") + " " + ((entry && entry.id) || ""),
-		);
+		var row = entry || {};
+		var blob = foldHe((row.he || "") + " " + (row.id || ""));
 		var tags = [];
 		if (/ילד/.test(blob)) tags.push("kids");
 		if (/זוג/.test(blob)) tags.push("partner");
-		var eq = (entry && entry.equipment) || [];
-		if (
-			eq.indexOf("football") !== -1 ||
-			eq.indexOf("basketball") !== -1 ||
-			eq.indexOf("tennis-ball") !== -1
-		) {
-			tags.push("sport");
-		}
+		var eq = row.equipment || [];
+		if (hasSportEquipment(eq)) tags.push("sport");
 		if (eq.indexOf("band") !== -1) tags.push("band");
 		if (eq.indexOf("cones") !== -1) tags.push("cones");
 		return tags;
@@ -2982,23 +3145,28 @@
 		return name.replace(/\.(mp4|webm|mov)$/i, "");
 	}
 
-	function searchBlob(e) {
-		var gear = (e.equipment || [])
+	function equipmentSearchText(e) {
+		return (e.equipment || [])
 			.map(function (eq) {
 				return EQ_LABELS[eq] || "";
 			})
 			.join(" ");
+	}
+
+	function aliasSearchText(e) {
+		var known = searchAliases()[e.id] || [];
+		return known.concat(e.aliases || []).join(" ");
+	}
+
+	function searchBlob(e) {
 		var primary = muscleLabel((e.muscles || [])[0] || "");
-		var aliases = (searchAliases()[e.id] || [])
-			.concat(e.aliases || [])
-			.join(" ");
 		return searchFold(
 			[
 				e.he,
 				e.id,
-				aliases,
+				aliasSearchText(e),
 				primary,
-				gear,
+				equipmentSearchText(e),
 				fileSearchText(e.file),
 				e.folder || "",
 				e.youtubeId || "",
@@ -3014,24 +3182,21 @@
 		return blob.replace(/\s+/g, "").indexOf(tightQ) !== -1;
 	}
 
+	function matchesCatalogFilters(e, opts, q) {
+		var muscles = e.muscles || [];
+		var equipment = e.equipment || [];
+		if (opts.muscle && muscles.indexOf(opts.muscle) === -1) return false;
+		if (opts.equipment && equipment.indexOf(opts.equipment) === -1) return false;
+		if (opts.level && e.level !== opts.level) return false;
+		if (opts.tag && catalogTags(e).indexOf(opts.tag) === -1) return false;
+		return !q || searchHit(searchBlob(e), q);
+	}
+
 	function filterCatalog(opts) {
 		opts = opts || {};
 		var q = searchFold(opts.q || "");
 		return catalogList().filter(function (e) {
-			if (opts.muscle && (e.muscles || []).indexOf(opts.muscle) === -1)
-				return false;
-			if (opts.equipment && (e.equipment || []).indexOf(opts.equipment) === -1)
-				return false;
-			if (opts.level && e.level !== opts.level) return false;
-			if (opts.tag && catalogTags(e).indexOf(opts.tag) === -1) return false;
-			if (q) {
-				// The gear words count too, as the «גומיות» chip does: two band clips are
-				// not named «גומיות» («עבודה עם גומייה»), so typing the word missed them.
-				// Aliases and the filename count as well: the Superman clip is stored as
-				// «גב תחתון» / id superman, so «סופרמן» has to hit HE_NAMES and NAME_ALIASES.
-				if (!searchHit(searchBlob(e), q)) return false;
-			}
-			return true;
+			return matchesCatalogFilters(e, opts, q);
 		});
 	}
 
@@ -3048,8 +3213,55 @@
 		if (e.source === "onedrive" && e.file) return 5;
 		if (e.driveId || e.source === "drive") return 4;
 		if (e.youtubeId || e.source === "youtube") return 3;
-		if (e.file) return 2;
-		return 1;
+		return e.file ? 2 : 1;
+	}
+
+	function isExactCatalogMatch(e, key, n, folded) {
+		if (normalizeName(e.he) === n) return true;
+		if (foldHe(key) === folded || foldHe(e.id) === folded) return true;
+		if (foldHe(e.he) === folded || aliasHit(e, n, folded)) return true;
+		return Boolean(HE_NAMES[key] && normalizeName(HE_NAMES[key]) === n);
+	}
+
+	function findExactCatalogHits(keys, n, folded) {
+		var hits = [];
+		var aliasId = NAME_ALIASES[n] || NAME_ALIASES[folded];
+		if (aliasId && catalog[aliasId]) hits.push(catalog[aliasId]);
+		for (var i = 0; i < keys.length; i++) {
+			var e = catalog[keys[i]];
+			if (e && isExactCatalogMatch(e, keys[i], n, folded)) hits.push(e);
+		}
+		return hits;
+	}
+
+	function isBetterFuzzyCandidate(cand, best) {
+		if (!best) return true;
+		if (cand.dist !== best.dist) return cand.dist < best.dist;
+		var prefDiff = sourcePref(cand.entry) - sourcePref(best.entry);
+		if (prefDiff !== 0) return prefDiff > 0;
+		return cand.queryInName && cand.len < best.len;
+	}
+
+	function findFuzzyCatalogHit(keys, n) {
+		var best = null;
+		for (var i = 0; i < keys.length; i++) {
+			var e = catalog[keys[i]];
+			if (!e) continue;
+			var he = normalizeName(e.he);
+			if (he.length < 3) continue;
+			var nameInQuery = n.indexOf(he) !== -1;
+			var queryInName = he.indexOf(n) !== -1;
+			if (!nameInQuery && !queryInName) continue;
+			// Short free-text like "שכיבות" prefers the closest catalog title.
+			var cand = {
+				entry: e,
+				len: he.length,
+				dist: Math.abs(he.length - n.length),
+				queryInName: queryInName,
+			};
+			if (isBetterFuzzyCandidate(cand, best)) best = cand;
+		}
+		return best ? best.entry : null;
 	}
 
 	function matchCatalog(name) {
@@ -3057,67 +3269,15 @@
 		var n = normalizeName(name);
 		if (!n) return null;
 		var folded = foldHe(name);
-		var hits = [];
-		var aliasId = NAME_ALIASES[n] || NAME_ALIASES[folded];
-		if (aliasId && catalog[aliasId]) hits.push(catalog[aliasId]);
 		var keys = Object.keys(catalog);
-		var i, e, he, e2, he2, nameInQuery, queryInName, dist, better;
-		for (i = 0; i < keys.length; i++) {
-			e = catalog[keys[i]];
-			if (!e) continue;
-			he = normalizeName(e.he);
-			if (
-				he === n ||
-				foldHe(keys[i]) === folded ||
-				foldHe(e.id) === folded ||
-				foldHe(e.he) === folded ||
-				aliasHit(e, n, folded)
-			) {
-				hits.push(e);
-			} else if (HE_NAMES[keys[i]] && normalizeName(HE_NAMES[keys[i]]) === n) {
-				hits.push(e);
-			}
-		}
+		var hits = findExactCatalogHits(keys, n, folded);
 		if (hits.length) {
 			hits.sort(function (a, b) {
 				return sourcePref(b) - sourcePref(a);
 			});
 			return hits[0];
 		}
-		var best = null;
-		var bestLen = 0;
-		var bestDist = Infinity;
-		for (i = 0; i < keys.length; i++) {
-			e2 = catalog[keys[i]];
-			if (!e2) continue;
-			he2 = normalizeName(e2.he);
-			if (he2.length < 3) continue;
-			nameInQuery = n.indexOf(he2) !== -1;
-			queryInName = he2.indexOf(n) !== -1;
-			if (!nameInQuery && !queryInName) continue;
-			// Short free-text like "שכיבות" must prefer the closest catalog title,
-			// not the longest name that happens to contain the query.
-			dist = Math.abs(he2.length - n.length);
-			better = false;
-			if (!best) better = true;
-			else if (dist < bestDist) better = true;
-			else if (dist === bestDist && sourcePref(e2) > sourcePref(best))
-				better = true;
-			else if (
-				dist === bestDist &&
-				sourcePref(e2) === sourcePref(best) &&
-				he2.length < bestLen &&
-				queryInName
-			) {
-				better = true;
-			}
-			if (better) {
-				best = e2;
-				bestLen = he2.length;
-				bestDist = dist;
-			}
-		}
-		return best;
+		return findFuzzyCatalogHit(keys, n);
 	}
 
 	function attachCatalogIds(workout) {
@@ -3138,36 +3298,38 @@
 		return isPlayable(e);
 	}
 
+	function isHostedMediaUrl(file) {
+		return Boolean(file && /^https?:\/\//i.test(file));
+	}
+
+	function hasDirectMediaSource(entry) {
+		if (entry.available === false) return false;
+		if (isHostedMediaUrl(entry.file)) return true;
+		return Boolean(entry.driveId || entry.youtubeId || entry.externalUrl);
+	}
+
+	function findCatalogEntryByHe(he, predicate) {
+		var keys = Object.keys(catalog);
+		for (var i = 0; i < keys.length; i++) {
+			var e = catalog[keys[i]];
+			if (e && foldHe(e.he) === he && predicate(e)) return e;
+		}
+		return null;
+	}
+
 	function bestMedia(entry) {
 		if (!entry) return null;
-		if (
-			entry.available !== false &&
-			((entry.file && /^https?:\/\//i.test(entry.file)) ||
-				entry.driveId ||
-				entry.youtubeId ||
-				entry.externalUrl)
-		)
-			return entry;
+		if (hasDirectMediaSource(entry)) return entry;
 		var he = foldHe(entry.he);
 		if (!he) return entry;
-		var keys = Object.keys(catalog);
-		var i, hosted, e;
-		for (i = 0; i < keys.length; i++) {
-			hosted = catalog[keys[i]];
-			if (
-				hosted &&
-				hosted.available !== false &&
-				hosted.file &&
-				/^https?:\/\//i.test(hosted.file) &&
-				foldHe(hosted.he) === he
-			)
-				return hosted;
-		}
-		for (i = 0; i < keys.length; i++) {
-			e = catalog[keys[i]];
-			if (e && e.driveId && foldHe(e.he) === he) return e;
-		}
-		return entry;
+		var hosted = findCatalogEntryByHe(he, function (e) {
+			return e.available !== false && isHostedMediaUrl(e.file);
+		});
+		if (hosted) return hosted;
+		var drive = findCatalogEntryByHe(he, function (e) {
+			return Boolean(e.driveId);
+		});
+		return drive || entry;
 	}
 
 	function formatClock(sec) {
@@ -3283,17 +3445,27 @@
 	var mediaFiles = Object.create(null);
 	var mediaManifestPromise = null;
 
+	function isValidMediaFile(id, path) {
+		if (!DRIVE_ID_RX.test(id)) return false;
+		return typeof path === "string" && MEDIA_PATH_RX.test(path);
+	}
+
+	function collectValidHosts(hosts) {
+		if (!Array.isArray(hosts)) return [];
+		return hosts.filter(function (h) {
+			return typeof h === "string" && MEDIA_HOST_RX.test(h);
+		});
+	}
+
 	function setMediaManifest(m) {
 		mediaHosts = [];
 		mediaFiles = Object.create(null);
 		if (!m || typeof m !== "object") return 0;
-		(Array.isArray(m.hosts) ? m.hosts : []).forEach(function (h) {
-			if (typeof h === "string" && MEDIA_HOST_RX.test(h)) mediaHosts.push(h);
-		});
+		mediaHosts = collectValidHosts(m.hosts);
 		var files = m.files && typeof m.files === "object" ? m.files : {};
 		var n = 0;
 		Object.keys(files).forEach(function (id) {
-			if (DRIVE_ID_RX.test(id) && typeof files[id] === "string" && MEDIA_PATH_RX.test(files[id])) {
+			if (isValidMediaFile(id, files[id])) {
 				mediaFiles[id] = files[id];
 				n++;
 			}
@@ -3318,14 +3490,46 @@
 		});
 	}
 
-	function driveIframe(doc, driveId, cls, title, allow) {
+	function driveIframe(doc, opts) {
 		var frame = doc.createElement("iframe");
-		frame.setAttribute("class", cls);
-		frame.setAttribute("title", title || "");
-		frame.setAttribute("allow", allow || DRIVE_ALLOW);
+		frame.setAttribute("class", opts.cls);
+		frame.setAttribute("title", opts.title || "");
+		frame.setAttribute("allow", opts.allow || DRIVE_ALLOW);
 		frame.setAttribute("allowfullscreen", "");
 		frame.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-		frame.setAttribute("src", withAutoplay(drivePreviewUrl(driveId)));
+		frame.setAttribute("src", withAutoplay(drivePreviewUrl(opts.driveId)));
+		return frame;
+	}
+
+	function safePlayVideo(v) {
+		if (typeof v.play !== "function") return;
+		var pr = v.play();
+		if (pr && typeof pr.catch === "function") pr.catch(function () {});
+	}
+
+	function tryNextMp4Host(v, list) {
+		var next = (v.__thHost == null ? 0 : v.__thHost) + 1;
+		if (next >= list.length) return null;
+		v.__thHost = next;
+		v.setAttribute("src", list[next]);
+		if (typeof v.load === "function") v.load();
+		if (v.__thPlay) safePlayVideo(v);
+		return v;
+	}
+
+	function replaceVideoWithDriveFrame(v, id) {
+		var doc =
+			v.ownerDocument || (typeof document !== "undefined" ? document : null);
+		if (!doc || !v.parentNode) return null;
+		var cls = String(v.getAttribute("class") || "")
+			.replace(/\s*\bth-mp4\b/g, "")
+			.trim();
+		var frame = driveIframe(doc, {
+			driveId: id,
+			cls: cls,
+			title: v.getAttribute("aria-label") || "",
+		});
+		v.parentNode.replaceChild(frame, v);
 		return frame;
 	}
 
@@ -3335,24 +3539,7 @@
 		if (!v || !v.getAttribute) return null;
 		var id = String(v.getAttribute("data-th-mp4") || "");
 		if (!DRIVE_ID_RX.test(id)) return null;
-		var list = mp4Sources(id);
-		var next = (v.__thHost == null ? 0 : v.__thHost) + 1;
-		if (next < list.length) {
-			v.__thHost = next;
-			v.setAttribute("src", list[next]);
-			if (typeof v.load === "function") v.load();
-			if (v.__thPlay && typeof v.play === "function") {
-				var pr = v.play();
-				if (pr && typeof pr.catch === "function") pr.catch(function () {});
-			}
-			return v;
-		}
-		var doc = v.ownerDocument || (typeof document !== "undefined" ? document : null);
-		if (!doc || !v.parentNode) return null;
-		var cls = String(v.getAttribute("class") || "").replace(/\s*\bth-mp4\b/g, "").trim();
-		var frame = driveIframe(doc, id, cls, v.getAttribute("aria-label") || "");
-		v.parentNode.replaceChild(frame, v);
-		return frame;
+		return tryNextMp4Host(v, mp4Sources(id)) || replaceVideoWithDriveFrame(v, id);
 	}
 
 	function mp4Video(doc, driveId, cls, title) {
@@ -3479,6 +3666,56 @@
 		return !!safe;
 	}
 
+	function facadeBaseClasses(btn) {
+		return String(btn.getAttribute("class") || "")
+			.split(/\s+/)
+			.filter(function (c) {
+				return /^[A-Za-z][A-Za-z0-9_-]*$/.test(c) && !/-facade$/.test(c);
+			})
+			.join(" ");
+	}
+
+	function resolveFrameAllow(safe, btn) {
+		if (safe.kind === "youtube") return YOUTUBE_ALLOW;
+		var raw = btn.getAttribute("data-th-frame-allow") || "";
+		return /fullscreen/.test(raw) ? "autoplay; fullscreen" : DRIVE_ALLOW;
+	}
+
+	function mountMp4Player(doc, btn, mp4Id) {
+		var title = String(btn.getAttribute("data-th-frame-title") || "");
+		var video = mp4Video(doc, mp4Id, facadeBaseClasses(btn), title);
+		btn.parentNode.replaceChild(video, btn);
+		// The tap on the facade is the user gesture, so playback starts on one tap.
+		safePlayVideo(video);
+		if (typeof video.focus === "function") video.focus();
+		return video;
+	}
+
+	function mountEmbedFrame(doc, btn, safe) {
+		var frame = doc.createElement("iframe");
+		frame.setAttribute("class", facadeBaseClasses(btn));
+		frame.setAttribute(
+			"title",
+			String(btn.getAttribute("data-th-frame-title") || ""),
+		);
+		frame.setAttribute("allow", resolveFrameAllow(safe, btn));
+		frame.setAttribute("allowfullscreen", "");
+		if (safe.kind === "drive") {
+			frame.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+		}
+		frame.setAttribute("src", safe.src);
+		btn.parentNode.replaceChild(frame, btn);
+		if (typeof frame.focus === "function") frame.focus();
+		return frame;
+	}
+
+	function driveMp4IdFor(safe, key) {
+		if (safe.kind !== "drive") return "";
+		var m = DRIVE_PREVIEW_RX.exec(String(key));
+		var id = m ? m[1] : "";
+		return id && mp4Sources(id).length ? id : "";
+	}
+
 	// Swap one facade for its real player. Returns the iframe (or null).
 	function activateMediaFrame(btn) {
 		if (!btn || !btn.getAttribute) return null;
@@ -3487,52 +3724,12 @@
 			? frameSources[key]
 			: null;
 		if (!safe) return null;
-		var doc = btn.ownerDocument || (typeof document !== "undefined" ? document : null);
+		var doc =
+			btn.ownerDocument || (typeof document !== "undefined" ? document : null);
 		if (!doc || !btn.parentNode) return null;
-		var keyMatch = safe.kind === "drive" ? DRIVE_PREVIEW_RX.exec(String(key)) : null;
-		var mp4Id = keyMatch ? keyMatch[1] : "";
-		if (mp4Id && mp4Sources(mp4Id).length) {
-			var vcls = String(btn.getAttribute("class") || "")
-				.split(/\s+/)
-				.filter(function (c) {
-					return /^[A-Za-z][A-Za-z0-9_-]*$/.test(c) && !/-facade$/.test(c);
-				})
-				.join(" ");
-			var video = mp4Video(doc, mp4Id, vcls, String(btn.getAttribute("data-th-frame-title") || ""));
-			btn.parentNode.replaceChild(video, btn);
-			// The tap on the facade is the user gesture, so playback (with sound)
-			// starts on that single tap.
-			if (typeof video.play === "function") {
-				var pr = video.play();
-				if (pr && typeof pr.catch === "function") pr.catch(function () {});
-			}
-			if (typeof video.focus === "function") video.focus();
-			return video;
-		}
-		var frame = doc.createElement("iframe");
-		var cls = String(btn.getAttribute("class") || "")
-			.split(/\s+/)
-			.filter(function (c) {
-				return /^[A-Za-z][A-Za-z0-9_-]*$/.test(c) && !/-facade$/.test(c);
-			})
-			.join(" ");
-		frame.setAttribute("class", cls);
-		frame.setAttribute("title", String(btn.getAttribute("data-th-frame-title") || ""));
-		frame.setAttribute(
-			"allow",
-			safe.kind === "youtube"
-				? YOUTUBE_ALLOW
-				: /fullscreen/.test(btn.getAttribute("data-th-frame-allow") || "")
-					? "autoplay; fullscreen"
-					: DRIVE_ALLOW,
-		);
-		frame.setAttribute("allowfullscreen", "");
-		if (safe.kind === "drive")
-			frame.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-		frame.setAttribute("src", safe.src);
-		btn.parentNode.replaceChild(frame, btn);
-		if (typeof frame.focus === "function") frame.focus();
-		return frame;
+		var mp4Id = driveMp4IdFor(safe, key);
+		if (mp4Id) return mountMp4Player(doc, btn, mp4Id);
+		return mountEmbedFrame(doc, btn, safe);
 	}
 
 	var facadeClicksBound = false;
@@ -3587,23 +3784,115 @@
 		);
 	}
 
-	function mediaMarkup(entry, opts) {
-		opts = opts || {};
-		var cls = esc(opts.className || "ex-media");
-		var poster, posterAttr, segNote;
-		if (!entry) return "";
-		entry = bestMedia(entry) || entry;
-		var fallback =
+	function defaultMediaFallbackMarkup(entry, cls) {
+		var kind = playableKind(entry);
+		var offlineNote =
+			kind && kind !== "file"
+				? '<span class="' +
+					cls +
+					'-offline"> — בלי רשת מוצג שם התרגיל במקום הנגן.</span>'
+				: "";
+		return (
 			'<div class="' +
 			cls +
 			'-fallback" role="note">' +
 			esc(mediaFallbackText(entry)) +
-			(playableKind(entry) && playableKind(entry) !== "file"
-				? '<span class="' +
-					cls +
-					'-offline"> — בלי רשת מוצג שם התרגיל במקום הנגן.</span>'
-				: "") +
-			"</div>";
+			offlineNote +
+			"</div>"
+		);
+	}
+
+	function offlineMediaMarkup(entry, cls) {
+		if (entry.externalUrl) {
+			return (
+				'<p class="' +
+				cls +
+				'-fallback" role="note">' +
+				esc(mediaFallbackText(entry)) +
+				" — הקישור החיצוני דורש רשת.</p>"
+			);
+		}
+		return defaultMediaFallbackMarkup(entry, cls);
+	}
+
+	function videoElementMarkup(entry, cls) {
+		var poster = posterUrl(entry);
+		var posterAttr = poster ? ' poster="' + esc(poster) + '"' : "";
+		return (
+			'<div class="' +
+			cls +
+			'-wrap">' +
+			'<video class="' +
+			cls +
+			'" hidden playsinline controls muted preload="metadata" ' +
+			videoSrcAttr(catalogSrc(entry.file)) +
+			posterAttr +
+			' onloadeddata="this.hidden=false" onerror="this.hidden=true;this.nextElementSibling.hidden=false"></video>' +
+			'<div class="' +
+			cls +
+			'-fallback" hidden role="note">' +
+			esc(mediaFallbackText(entry)) +
+			" — הסרטון לא זמין כרגע; פרטי התרגיל נשארים מוצגים.</div></div>"
+		);
+	}
+
+	function youtubeFrameMarkup(entry, cls, eager) {
+		var yt = {
+			cls: cls,
+			title: entry.he || "סרטון יוטיוב",
+			src: youtubeEmbedUrl(entry.youtubeId, entry.startSec, entry.endSec),
+			allow: YOUTUBE_ALLOW,
+			thumb: localPosterUrl(entry) || youtubeThumbUrl(entry.youtubeId),
+		};
+		return (
+			'<div class="' +
+			cls +
+			'-wrap">' +
+			(eager ? frameTag(yt) : frameFacadeMarkup(yt)) +
+			"</div>"
+		);
+	}
+
+	function externalLinkMarkup(entry, cls) {
+		return (
+			'<a class="' +
+			cls +
+			'-link" href="' +
+			esc(entry.externalUrl) +
+			'" target="_blank" rel="noopener noreferrer">פתח קישור חיצוני — ' +
+			esc(entry.he || "קישור") +
+			"</a>"
+		);
+	}
+
+	function shouldUseDrivePlayId(entry, opts) {
+		if (opts.preferVideo || opts.video) return false;
+		return hasRemoteFile(entry) && drivePlayIdOk(entry.drivePlayId);
+	}
+
+	function shouldUseVideoElement(entry) {
+		if (hasRemoteFile(entry)) return true;
+		return Boolean(entry.file && !entry.youtubeId && !entry.driveId);
+	}
+
+	function renderOnlineMediaMarkup(entry, cls, opts) {
+		if (shouldUseDrivePlayId(entry, opts)) {
+			return driveFrameMarkup(entry, entry.drivePlayId, cls, opts.eager);
+		}
+		if (shouldUseVideoElement(entry)) return videoElementMarkup(entry, cls);
+		if (entry.driveId) {
+			return driveFrameMarkup(entry, entry.driveId, cls, opts.eager);
+		}
+		if (entry.youtubeId) return youtubeFrameMarkup(entry, cls, opts.eager);
+		if (entry.externalUrl) return externalLinkMarkup(entry, cls);
+		return defaultMediaFallbackMarkup(entry, cls);
+	}
+
+	function mediaMarkup(entry, opts) {
+		if (!entry) return "";
+		opts = opts || {};
+		var cls = esc(opts.className || "ex-media");
+		entry = bestMedia(entry) || entry;
 		if (entry.available === false) {
 			return (
 				'<div class="' +
@@ -3613,161 +3902,95 @@
 				" — עדיין אין קובץ וידאו מאומת לתרגיל הזה.</div>"
 			);
 		}
-		if (!isOnline() || opts.offline) {
-			if (entry.externalUrl) {
-				return (
-					'<p class="' +
-					cls +
-					'-fallback" role="note">' +
-					esc(mediaFallbackText(entry)) +
-					" — הקישור החיצוני דורש רשת.</p>"
-				);
-			}
-			return fallback;
-		}
-		if (
-			!opts.preferVideo &&
-			!opts.video &&
-			hasRemoteFile(entry) &&
-			drivePlayIdOk(entry.drivePlayId)
-		)
-			return driveFrameMarkup(entry, entry.drivePlayId, cls, opts.eager);
-		if (
-			hasRemoteFile(entry) ||
-			(entry.file && !entry.youtubeId && !entry.driveId)
-		) {
-			poster = posterUrl(entry);
-			posterAttr = poster ? ' poster="' + esc(poster) + '"' : "";
-			return (
-				'<div class="' +
-				cls +
-				'-wrap">' +
-				'<video class="' +
-				cls +
-				'" hidden playsinline controls muted preload="metadata" ' +
-				videoSrcAttr(catalogSrc(entry.file)) +
-				posterAttr +
-				' onloadeddata="this.hidden=false" onerror="this.hidden=true;this.nextElementSibling.hidden=false"></video>' +
-				'<div class="' +
-				cls +
-				'-fallback" hidden role="note">' +
-				esc(mediaFallbackText(entry)) +
-				" — הסרטון לא זמין כרגע; פרטי התרגיל נשארים מוצגים.</div></div>"
-			);
-		}
-		if (entry.driveId) return driveFrameMarkup(entry, entry.driveId, cls, opts.eager);
-		if (entry.youtubeId) {
-			var yt = {
-				cls: cls,
-				title: entry.he || "סרטון יוטיוב",
-				src: youtubeEmbedUrl(entry.youtubeId, entry.startSec, entry.endSec),
-				allow: YOUTUBE_ALLOW,
-				thumb: localPosterUrl(entry) || youtubeThumbUrl(entry.youtubeId),
-			};
-			return (
-				'<div class="' +
-				cls +
-				'-wrap">' +
-				(opts.eager ? frameTag(yt) : frameFacadeMarkup(yt)) +
-				"</div>"
-			);
-		}
-		if (entry.externalUrl) {
-			return (
-				'<a class="' +
-				cls +
-				'-link" href="' +
-				esc(entry.externalUrl) +
-				'" target="_blank" rel="noopener noreferrer">פתח קישור חיצוני — ' +
-				esc(entry.he || "קישור") +
-				"</a>"
-			);
-		}
-		return fallback;
+		if (!isOnline() || opts.offline) return offlineMediaMarkup(entry, cls);
+		return renderOnlineMediaMarkup(entry, cls, opts);
+	}
+
+	function countListOverlap(items, target) {
+		var hits = 0;
+		(items || []).forEach(function (v) {
+			if (target.indexOf(v) !== -1) hits++;
+		});
+		return hits;
 	}
 
 	function scoreSubstitute(candidate, current) {
-		var score = 0;
-		var curMuscles = (current && current.muscles) || [];
-		var curEq = (current && current.equipment) || [];
-		(candidate.muscles || []).forEach(function (m) {
-			if (curMuscles.indexOf(m) !== -1) score += 3;
-		});
-		(candidate.equipment || []).forEach(function (eq) {
-			if (curEq.indexOf(eq) !== -1) score += 2;
-		});
+		var cur = current || {};
+		var score = countListOverlap(candidate.muscles, cur.muscles || []) * 3;
+		score += countListOverlap(candidate.equipment, cur.equipment || []) * 2;
 		if (isPlayable(candidate)) score += 1;
 		if (candidate.source === "drive") score += 1;
-		if (
-			(candidate.level || "beginner") ===
-			((current && current.level) || "beginner")
-		)
+		if ((candidate.level || "beginner") === (cur.level || "beginner")) {
 			score += 1;
+		}
 		return score;
 	}
 
 	function poolEntry(step) {
 		var id = step.id || step.name;
 		var name = step.name;
-		var i, p;
-		for (i = 0; i < PROGRAM_POOL.length; i++) {
-			p = PROGRAM_POOL[i];
+		for (var i = 0; i < PROGRAM_POOL.length; i++) {
+			var p = PROGRAM_POOL[i];
 			if (p.id === id || (name && HE_NAMES[p.id] === name)) return p;
 		}
 		return null;
 	}
 
-	function substitutesFor(step, opts) {
-		opts = opts || {};
+	function resolveSubstituteCurrent(step) {
 		var current = findExercise(step);
-		if (
-			!current &&
-			step &&
-			(step.id || step.name) &&
-			catalog[step.id || step.name]
-		) {
-			current = catalog[step.id || step.name];
-		}
+		if (current || !step) return current;
+		var key = step.id || step.name;
+		if (key && catalog[key]) return catalog[key];
 		// Built program steps (push_up, dumbbell_bench...) come from PROGRAM_POOL,
-		// not the catalog. Without their muscles every «החלף…» in weekly.html and
-		// workout-mode offered the same three core clips, whatever the exercise.
-		if (!current && step) current = poolEntry(step);
-		var muscles = (current && current.muscles) || opts.muscles || [];
-		var excludeId =
-			(current && current.id) || (step && (step.id || step.name)) || "";
-		var have = opts.equipment;
-		// The designated warm-up clip («חימום») is a core clip in the catalog, so
-		// it outscored real core alternatives: library.html listed it first under
-		// «חלופות» for 22 of 78 cards, and workout-mode / weekly.html offered to
-		// swap a Main exercise for it. It stays a Warm-up clip only - unless the
-		// step being replaced is the warm-up clip itself. Same rule as catalogAsPool.
-		var keepWarmup = isWarmupClip(current);
-		// opts.exclude: the other steps already in the same workout. weekly.html
-		// offered «החלף…» alternatives that were already in the day, so picking
-		// one played the same exercise twice.
+		// not the catalog.
+		return poolEntry(step);
+	}
+
+	function collectTakenSubstituteIds(exclude) {
 		var taken = {};
-		(opts.exclude || []).forEach(function (other) {
+		(exclude || []).forEach(function (other) {
 			if (!other) return;
 			var hit = findExercise(other);
 			if (hit) taken[hit.id] = true;
 			if (other.id) taken[other.id] = true;
 			if (other.name) taken[other.name] = true;
 		});
+		return taken;
+	}
+
+	function buildSubstituteContext(step, current, opts) {
+		var cur = current || {};
+		var stepKey = step ? step.id || step.name : "";
+		var hasEq = Array.isArray(opts.equipment) && opts.equipment.length > 0;
+		return {
+			muscles: cur.muscles || opts.muscles || [],
+			excludeId: cur.id || stepKey || "",
+			have: hasEq ? opts.equipment : null,
+			keepWarmup: isWarmupClip(current),
+			taken: collectTakenSubstituteIds(opts.exclude),
+		};
+	}
+
+	function isSubstituteEligible(e, ctx) {
+		if (!isPlayable(e) || e.id === ctx.excludeId) return false;
+		if (ctx.taken[e.id] || ctx.taken[e.he]) return false;
+		return ctx.keepWarmup || !isWarmupDrill(e);
+	}
+
+	function matchesSubstituteCriteria(e, ctx) {
+		if (!isSubstituteEligible(e, ctx)) return false;
+		if (ctx.muscles.length && !countListOverlap(e.muscles, ctx.muscles)) {
+			return false;
+		}
+		return !ctx.have || userCanDo(e, ctx.have);
+	}
+
+	function substitutesFor(step, opts) {
+		opts = opts || {};
+		var current = resolveSubstituteCurrent(step);
+		var ctx = buildSubstituteContext(step, current, opts);
 		var list = catalogList().filter(function (e) {
-			if (!isPlayable(e)) return false;
-			if (e.id === excludeId) return false;
-			if (taken[e.id] || taken[e.he]) return false;
-			if (!keepWarmup && isWarmupDrill(e)) return false;
-			if (
-				muscles.length &&
-				!e.muscles.some(function (m) {
-					return muscles.indexOf(m) !== -1;
-				})
-			)
-				return false;
-			if (Array.isArray(have) && have.length && !userCanDo(e, have))
-				return false;
-			return true;
+			return matchesSubstituteCriteria(e, ctx);
 		});
 		list.sort(function (a, b) {
 			return scoreSubstitute(b, current) - scoreSubstitute(a, current);
@@ -3784,28 +4007,28 @@
 		return GOAL_RX[goal || "hypertrophy"].hold;
 	}
 
+	function swappedDuration(ex, toHold) {
+		if (toHold) return holdForReps(ex.reps);
+		return valOrDefault(ex.duration_seconds, null);
+	}
+
 	function applySwap(ex, entry) {
 		if (!ex || !entry) return ex;
 		var toHold =
 			isHoldExercise(entry.id) &&
 			ex.reps != null &&
 			ex.duration_seconds == null;
+		var rest = valOrDefault(
+			ex.rest_seconds,
+			valOrDefault(ex.restSeconds, null),
+		);
 		return {
 			name: entry.he,
 			id: entry.id,
-			sets: ex.sets != null ? ex.sets : null,
+			sets: valOrDefault(ex.sets, null),
 			reps: ex.reps != null && !toHold ? ex.reps : null,
-			duration_seconds: toHold
-				? holdForReps(ex.reps)
-				: ex.duration_seconds != null
-					? ex.duration_seconds
-					: null,
-			rest_seconds:
-				ex.rest_seconds != null
-					? ex.rest_seconds
-					: ex.restSeconds != null
-						? ex.restSeconds
-						: null,
+			duration_seconds: swappedDuration(ex, toHold),
+			rest_seconds: rest,
 			notes: ex.notes || null,
 		};
 	}
@@ -3821,18 +4044,21 @@
 		return workout;
 	}
 
+	function swapMatchingInPhase(ph, needle, entry) {
+		(ph.exercises || []).forEach(function (ex, i) {
+			if (ex && (ex.id === needle || ex.name === needle)) {
+				ph.exercises[i] = applySwap(ex, entry);
+			}
+		});
+	}
+
 	function swapExerciseById(workout, oldIdOrName, newId) {
 		if (!workout || !Array.isArray(workout.phases)) return workout;
 		var entry = catalog[newId];
 		if (!entry) return workout;
 		var needle = String(oldIdOrName || "");
 		workout.phases.forEach(function (ph) {
-			(ph.exercises || []).forEach(function (ex, i) {
-				if (!ex) return;
-				if (ex.id === needle || ex.name === needle) {
-					ph.exercises[i] = applySwap(ex, entry);
-				}
-			});
+			swapMatchingInPhase(ph, needle, entry);
 		});
 		return workout;
 	}
@@ -3866,10 +4092,23 @@
 		}
 	}
 
+	function buildClipExercise(entry, data) {
+		var exId = entry.id || data.id;
+		var hold = isHoldExercise(exId);
+		return {
+			name: entry.he || data.he || data.id,
+			id: exId,
+			sets: 3,
+			reps: hold ? null : "8-12",
+			duration_seconds: hold ? GOAL_RX.hypertrophy.hold : null,
+			rest_seconds: 45,
+			notes: null,
+		};
+	}
+
 	function clipToWorkout(data) {
 		data = data || {};
 		var entry = catalog[data.id] || { id: data.id, he: data.he || data.id };
-		var hold = isHoldExercise(entry.id || data.id);
 		return {
 			title: entry.he || data.he || "תרגיל",
 			duration_minutes: 8,
@@ -3880,17 +4119,7 @@
 				{
 					name: "Main",
 					duration_minutes: 8,
-					exercises: [
-						{
-							name: entry.he || data.he || data.id,
-							id: entry.id || data.id,
-							sets: 3,
-							reps: hold ? null : "8-12",
-							duration_seconds: hold ? GOAL_RX.hypertrophy.hold : null,
-							rest_seconds: 45,
-							notes: null,
-						},
-					],
+					exercises: [buildClipExercise(entry, data)],
 				},
 				{ name: "Cool-down", duration_minutes: 0, exercises: [] },
 			],
@@ -3914,15 +4143,22 @@
 		return who + "הנה הסרטון ל«" + entry.he + "»:\n" + url + "\n\n" + note;
 	}
 
-	function daysSinceLast(client) {
+	function logTimestamp(log) {
+		return String((log && (log.at || log.doneAt)) || "");
+	}
+
+	function latestClientLog(client) {
 		var logs = client && Array.isArray(client.logs) ? client.logs : [];
 		if (!logs.length) return null;
-		var last = logs.slice().sort(function (a, b) {
-			return String(b.at || b.doneAt || "").localeCompare(
-				String(a.at || a.doneAt || ""),
-			);
+		return logs.slice().sort(function (a, b) {
+			return logTimestamp(b).localeCompare(logTimestamp(a));
 		})[0];
-		var t = new Date(last.at || last.doneAt).getTime();
+	}
+
+	function daysSinceLast(client) {
+		var last = latestClientLog(client);
+		if (!last) return null;
+		var t = new Date(logTimestamp(last)).getTime();
 		if (isNaN(t)) return null;
 		// Calendar days, like the 28-day grid: a workout done yesterday evening
 		// is "1 day ago" this morning, not "today".
@@ -3936,39 +4172,26 @@
 		);
 	}
 
+	function formatNudgeWhen(days) {
+		if (days == null) return "עדיין לא ראיתי ביצוע מיובא";
+		if (days === 0) return "ראיתי ביצוע היום";
+		// «עבר יום» / «עברו יומיים», not «עברו 1 ימים» in a message the client reads.
+		var gap =
+			days === 1 ? "עבר יום" : days === 2 ? "עברו יומיים" : "עברו " + days + " ימים";
+		return gap + " בלי ביצוע מיובא";
+	}
+
 	function nudgeMessage(client) {
 		client = client || {};
 		var name = client.name || "מתאמן";
-		var days = daysSinceLast(client);
-		var lastTitle = "";
-		var last;
-		if (Array.isArray(client.logs) && client.logs.length) {
-			last = client.logs.slice().sort(function (a, b) {
-				return String(b.at || b.doneAt || "").localeCompare(
-					String(a.at || a.doneAt || ""),
-				);
-			})[0];
-			lastTitle = last.title || "";
-		}
-		// «עבר יום» / «עברו יומיים», not «עברו 1 ימים» in a message the client reads.
-		var gap =
-			days === 1
-				? "עבר יום"
-				: days === 2
-					? "עברו יומיים"
-					: "עברו " + days + " ימים";
-		var when =
-			days == null
-				? "עדיין לא ראיתי ביצוע מיובא"
-				: days === 0
-					? "ראיתי ביצוע היום"
-					: gap + " בלי ביצוע מיובא";
+		var last = latestClientLog(client);
+		var lastTitle = last && last.title ? " (" + last.title + ")" : "";
 		return (
 			"היי " +
 			name +
 			" 💪\n" +
-			when +
-			(lastTitle ? " (" + lastTitle + ")" : "") +
+			formatNudgeWhen(daysSinceLast(client)) +
+			lastTitle +
 			".\nצריך עזרה עם תרגיל? אפשר לשלוח סרטון מהספרייה.\nכשתסיים — שלח לי את הקוד ממסך הסיום."
 		);
 	}
@@ -3991,20 +4214,19 @@
 
 	var DRAFT_MAIN_MINUTES = 20;
 
+	function estimateRepWorkSeconds(reps) {
+		var m = String(reps == null ? "" : reps).match(/(\d+)(?:\s*-\s*(\d+))?/);
+		if (!m) return 30;
+		var avg = (Number(m[1]) + Number(m[2] || m[1])) / 2;
+		return avg ? avg * 3 : 30;
+	}
+
 	// Seconds a draft exercise takes in workout mode: its sets of work (a rep
 	// is ~3 s, the midpoint of a «8-12» range) plus the rests between them.
 	function draftExerciseSeconds(ex) {
 		var sets = Math.max(1, Number(ex.sets) || 1);
-		var work = Number(ex.duration_seconds) || 0;
-		var m, reps, rest;
-		if (!work) {
-			m = String(ex.reps == null ? "" : ex.reps).match(
-				/(\d+)(?:\s*-\s*(\d+))?/,
-			);
-			reps = m ? (Number(m[1]) + Number(m[2] || m[1])) / 2 : 0;
-			work = reps ? reps * 3 : 30;
-		}
-		rest = Number(ex.rest_seconds) || 0;
+		var work = Number(ex.duration_seconds) || estimateRepWorkSeconds(ex.reps);
+		var rest = Number(ex.rest_seconds) || 0;
 		return sets * work + (sets - 1) * rest;
 	}
 
@@ -4074,17 +4296,12 @@
 		return Array.isArray(list) ? list : [];
 	}
 
-	// Two user entries are the same clip when they share an id or point at the
-	// same hosted video. A segment (startSec set) is one slice of a long video:
-	// other slices of that video are separate entries, not duplicates of it,
-	// so the "פרק סרטון" tab can keep every slice it saves from one Drive file.
-	function sameUserClip(a, b) {
-		if (!a || !b) return false;
-		if (a.id === b.id) return true;
-		var sameVideo =
-			(!!a.driveId && a.driveId === b.driveId) ||
-			(!!a.youtubeId && a.youtubeId === b.youtubeId);
-		if (!sameVideo) return false;
+	function sameHostedVideo(a, b) {
+		if (a.driveId && a.driveId === b.driveId) return true;
+		return Boolean(a.youtubeId && a.youtubeId === b.youtubeId);
+	}
+
+	function sameSegmentBounds(a, b) {
 		if (a.startSec == null && b.startSec == null) return true;
 		if (a.startSec == null || b.startSec == null) return false;
 		return (
@@ -4093,23 +4310,28 @@
 		);
 	}
 
+	// Two user entries are the same clip when they share an id or point at the
+	// same hosted video. A segment (startSec set) is one slice of a long video:
+	// other slices of that video are separate entries, not duplicates of it.
+	function sameUserClip(a, b) {
+		if (!a || !b) return false;
+		if (a.id === b.id) return true;
+		return sameHostedVideo(a, b) && sameSegmentBounds(a, b);
+	}
+
+	function findSameUserClipIndex(list, entry) {
+		for (var i = 0; i < list.length; i++) {
+			if (sameUserClip(list[i], entry)) return i;
+		}
+		return -1;
+	}
+
 	function addUserEntry(entry) {
 		if (!entry || !entry.id || !entry.he) return null;
 		var list = userCatalogList();
-		var i;
-		for (i = 0; i < list.length; i++) {
-			if (sameUserClip(list[i], entry)) {
-				list[i] = entry;
-				if (!storeSet(KEYS.userCatalog, list)) return null;
-				catalog[entry.id] = normalizeEntry(
-					entry.id,
-					entry,
-					entry.source || "user",
-				);
-				return entry;
-			}
-		}
-		list.push(entry);
+		var idx = findSameUserClipIndex(list, entry);
+		if (idx !== -1) list[idx] = entry;
+		else list.push(entry);
 		if (!storeSet(KEYS.userCatalog, list)) return null;
 		catalog[entry.id] = normalizeEntry(entry.id, entry, entry.source || "user");
 		return entry;
@@ -4120,12 +4342,8 @@
 			return e && e.id !== id;
 		});
 		storeSet(KEYS.userCatalog, list);
-		if (
-			catalog[id] &&
-			(catalog[id].source === "user" ||
-				catalog[id].source === "link" ||
-				catalog[id].source === "youtube")
-		) {
+		var removableSources = ["user", "link", "youtube"];
+		if (catalog[id] && removableSources.indexOf(catalog[id].source) !== -1) {
 			delete catalog[id];
 		}
 		return list;
@@ -4135,24 +4353,26 @@
 		return JSON.stringify(userCatalogList(), null, 2);
 	}
 
-	function setCatalog(data) {
-		catalog = {};
+	function populateCatalogFromData(data) {
 		if (Array.isArray(data)) {
 			data.forEach(function (e, i) {
 				if (!e) return;
 				var id = e.id || "ex_" + i;
 				catalog[id] = normalizeEntry(id, e, e.source || "local");
 			});
-		} else if (data && typeof data === "object") {
-			Object.keys(data).forEach(function (id) {
-				if (id.charAt(0) === "_") return;
-				catalog[id] = normalizeEntry(
-					id,
-					data[id],
-					(data[id] && data[id].source) || "local",
-				);
-			});
+			return;
 		}
+		if (!data || typeof data !== "object") return;
+		Object.keys(data).forEach(function (id) {
+			if (id.charAt(0) === "_") return;
+			var row = data[id];
+			catalog[id] = normalizeEntry(id, row, (row && row.source) || "local");
+		});
+	}
+
+	function setCatalog(data) {
+		catalog = {};
+		populateCatalogFromData(data);
 		catalogReady = true;
 		readyWaiters.splice(0).forEach(function (fn) {
 			try {
@@ -4213,17 +4433,23 @@
 			: seconds + " שנ׳";
 	}
 
+	function formatPrintVolumeBit(ex) {
+		if (ex.sets && ex.reps) return ex.sets + " × " + ex.reps;
+		if (ex.sets > 1 && ex.duration_seconds) {
+			return ex.sets + " × " + printSeconds(ex.duration_seconds);
+		}
+		if (ex.duration_seconds) return printSeconds(ex.duration_seconds);
+		if (ex.reps) return ex.reps + " חזרות";
+		// A distance or «עד כשל» row has sets without reps or seconds.
+		if (ex.sets > 1) return ex.sets + " סטים";
+		return "";
+	}
+
 	function exercisePrintRow(ex) {
 		ex = ex || {};
 		var bits = [];
-		if (ex.sets && ex.reps) bits.push(ex.sets + " × " + ex.reps);
-		else if (ex.sets > 1 && ex.duration_seconds)
-			bits.push(ex.sets + " × " + printSeconds(ex.duration_seconds));
-		else if (ex.duration_seconds) bits.push(printSeconds(ex.duration_seconds));
-		else if (ex.reps) bits.push(ex.reps + " חזרות");
-		// A distance or «עד כשל» row («ספרינט 6x50 מטר», «מתח 3xמקס») has sets
-		// but no reps or seconds; the studio card shows «6 סטים», so must the sheet.
-		else if (ex.sets > 1) bits.push(ex.sets + " סטים");
+		var volume = formatPrintVolumeBit(ex);
+		if (volume) bits.push(volume);
 		if (ex.rest_seconds) bits.push("מנוחה " + printSeconds(ex.rest_seconds));
 		var name = ex.name || heName(ex.id) || "תרגיל";
 		var row = {
@@ -4231,10 +4457,23 @@
 			detail: bits.join(" · "),
 			id: ex.id || "",
 		};
-		if (ex.notes && String(ex.notes).trim()) {
-			row.notes = String(ex.notes).trim();
-		}
+		var notes = ex.notes ? String(ex.notes).trim() : "";
+		if (notes) row.notes = notes;
 		return row;
+	}
+
+	function buildPrintPhases(workout) {
+		var phases = (workout.phases || []).map(function (ph) {
+			return {
+				name: phaseLabel(ph.name),
+				exercises: (ph.exercises || []).map(exercisePrintRow),
+			};
+		});
+		// Empty phases are left out unless all are empty.
+		var filled = phases.filter(function (ph) {
+			return ph.exercises.length;
+		});
+		return filled.length ? filled : phases;
 	}
 
 	function workoutPrintModel(workout, opts) {
@@ -4242,24 +4481,11 @@
 		workout = workout || {};
 		var ent = entitlement();
 		var requestedBrand = sanitizeBrand(opts.brand || ent.brand || "");
-		var branded = !!(
-			ent.canBrandedPdf &&
-			requestedBrand &&
-			opts.branded !== false
-		);
-		var phases = (workout.phases || []).map(function (ph) {
-			return {
-				name: phaseLabel(ph.name),
-				exercises: (ph.exercises || []).map(exercisePrintRow),
-			};
-		});
-		// A prompt-built or single-clip workout carries an empty Cool-down (and
-		// sometimes Warm-up); printing it gave every sheet a «שחרור» heading over
-		// «אין תרגילים בשלב הזה.». Empty phases are left out unless all are empty.
-		var filled = phases.filter(function (ph) {
-			return ph.exercises.length;
-		});
-		if (filled.length) phases = filled;
+		var canBrand = Boolean(ent.canBrandedPdf && requestedBrand);
+		var branded = canBrand && opts.branded !== false;
+		var footer = branded
+			? "הוכן על ידי " + requestedBrand + " בספריית התרגילים של TrainerHub."
+			: "גרסת תרגול אישית — לא מיועדת למסירה ללקוח. שיתוף ממותג דורש מסלול מאמן.";
 		return {
 			title: String(workout.title || "אימון")
 				.replace(/\.mp4/gi, "")
@@ -4267,45 +4493,46 @@
 			branded: branded,
 			brand: branded ? requestedBrand : "",
 			client: sanitizeBrand(opts.client || ""),
-			phases: phases,
-			footer: branded
-				? "הוכן על ידי " + requestedBrand + " בספריית התרגילים של TrainerHub."
-				: "גרסת תרגול אישית — לא מיועדת למסירה ללקוח. שיתוף ממותג דורש מסלול מאמן.",
+			phases: buildPrintPhases(workout),
+			footer: footer,
 			note: "אין כאן שמות קבצים. הדפסה או שמירה כ־PDF מהדפדפן, בלי שרת.",
 		};
 	}
 
+	function printExerciseRowHtml(ex) {
+		var note = ex.notes ? "<td>" + esc(ex.notes) + "</td>" : "";
+		return (
+			'<tr><th scope="row">' +
+			esc(ex.name) +
+			"</th><td>" +
+			esc(ex.detail || "") +
+			"</td>" +
+			note +
+			"</tr>"
+		);
+	}
+
+	function printPhaseSectionHtml(ph) {
+		var rows = (ph.exercises || []).map(printExerciseRowHtml).join("");
+		return (
+			'<section class="print-phase"><h2>' +
+			esc(ph.name) +
+			"</h2><table>" +
+			(rows || "<tr><td>אין תרגילים בשלב הזה.</td></tr>") +
+			"</table></section>"
+		);
+	}
+
 	function workoutPrintHtml(model) {
 		model = model || workoutPrintModel({}, {});
-		var phases = (model.phases || [])
-			.map(function (ph) {
-				var rows = (ph.exercises || [])
-					.map(function (ex) {
-						var note = ex.notes ? "<td>" + esc(ex.notes) + "</td>" : "";
-						return (
-							'<tr><th scope="row">' +
-							esc(ex.name) +
-							"</th><td>" +
-							esc(ex.detail || "") +
-							"</td>" +
-							note +
-							"</tr>"
-						);
-					})
-					.join("");
-				return (
-					'<section class="print-phase"><h2>' +
-					esc(ph.name) +
-					"</h2><table>" +
-					(rows || "<tr><td>אין תרגילים בשלב הזה.</td></tr>") +
-					"</table></section>"
-				);
-			})
-			.join("");
+		var phases = (model.phases || []).map(printPhaseSectionHtml).join("");
 		var brandLine =
 			model.branded && model.brand
 				? '<p class="print-brand">' + esc(model.brand) + "</p>"
 				: "";
+		var clientLine = model.client
+			? '<p class="print-client">עבור: ' + esc(model.client) + "</p>"
+			: "";
 		var mark = model.branded
 			? ""
 			: '<p class="print-watermark">תרגול — לא למסירה ללקוח</p>';
@@ -4315,9 +4542,7 @@
 			"<h1>" +
 			esc(model.title) +
 			"</h1>" +
-			(model.client
-				? '<p class="print-client">עבור: ' + esc(model.client) + "</p>"
-				: "") +
+			clientLine +
 			phases +
 			mark +
 			'<footer class="print-footer"><p>' +
@@ -4358,26 +4583,18 @@
 		return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 	}
 
-	// client: a journal client ({name, logs[], measurements[], days[], plan});
-	// opts.entries: journal-storage entries for that client (sets with weightKg).
-	function monthlyReportModel(client, opts) {
-		client = client || {};
-		opts = opts || {};
-		var month = monthKey(opts.month);
-		var y = Number(month.slice(0, 4)),
-			mo = Number(month.slice(5, 7));
-		var logs = (Array.isArray(client.logs) ? client.logs : [])
+	function monthLogsSorted(client, month) {
+		var raw = Array.isArray(client.logs) ? client.logs : [];
+		return raw
 			.filter(function (l) {
-				return localMonthOf(l.at || l.doneAt) === month;
+				return localMonthOf(logTimestamp(l)) === month;
 			})
 			.sort(function (a, b) {
-				return String(a.at || a.doneAt || "").localeCompare(
-					String(b.at || b.doneAt || ""),
-				);
+				return logTimestamp(a).localeCompare(logTimestamp(b));
 			});
-		var minutes = logs.reduce(function (n, l) {
-			return n + (Number(l.minutes) || 0);
-		}, 0);
+	}
+
+	function computeAverageRpe(logs) {
 		var rpes = logs
 			.filter(function (l) {
 				return l.rpe != null && isFinite(Number(l.rpe));
@@ -4385,61 +4602,105 @@
 			.map(function (l) {
 				return Number(l.rpe);
 			});
-		var avgRpe = rpes.length
-			? Math.round(
-					(rpes.reduce(function (a, b) {
-						return a + b;
-					}, 0) /
-						rpes.length) *
-						10,
-				) / 10
-			: null;
-		// Planned sessions: weekdays in client.days falling in the month (up to today for the current month).
-		var daysInMonth = new Date(y, mo, 0).getDate();
-		var today = opts.now ? new Date(opts.now) : new Date();
-		var planned = 0;
+		if (!rpes.length) return null;
+		var sum = rpes.reduce(function (a, b) {
+			return a + b;
+		}, 0);
+		return Math.round((sum / rpes.length) * 10) / 10;
+	}
+
+	function countPlannedSessionsInMonth(client, y, mo, now) {
 		var wd = Array.isArray(client.days) ? client.days.map(Number) : [];
-		var d, dt;
-		if (wd.length) {
-			for (d = 1; d <= daysInMonth; d++) {
-				dt = new Date(y, mo - 1, d);
-				if (dt > today) break;
-				if (wd.indexOf(dt.getDay()) !== -1) planned++;
-			}
+		if (!wd.length) return 0;
+		var daysInMonth = new Date(y, mo, 0).getDate();
+		var today = now ? new Date(now) : new Date();
+		var planned = 0;
+		for (var d = 1; d <= daysInMonth; d++) {
+			var dt = new Date(y, mo - 1, d);
+			if (dt > today) break;
+			if (wd.indexOf(dt.getDay()) !== -1) planned++;
 		}
-		var adherence = planned
-			? Math.min(100, Math.round((logs.length / planned) * 100))
-			: null;
-		var meas = (Array.isArray(client.measurements) ? client.measurements : [])
+		return planned;
+	}
+
+	function monthWeightMeasurements(client, month) {
+		var raw = Array.isArray(client.measurements) ? client.measurements : [];
+		return raw
 			.filter(function (m) {
 				return localMonthOf(m.at) === month && m.weightKg != null;
 			})
 			.sort(function (a, b) {
 				return String(a.at).localeCompare(String(b.at));
 			});
+	}
+
+	function isHigherWeightRecord(prev, w, reps) {
+		if (!prev || w > prev.weightKg) return true;
+		return w === prev.weightKg && reps > prev.reps;
+	}
+
+	function recordMonthlySetBest(best, st) {
+		var w = Number(st.weightKg) || 0;
+		var id = st.exerciseId || st.name;
+		if (!id || !w) return;
+		var reps = Number(st.reps) || 0;
+		if (isHigherWeightRecord(best[id], w, reps)) {
+			best[id] = { id: id, weightKg: w, reps: reps };
+		}
+	}
+
+	function collectMonthlyBests(entries, month) {
 		var best = {};
-		(Array.isArray(opts.entries) ? opts.entries : []).forEach(function (e) {
-			if (localMonthOf(e.doneAt || e.at || e.createdAt) !== month) return;
+		(Array.isArray(entries) ? entries : []).forEach(function (e) {
+			var ts = e.doneAt || e.at || e.createdAt;
+			if (localMonthOf(ts) !== month) return;
 			(e.sets || []).forEach(function (st) {
-				var w = Number(st.weightKg) || 0;
-				var id = st.exerciseId || st.name;
-				if (!id || !w) return;
-				if (
-					!best[id] ||
-					w > best[id].weightKg ||
-					(w === best[id].weightKg && (Number(st.reps) || 0) > best[id].reps)
-				)
-					best[id] = { id: id, weightKg: w, reps: Number(st.reps) || 0 };
+				recordMonthlySetBest(best, st);
 			});
 		});
-		var tops = Object.keys(best)
+		return Object.keys(best)
 			.map(function (k) {
 				return best[k];
 			})
 			.sort(function (a, b) {
 				return b.weightKg - a.weightKg;
 			})
-			.slice(0, 8);
+			.slice(0, 8)
+			.map(function (t) {
+				return {
+					name: exerciseLabel(t.id),
+					weightKg: t.weightKg,
+					reps: t.reps,
+				};
+			});
+	}
+
+	function formatMonthlyLogRow(l) {
+		return {
+			day: logTimestamp(l).slice(0, 10),
+			title: l.title || "אימון",
+			minutes: Number(l.minutes) || null,
+			rpe: l.rpe != null ? Number(l.rpe) : null,
+		};
+	}
+
+	// client: a journal client ({name, logs[], measurements[], days[], plan});
+	// opts.entries: journal-storage entries for that client (sets with weightKg).
+	function monthlyReportModel(client, opts) {
+		client = client || {};
+		opts = opts || {};
+		var month = monthKey(opts.month);
+		var y = Number(month.slice(0, 4));
+		var mo = Number(month.slice(5, 7));
+		var logs = monthLogsSorted(client, month);
+		var minutes = logs.reduce(function (n, l) {
+			return n + (Number(l.minutes) || 0);
+		}, 0);
+		var planned = countPlannedSessionsInMonth(client, y, mo, opts.now);
+		var adherence = planned
+			? Math.min(100, Math.round((logs.length / planned) * 100))
+			: null;
+		var meas = monthWeightMeasurements(client, month);
 		return {
 			kind: "monthly",
 			month: month,
@@ -4450,24 +4711,11 @@
 			planned: planned,
 			adherence: adherence,
 			minutes: minutes,
-			avgRpe: avgRpe,
+			avgRpe: computeAverageRpe(logs),
 			weightStart: meas.length ? meas[0].weightKg : null,
 			weightEnd: meas.length ? meas[meas.length - 1].weightKg : null,
-			bests: tops.map(function (t) {
-				return {
-					name: exerciseLabel(t.id),
-					weightKg: t.weightKg,
-					reps: t.reps,
-				};
-			}),
-			logs: logs.map(function (l) {
-				return {
-					day: String(l.at || l.doneAt || "").slice(0, 10),
-					title: l.title || "אימון",
-					minutes: Number(l.minutes) || null,
-					rpe: l.rpe != null ? Number(l.rpe) : null,
-				};
-			}),
+			bests: collectMonthlyBests(opts.entries, month),
+			logs: logs.map(formatMonthlyLogRow),
 		};
 	}
 
@@ -4477,107 +4725,113 @@
 		return String(id).replace(/_/g, " ");
 	}
 
+	function reportStatRow(label, val) {
+		return (
+			'<tr><th scope="row">' + esc(label) + "</th><td>" + esc(val) + "</td></tr>"
+		);
+	}
+
+	function formatReportWeight(start, end) {
+		if (start == null) return "—";
+		if (start === end) return end + " ק״ג";
+		var delta = Math.round((end - start) * 10) / 10;
+		var sign = delta > 0 ? "+" : "";
+		return start + " → " + end + " ק״ג (" + sign + delta + ")";
+	}
+
+	function reportSummaryHtml(model) {
+		var sessionsText =
+			model.sessions +
+			(model.planned ? " מתוך " + model.planned + " מתוכננים" : "");
+		var adherenceText = model.adherence == null ? "—" : model.adherence + "%";
+		var minutesText = model.minutes == null ? "—" : String(model.minutes);
+		var rpeText = model.avgRpe == null ? "—" : model.avgRpe + "/5";
+		var weightText = formatReportWeight(model.weightStart, model.weightEnd);
+		return (
+			'<section class="print-phase" data-role="report-summary"><h2>סיכום</h2><table>' +
+			reportStatRow("אימונים שבוצעו", sessionsText) +
+			reportStatRow("התמדה", adherenceText) +
+			reportStatRow("דקות אימון", minutesText) +
+			reportStatRow("קושי ממוצע", rpeText) +
+			reportStatRow("משקל גוף", weightText) +
+			"</table></section>"
+		);
+	}
+
+	function reportBestRowHtml(b) {
+		var detail = b.weightKg + " ק״ג" + (b.reps ? " × " + b.reps : "");
+		return reportStatRow(b.name, detail);
+	}
+
+	function reportBestsHtml(model) {
+		var rows = model.bests.length
+			? model.bests.map(reportBestRowHtml).join("")
+			: "<tr><td>אין סטים עם משקל בחודש הזה.</td></tr>";
+		return (
+			'<section class="print-phase" data-role="report-bests"><h2>שיאי החודש</h2><table>' +
+			rows +
+			"</table></section>"
+		);
+	}
+
+	function reportLogRowHtml(l) {
+		var meta =
+			(l.minutes ? l.minutes + " דק׳" : "") +
+			(l.rpe != null ? " · קושי " + l.rpe + "/5" : "");
+		return (
+			'<tr><th scope="row">' +
+			esc(l.day) +
+			"</th><td>" +
+			esc(l.title) +
+			"</td><td>" +
+			esc(meta) +
+			"</td></tr>"
+		);
+	}
+
+	function reportLogsHtml(model) {
+		var rows = model.logs.length
+			? model.logs.map(reportLogRowHtml).join("")
+			: "<tr><td>לא יובאו ביצועים בחודש הזה.</td></tr>";
+		return (
+			'<section class="print-phase" data-role="report-logs"><h2>יומן החודש</h2><table>' +
+			rows +
+			"</table></section>"
+		);
+	}
+
 	function monthlyReportHtml(model, opts) {
 		model = model || monthlyReportModel({}, {});
 		opts = opts || {};
 		var ent = entitlement();
 		var brand = sanitizeBrand(opts.brand || ent.brand || "");
-		var branded = !!(ent.canBrandedPdf && brand);
-		var fmt = function (n) {
-			return n == null ? "—" : String(n);
-		};
-		var stat = function (label, val) {
-			return (
-				'<tr><th scope="row">' +
-				esc(label) +
-				"</th><td>" +
-				esc(val) +
-				"</td></tr>"
-			);
-		};
-		var weight =
-			model.weightStart == null
-				? "—"
-				: model.weightStart === model.weightEnd
-					? model.weightEnd + " ק״ג"
-					: model.weightStart +
-						" → " +
-						model.weightEnd +
-						" ק״ג (" +
-						(model.weightEnd - model.weightStart > 0 ? "+" : "") +
-						Math.round((model.weightEnd - model.weightStart) * 10) / 10 +
-						")";
-		var summary =
-			'<section class="print-phase" data-role="report-summary"><h2>סיכום</h2><table>' +
-			stat(
-				"אימונים שבוצעו",
-				model.sessions +
-					(model.planned ? " מתוך " + model.planned + " מתוכננים" : ""),
-			) +
-			stat("התמדה", model.adherence == null ? "—" : model.adherence + "%") +
-			stat("דקות אימון", fmt(model.minutes)) +
-			stat("קושי ממוצע", model.avgRpe == null ? "—" : model.avgRpe + "/5") +
-			stat("משקל גוף", weight) +
-			"</table></section>";
-		var bests =
-			'<section class="print-phase" data-role="report-bests"><h2>שיאי החודש</h2><table>' +
-			(model.bests.length
-				? model.bests
-						.map(function (b) {
-							return (
-								'<tr><th scope="row">' +
-								esc(b.name) +
-								"</th><td>" +
-								esc(b.weightKg + " ק״ג" + (b.reps ? " × " + b.reps : "")) +
-								"</td></tr>"
-							);
-						})
-						.join("")
-				: "<tr><td>אין סטים עם משקל בחודש הזה.</td></tr>") +
-			"</table></section>";
-		var logs =
-			'<section class="print-phase" data-role="report-logs"><h2>יומן החודש</h2><table>' +
-			(model.logs.length
-				? model.logs
-						.map(function (l) {
-							return (
-								'<tr><th scope="row">' +
-								esc(l.day) +
-								"</th><td>" +
-								esc(l.title) +
-								"</td><td>" +
-								esc(
-									(l.minutes ? l.minutes + " דק׳" : "") +
-										(l.rpe != null ? " · קושי " + l.rpe + "/5" : ""),
-								) +
-								"</td></tr>"
-							);
-						})
-						.join("")
-				: "<tr><td>לא יובאו ביצועים בחודש הזה.</td></tr>") +
-			"</table></section>";
+		var branded = Boolean(ent.canBrandedPdf && brand);
+		var brandLine = branded
+			? '<p class="print-brand">' + esc(brand) + "</p>"
+			: "";
+		var watermark = branded
+			? ""
+			: '<p class="print-watermark">תרגול — לא למסירה ללקוח</p>';
+		var footerMsg = branded
+			? "הוכן על ידי " + brand + " ב-TrainerHub."
+			: "גרסת תרגול — דוח ממותג ללקוח דורש מסלול מאמן.";
+		var planSuffix = model.plan ? " · " + esc(model.plan) : "";
 		return (
 			'<article class="print-sheet" dir="rtl" lang="he" data-kind="monthly">' +
-			(branded ? '<p class="print-brand">' + esc(brand) + "</p>" : "") +
+			brandLine +
 			"<h1>" +
 			esc(model.title) +
 			"</h1>" +
 			'<p class="print-client">עבור: ' +
 			esc(model.client) +
-			(model.plan ? " · " + esc(model.plan) : "") +
+			planSuffix +
 			"</p>" +
-			summary +
-			bests +
-			logs +
-			(branded
-				? ""
-				: '<p class="print-watermark">תרגול — לא למסירה ללקוח</p>') +
+			reportSummaryHtml(model) +
+			reportBestsHtml(model) +
+			reportLogsHtml(model) +
+			watermark +
 			'<footer class="print-footer"><p>' +
-			esc(
-				branded
-					? "הוכן על ידי " + brand + " ב-TrainerHub."
-					: "גרסת תרגול — דוח ממותג ללקוח דורש מסלול מאמן.",
-			) +
+			esc(footerMsg) +
 			"</p><p>הנתונים מהיומן בדפדפן הזה בלבד. הדפסה או שמירה כ־PDF מהדפדפן, בלי שרת.</p></footer>" +
 			"</article>"
 		);
@@ -4585,11 +4839,11 @@
 
 	// Same print key; a later preparePrint (workout) replaces the report.
 	function prepareMonthlyReport(client, opts) {
-		var prev = storeGet(KEYS.print, null);
+		var prev = storeGet(KEYS.print, null) || {};
 		var model = monthlyReportModel(client, opts);
 		storeSet(KEYS.print, {
-			workout: (prev && prev.workout) || null,
-			brand: (prev && prev.brand) || "",
+			workout: prev.workout || null,
+			brand: prev.brand || "",
 			client: model.client,
 			report: model,
 		});
@@ -4608,32 +4862,38 @@
 		);
 	}
 
+	function isClientDueToday(c, weekday, key) {
+		if (!c || !Array.isArray(c.days)) return false;
+		if (c.days.map(Number).indexOf(weekday) === -1) return false;
+		return !(c.logs || []).some(function (l) {
+			return todayKey(logTimestamp(l)) === key;
+		});
+	}
+
+	function buildReminderItem(c) {
+		var name = c.name || "מתאמן";
+		var planPrefix = c.plan ? "«" + c.plan + "» · " : "";
+		return {
+			id: c.id,
+			name: name,
+			title: "היום אימון: " + name,
+			body:
+				planPrefix +
+				"עוד לא יובא ביצוע היום. אפשר לשלוח תזכורת בוואטסאפ מהיומן.",
+		};
+	}
+
 	// Clients with a training day today and no imported log today.
 	function dueReminders(clients, now) {
 		var d = now ? new Date(now) : new Date();
 		var key = todayKey(d);
-		return (Array.isArray(clients) ? clients : [])
+		var weekday = d.getDay();
+		var list = Array.isArray(clients) ? clients : [];
+		return list
 			.filter(function (c) {
-				if (
-					!c ||
-					!Array.isArray(c.days) ||
-					c.days.map(Number).indexOf(d.getDay()) === -1
-				)
-					return false;
-				return !(c.logs || []).some(function (l) {
-					return todayKey(l.at || l.doneAt) === key;
-				});
+				return isClientDueToday(c, weekday, key);
 			})
-			.map(function (c) {
-				return {
-					id: c.id,
-					name: c.name || "מתאמן",
-					title: "היום אימון: " + (c.name || "מתאמן"),
-					body:
-						(c.plan ? "«" + c.plan + "» · " : "") +
-						"עוד לא יובא ביצוע היום. אפשר לשלוח תזכורת בוואטסאפ מהיומן.",
-				};
-			});
+			.map(buildReminderItem);
 	}
 
 	function reminderPrefs() {
@@ -4649,6 +4909,19 @@
 		return reminderPrefs();
 	}
 
+	function sendReminderNotification(N, r, key) {
+		try {
+			new N(r.title, {
+				body: r.body,
+				tag: "th-remind-" + r.id + "-" + key,
+				lang: "he",
+				dir: "rtl",
+			});
+		} catch (e) {
+			/* mobile needs SW */
+		}
+	}
+
 	// Shows at most one batch per day. Returns {shown, reason}.
 	function runReminders(clients, opts) {
 		opts = opts || {};
@@ -4658,20 +4931,12 @@
 		if (!N) return { shown: 0, reason: "unsupported" };
 		if (N.permission !== "granted") return { shown: 0, reason: "permission" };
 		var key = todayKey(opts.now);
-		if (prefs.last === key && !opts.force)
+		if (prefs.last === key && !opts.force) {
 			return { shown: 0, reason: "already" };
+		}
 		var due = dueReminders(clients, opts.now);
 		due.forEach(function (r) {
-			try {
-				new N(r.title, {
-					body: r.body,
-					tag: "th-remind-" + r.id + "-" + key,
-					lang: "he",
-					dir: "rtl",
-				});
-			} catch (e) {
-				/* mobile needs SW */
-			}
+			sendReminderNotification(N, r, key);
 		});
 		setReminderPrefs({ last: key });
 		return { shown: due.length, reason: due.length ? "ok" : "none" };
@@ -4729,93 +4994,102 @@
 		return map;
 	}
 
+	function classifyLogSignals(lastLog) {
+		var pain = painOf(lastLog);
+		var hasRpe = lastLog.rpe != null;
+		var rpeNum = Number(lastLog.rpe);
+		var skipped = Number(lastLog.skipped) || 0;
+		var hard = pain || (hasRpe && rpeNum >= 4) || skipped >= 2;
+		var easy = !pain && hasRpe && rpeNum <= 2 && !skipped;
+		return {
+			pain: pain,
+			hard: hard,
+			easy: easy,
+			hasSessionRpe: hasRpe,
+			exRpe: exerciseRpeMap(lastLog),
+		};
+	}
+
+	function exerciseDecisionWhy(ex, prevSets, r, pain) {
+		var label = ex.n || ex.id;
+		if (pain) return "דווח על כאב — לא מעלים נפח ב«" + label + "»";
+		if (r >= 9) return "קושי " + r + "/10 ב«" + label + "» — סט אחד פחות";
+		if (ex.s > prevSets) {
+			return "קושי " + r + "/10 ב«" + label + "» — יש מקום לסט נוסף";
+		}
+		return "קושי " + r + "/10 ב«" + label + "» — נשאר אותו נפח";
+	}
+
+	function nextSetCountForLog(s, r, signals) {
+		var down = signals.hard || (r != null && r >= 9);
+		if (down) return Math.min(s, Math.max(2, s - 1));
+		var exEasy = r != null && r <= 5 && !signals.hasSessionRpe;
+		if (signals.easy || exEasy) return Math.max(s, Math.min(5, s + 1));
+		return s;
+	}
+
+	function adjustMainExerciseFromLog(ex, signals, decisions) {
+		if (!ex || ex.s == null) return;
+		var s = Number(ex.s);
+		var r = ex.id != null ? signals.exRpe[ex.id] : undefined;
+		ex.s = nextSetCountForLog(s, r, signals);
+		if (r != null || signals.pain) {
+			decisions.push({
+				id: ex.id || ex.n,
+				from: s,
+				to: ex.s,
+				why: exerciseDecisionWhy(ex, s, r, signals.pain),
+			});
+		}
+	}
+
+	function suggestSummaryWhy(signals) {
+		if (signals.pain) return "הורדתי סט — דווח על כאב";
+		if (signals.hard) return "הורדתי סט — היו דילוגים או קושי גבוה";
+		if (signals.easy) return "הוספתי סט — הביצוע היה קל ונקי";
+		return "השארתי נפח — אין אות ברור";
+	}
+
+	function cloneCompactPlan(compact) {
+		try {
+			return JSON.parse(JSON.stringify(compact || {}));
+		} catch (e) {
+			return {};
+		}
+	}
+
 	// opts (optional): { plan, week } — a periodization plan from periodizePlan
 	// and the 1-based week just trained; the result then carries the adjusted plan.
 	function suggestNextFromLog(compact, lastLog, opts) {
 		lastLog = lastLog || {};
 		opts = opts || {};
-		var pain = painOf(lastLog);
-		var hard =
-			pain ||
-			(lastLog.rpe != null && Number(lastLog.rpe) >= 4) ||
-			(Number(lastLog.skipped) || 0) >= 2;
-		var easy =
-			!pain &&
-			lastLog.rpe != null &&
-			Number(lastLog.rpe) <= 2 &&
-			!(Number(lastLog.skipped) || 0);
-		var exRpe = exerciseRpeMap(lastLog);
+		var signals = classifyLogSignals(lastLog);
 		var decisions = [];
-		var next;
-		try {
-			next = JSON.parse(JSON.stringify(compact || {}));
-		} catch (e) {
-			next = {};
-		}
+		var next = cloneCompactPlan(compact);
 		if (!Array.isArray(next.p)) next.p = [];
 		next.p.forEach(function (ph) {
 			if (!ph || ph.n !== "Main") return;
-			// The floor of 2 and the cap of 5 only stop the step; they never move a
-			// set count the other way. A 1-set exercise (a short session's Main) went
-			// up to 2 after a hard log under «הורדתי סט», and 6 sets went down to 5
-			// after an easy one under «הוספתי סט».
+			// The floor of 2 and cap of 5 only stop the step; they never move a
+			// set count the other way.
 			(ph.e || []).forEach(function (ex) {
-				if (!ex || ex.s == null) return;
-				var s = Number(ex.s);
-				var r = ex.id != null ? exRpe[ex.id] : undefined;
-				var down = hard || (r != null && r >= 9);
-				var up =
-					!down &&
-					(easy || (r != null && r <= 5 && !hard && lastLog.rpe == null));
-				if (down) ex.s = Math.min(s, Math.max(2, s - 1));
-				else if (up) ex.s = Math.max(s, Math.min(5, s + 1));
-				if (r != null || pain) {
-					decisions.push({
-						id: ex.id || ex.n,
-						from: s,
-						to: ex.s,
-						why: pain
-							? "דווח על כאב — לא מעלים נפח ב«" + (ex.n || ex.id) + "»"
-							: r >= 9
-								? "קושי " + r + "/10 ב«" + (ex.n || ex.id) + "» — סט אחד פחות"
-								: ex.s > s
-									? "קושי " +
-										r +
-										"/10 ב«" +
-										(ex.n || ex.id) +
-										"» — יש מקום לסט נוסף"
-									: "קושי " +
-										r +
-										"/10 ב«" +
-										(ex.n || ex.id) +
-										"» — נשאר אותו נפח",
-					});
-				}
+				adjustMainExerciseFromLog(ex, signals, decisions);
 			});
 		});
-		// The suggested plan comes back as the next week's lastPlan, so the suffix
-		// must not stack up week after week.
 		next.t =
 			String(next.t || "אימון").replace(/(\s*·\s*שבוע הבא)+\s*$/, "") +
 			" · שבוע הבא";
 		var out = {
 			compact: next,
 			workout: expandPlan(next),
-			adjusted: hard ? "down" : easy ? "up" : "same",
-			why: pain
-				? "הורדתי סט — דווח על כאב"
-				: hard
-					? "הורדתי סט — היו דילוגים או קושי גבוה"
-					: easy
-						? "הוספתי סט — הביצוע היה קל ונקי"
-						: "השארתי נפח — אין אות ברור",
+			adjusted: signals.hard ? "down" : signals.easy ? "up" : "same",
+			why: suggestSummaryWhy(signals),
 			decisions: decisions,
 		};
 		if (opts.plan && opts.week) {
 			out.plan = adjustNextWeek(opts.plan, opts.week, {
 				rpe: lastLog.rpe,
 				skipped: lastLog.skipped,
-				pain: pain,
+				pain: signals.pain,
 			});
 		}
 		return out;
@@ -4833,96 +5107,122 @@
 		legs: "legs",
 	};
 
-	function movementOf(ex) {
-		var id = ex && (ex.id || ex.name);
-		var i, ms, j, t;
-		if (!id) return "other";
-		for (i = 0; i < PROGRAM_POOL.length; i++) {
-			if (PROGRAM_POOL[i].id === id) {
-				ms = PROGRAM_POOL[i].muscles || [];
-				for (j = 0; j < ms.length; j++)
-					if (MOVE_OF_MUSCLE[ms[j]]) return MOVE_OF_MUSCLE[ms[j]];
-				return "other";
+	function movementFromPool(id) {
+		for (var i = 0; i < PROGRAM_POOL.length; i++) {
+			if (PROGRAM_POOL[i].id !== id) continue;
+			var ms = PROGRAM_POOL[i].muscles || [];
+			for (var j = 0; j < ms.length; j++) {
+				if (MOVE_OF_MUSCLE[ms[j]]) return MOVE_OF_MUSCLE[ms[j]];
 			}
+			return "other";
 		}
-		t = String(id) + " " + String((ex && ex.name) || "");
+		return null;
+	}
+
+	function movementFromText(t) {
 		if (
 			/squat|lunge|deadlift|leg|calf|glute|step|סקוואט|לאנג|רגל|ישבן|דדליפט/i.test(
 				t,
 			)
-		)
+		) {
 			return "legs";
+		}
 		if (/row|pull|chin|curl|חתיר|משיכ|מתח|כפיפ/i.test(t)) return "pull";
 		if (/push|press|bench|dip|fly|לחיצ|שכיב|מקבילים/i.test(t)) return "push";
 		return "other";
 	}
 
+	function movementOf(ex) {
+		var id = ex && (ex.id || ex.name);
+		if (!id) return "other";
+		var fromPool = movementFromPool(id);
+		if (fromPool) return fromPool;
+		return movementFromText(String(id) + " " + String(ex.name || ""));
+	}
+
 	var MOVE_LABELS = { push: "דחיפה", pull: "משיכה", legs: "רגליים" };
 
-	// Sets per movement across every day's main phase of a weekly program.
-	function pplBalance(program) {
-		var tally = { push: 0, pull: 0, legs: 0 };
-		((program && program.dailyWorkouts) || []).forEach(function (d) {
-			(d.phases || []).forEach(function (ph) {
-				if (!/^main$/i.test(String(ph.name || ""))) return;
-				(ph.exercises || []).forEach(function (ex) {
-					var m = movementOf(ex);
-					if (tally[m] != null) tally[m] += Number(ex.sets) || 1;
-				});
-			});
+	function tallyMainPhaseMovements(ph, tally) {
+		if (!/^main$/i.test(String(ph.name || ""))) return;
+		(ph.exercises || []).forEach(function (ex) {
+			var m = movementOf(ex);
+			if (tally[m] != null) tally[m] += Number(ex.sets) || 1;
 		});
-		var keys = ["push", "pull", "legs"];
-		var max = Math.max(tally.push, tally.pull, tally.legs);
-		var low = keys.filter(function (k) {
-			return max > 0 && tally[k] < max * 0.6;
-		});
-		var why;
-		if (!max) why = "אין תרגילי כוח מרכזיים למדידת איזון.";
-		else if (!low.length)
-			why =
+	}
+
+	function formatPplBalanceWhy(tally, max, low) {
+		if (!max) return "אין תרגילי כוח מרכזיים למדידת איזון.";
+		if (!low.length) {
+			return (
 				"איזון טוב: דחיפה " +
 				tally.push +
 				" · משיכה " +
 				tally.pull +
 				" · רגליים " +
 				tally.legs +
-				" סטים בשבוע.";
-		else
-			why =
-				"חוסר איזון: " +
-				low
-					.map(function (k) {
-						return MOVE_LABELS[k] + " (" + tally[k] + ")";
-					})
-					.join(", ") +
-				" מתחת ל-60% מהקבוצה המובילה (" +
-				max +
-				" סטים). מומלץ להוסיף סט לתרגילי " +
-				low
-					.map(function (k) {
-						return MOVE_LABELS[k];
-					})
-					.join(" / ") +
-				" או להחליף תרגיל.";
+				" סטים בשבוע."
+			);
+		}
+		var lowWithCounts = low
+			.map(function (k) {
+				return MOVE_LABELS[k] + " (" + tally[k] + ")";
+			})
+			.join(", ");
+		var lowNames = low
+			.map(function (k) {
+				return MOVE_LABELS[k];
+			})
+			.join(" / ");
+		return (
+			"חוסר איזון: " +
+			lowWithCounts +
+			" מתחת ל-60% מהקבוצה המובילה (" +
+			max +
+			" סטים). מומלץ להוסיף סט לתרגילי " +
+			lowNames +
+			" או להחליף תרגיל."
+		);
+	}
+
+	// Sets per movement across every day's main phase of a weekly program.
+	function pplBalance(program) {
+		var tally = { push: 0, pull: 0, legs: 0 };
+		((program && program.dailyWorkouts) || []).forEach(function (d) {
+			(d.phases || []).forEach(function (ph) {
+				tallyMainPhaseMovements(ph, tally);
+			});
+		});
+		var max = Math.max(tally.push, tally.pull, tally.legs);
+		var low = ["push", "pull", "legs"].filter(function (k) {
+			return max > 0 && tally[k] < max * 0.6;
+		});
 		return {
 			push: tally.push,
 			pull: tally.pull,
 			legs: tally.legs,
-			balanced: !!max && !low.length,
+			balanced: Boolean(max && !low.length),
 			low: low,
-			why: why,
+			why: formatPplBalanceWhy(tally, max, low),
 		};
 	}
 
-	function planWeek(n, kind, loadPct, setsDelta, why) {
+	function planWeek(spec) {
 		return {
-			week: n,
-			kind: kind,
-			loadPct: loadPct,
-			setsDelta: setsDelta,
-			why: why,
+			week: spec.week,
+			kind: spec.kind,
+			loadPct: spec.loadPct,
+			setsDelta: spec.setsDelta,
+			why: spec.why,
 			adjusted: false,
 		};
+	}
+
+	function buildLoadWeekWhy(n, step, extra) {
+		if (n === 1) return "שבוע בסיס: 100% עומס — מודדים את נקודת הפתיחה.";
+		var suffix = extra
+			? " וסט נוסף — שבוע שיא לפני פריקה."
+			: " לעומת השבוע הקודם.";
+		return "העמסה הדרגתית: +" + step + "% עומס" + suffix;
 	}
 
 	function periodizePlan(opts) {
@@ -4931,41 +5231,109 @@
 		var step = opts.goal === "endurance" ? 2.5 : 5;
 		var out = [];
 		var level = 100;
-		var n, inBlock, extra;
-		for (n = 1; n <= weeks; n++) {
-			inBlock = (n - 1) % 4; // 0,1,2 load · 3 deload
+		for (var n = 1; n <= weeks; n++) {
+			var inBlock = (n - 1) % 4; // 0,1,2 load · 3 deload
 			if (inBlock === 3) {
 				out.push(
-					planWeek(
-						n,
-						"deload",
-						60,
-						-0.4,
-						"שבוע פריקה: 60% עומס ו-40% פחות סטים — התאוששות אחרי 3 שבועות העמסה.",
-					),
+					planWeek({
+						week: n,
+						kind: "deload",
+						loadPct: 60,
+						setsDelta: -0.4,
+						why: "שבוע פריקה: 60% עומס ו-40% פחות סטים — התאוששות אחרי 3 שבועות העמסה.",
+					}),
 				);
 				continue;
 			}
 			if (n > 1) level += step;
-			extra = inBlock === 2 ? 1 : 0;
+			var extra = inBlock === 2 ? 1 : 0;
 			out.push(
-				planWeek(
-					n,
-					"load",
-					level,
-					extra,
-					n === 1
-						? "שבוע בסיס: 100% עומס — מודדים את נקודת הפתיחה."
-						: "העמסה הדרגתית: +" +
-								step +
-								"% עומס" +
-								(extra
-									? " וסט נוסף — שבוע שיא לפני פריקה."
-									: " לעומת השבוע הקודם."),
-				),
+				planWeek({
+					week: n,
+					kind: "load",
+					loadPct: level,
+					setsDelta: extra,
+					why: buildLoadWeekWhy(n, step, extra),
+				}),
 			);
 		}
 		return { weeks: out, total: weeks, step: step };
+	}
+
+	function applyPainDeloadWeek(next, week, step) {
+		next.kind = "deload";
+		next.loadPct = 60;
+		next.setsDelta = -0.4;
+		next.why =
+			"דווח על כאב בשבוע " +
+			week +
+			" — הוקדם שבוע פריקה (60%) ומומלץ לבדוק את מקור הכאב לפני שחוזרים להעמיס.";
+		return -(step || 5);
+	}
+
+	function applyRepeatLoadWeek(next, cur, ctx) {
+		var shift = cur.loadPct - next.loadPct;
+		next.loadPct = cur.loadPct;
+		next.setsDelta = 0;
+		var cause =
+			ctx.skipped >= 2
+				? ctx.skipped + " אימונים דולגו"
+				: "קושי " + ctx.rpe + "/5";
+		next.why =
+			cause +
+			" בשבוע " +
+			ctx.week +
+			" — חוזרים על אותו עומס (" +
+			next.loadPct +
+			"%) במקום להעלות.";
+		return shift;
+	}
+
+	function applyEasyBumpWeek(next, week, rpe) {
+		next.loadPct += 2.5;
+		next.why =
+			"שבוע " +
+			week +
+			" היה קל ונקי (קושי " +
+			rpe +
+			"/5) — מעלים 2.5% נוספים ל-" +
+			next.loadPct +
+			"%.";
+		return 2.5;
+	}
+
+	function propagateBlockShift(weeks, startIdx, shift) {
+		if (!shift) return;
+		for (var i = startIdx; i < weeks.length; i++) {
+			if (weeks[i].kind === "deload") break; // the block's deload resets the shift
+			weeks[i].loadPct = Math.max(60, weeks[i].loadPct + shift);
+		}
+	}
+
+	function parseActualRpe(actual) {
+		var hasRpe = actual.rpe != null && actual.rpe !== "";
+		return hasRpe ? Number(actual.rpe) : null;
+	}
+
+	function shouldRepeatLoad(cur, ctx) {
+		if (cur.kind === "deload") return false;
+		return ctx.skipped >= 2 || (ctx.rpe != null && ctx.rpe >= 4);
+	}
+
+	function shouldBumpLoad(ctx) {
+		return ctx.rpe != null && ctx.rpe <= 2 && !ctx.skipped;
+	}
+
+	function computeNextWeekShift(next, cur, ctx) {
+		if (ctx.pain) return applyPainDeloadWeek(next, ctx.week, ctx.step);
+		if (next.kind === "deload") {
+			if (ctx.rpe != null || ctx.skipped) next.why += " (נשמר לפי התוכנית)";
+			return 0;
+		}
+		if (shouldRepeatLoad(cur, ctx)) return applyRepeatLoadWeek(next, cur, ctx);
+		if (shouldBumpLoad(ctx)) return applyEasyBumpWeek(next, ctx.week, ctx.rpe);
+		next.why += " (לפי התוכנית — הביצוע תאם)";
+		return 0;
 	}
 
 	// actual: { rpe (1–5), skipped, pain } for the week just trained (1-based).
@@ -4976,59 +5344,28 @@
 		var next = p.weeks[idx];
 		if (!next) return p;
 		var cur = p.weeks[idx - 1] || { loadPct: 100 };
-		var pain = painOf(actual);
-		var skipped = Number(actual.skipped) || 0;
-		var rpe =
-			actual.rpe != null && actual.rpe !== "" ? Number(actual.rpe) : null;
-		var shift = 0,
-			i;
-		if (pain) {
-			next.kind = "deload";
-			next.loadPct = 60;
-			next.setsDelta = -0.4;
-			next.why =
-				"דווח על כאב בשבוע " +
-				week +
-				" — הוקדם שבוע פריקה (60%) ומומלץ לבדוק את מקור הכאב לפני שחוזרים להעמיס.";
-			shift = -(p.step || 5);
-		} else if (next.kind === "deload") {
-			next.why += rpe != null || skipped ? " (נשמר לפי התוכנית)" : "";
-		} else if (
-			cur.kind !== "deload" &&
-			(skipped >= 2 || (rpe != null && rpe >= 4))
-		) {
-			shift = cur.loadPct - next.loadPct;
-			next.loadPct = cur.loadPct;
-			next.setsDelta = 0;
-			next.why =
-				(skipped >= 2 ? skipped + " אימונים דולגו" : "קושי " + rpe + "/5") +
-				" בשבוע " +
-				week +
-				" — חוזרים על אותו עומס (" +
-				next.loadPct +
-				"%) במקום להעלות.";
-		} else if (rpe != null && rpe <= 2 && !skipped) {
-			next.loadPct += 2.5;
-			shift = 2.5;
-			next.why =
-				"שבוע " +
-				week +
-				" היה קל ונקי (קושי " +
-				rpe +
-				"/5) — מעלים 2.5% נוספים ל-" +
-				next.loadPct +
-				"%.";
-		} else {
-			next.why += " (לפי התוכנית — הביצוע תאם)";
-		}
+		var ctx = {
+			week: week,
+			step: p.step,
+			pain: painOf(actual),
+			skipped: Number(actual.skipped) || 0,
+			rpe: parseActualRpe(actual),
+		};
+		var shift = computeNextWeekShift(next, cur, ctx);
 		next.adjusted = true;
-		if (shift) {
-			for (i = idx + 1; i < p.weeks.length; i++) {
-				if (p.weeks[i].kind === "deload") break; // the block's deload resets the shift
-				p.weeks[i].loadPct = Math.max(60, p.weeks[i].loadPct + shift);
-			}
-		}
+		propagateBlockShift(p.weeks, idx + 1, shift);
 		return p;
+	}
+
+	function applyWeekToMainExercise(ex, wk) {
+		if (ex.sets == null) return;
+		var s = Number(ex.sets) || 1;
+		ex.sets =
+			wk.setsDelta < 0
+				? Math.max(1, Math.round(s * (1 + wk.setsDelta)))
+				: s + (wk.setsDelta || 0);
+		var note = "שבוע " + wk.week + ": " + wk.loadPct + "% עומס";
+		ex.notes = ex.notes ? ex.notes + " · " + note : note;
 	}
 
 	// Same phases schema: only main-phase sets/notes change.
@@ -5038,14 +5375,7 @@
 		(w.phases || []).forEach(function (ph) {
 			if (!/^main$/i.test(String(ph.name || ""))) return;
 			(ph.exercises || []).forEach(function (ex) {
-				if (ex.sets == null) return;
-				var s = Number(ex.sets) || 1;
-				ex.sets =
-					wk.setsDelta < 0
-						? Math.max(1, Math.round(s * (1 + wk.setsDelta)))
-						: s + (wk.setsDelta || 0);
-				var note = "שבוע " + wk.week + ": " + wk.loadPct + "% עומס";
-				ex.notes = ex.notes ? ex.notes + " · " + note : note;
+				applyWeekToMainExercise(ex, wk);
 			});
 		});
 		w.title =
@@ -5081,67 +5411,84 @@
 		return mod ? mod.rulesMarkup(input, opts) : "";
 	}
 
+	function findLastMatching(list, predicate) {
+		var hit = null;
+		for (var i = 0; i < list.length; i++) {
+			if (list[i] && predicate(list[i])) hit = list[i];
+		}
+		return hit;
+	}
+
+	function findOrCreateWorkoutClient(clients, tid, name, title) {
+		var c = null;
+		if (tid) {
+			c = findLastMatching(clients, function (item) {
+				return item.id === tid;
+			});
+		}
+		if (!c && name) {
+			c = findLastMatching(clients, function (item) {
+				return item.name === name;
+			});
+		}
+		if (!c && !tid) {
+			c = findLastMatching(clients, function (item) {
+				return item.id === "t_device";
+			});
+		}
+		if (c) return c;
+		c = {
+			id: tid || "t_device",
+			name: name || "אימון אישי",
+			phone: "",
+			plan: title,
+			logs: [],
+		};
+		clients.unshift(c);
+		return c;
+	}
+
+	function buildFinishedLogEntry(result, doneAt, title) {
+		var log = {
+			at: doneAt,
+			title: title,
+			minutes: Number(result.minutes) || 0,
+			exercises: Number(result.exercises) || 0,
+			sets: Number(result.sets) || 0,
+			skipped: Number(result.skipped) || 0,
+			rpe: valOrDefault(result.rpe, null),
+		};
+		if (Array.isArray(result.log) && result.log.length) log.ex = result.log;
+		return log;
+	}
+
+	function upsertClientWorkoutLog(client, result, doneAt, title) {
+		if (!Array.isArray(client.logs)) client.logs = [];
+		var known = findLastMatching(client.logs, function (l) {
+			return l.at === doneAt && l.title === title;
+		});
+		if (!known) {
+			client.logs.push(buildFinishedLogEntry(result, doneAt, title));
+			return;
+		}
+		known.exercises = Number(result.exercises) || 0;
+		known.sets = Number(result.sets) || 0;
+		if (Array.isArray(result.log) && result.log.length) known.ex = result.log;
+		if (result.rpe != null) known.rpe = result.rpe;
+	}
+
 	// The finish screen used to leave the session only in the copy-paste code.
 	// This writes the same client log the journal import writes, once.
 	function recordFinishedWorkout(result) {
 		result = result || {};
-		var clients = storeGet(KEYS.clients, []);
-		if (!Array.isArray(clients)) clients = [];
+		var rawClients = storeGet(KEYS.clients, []);
+		var clients = Array.isArray(rawClients) ? rawClients : [];
 		var tid = String(result.tid || "");
 		var name = String(result.name || "").trim();
 		var title = String(result.title || "אימון").trim() || "אימון";
 		var doneAt = String(result.doneAt || new Date().toISOString());
-		var c = null;
-		var i;
-		if (tid) {
-			for (i = 0; i < clients.length; i++)
-				if (clients[i] && clients[i].id === tid) c = clients[i];
-		}
-		if (!c && name) {
-			for (i = 0; i < clients.length; i++)
-				if (clients[i] && clients[i].name === name) c = clients[i];
-		}
-		if (!c && !tid) {
-			for (i = 0; i < clients.length; i++)
-				if (clients[i] && clients[i].id === "t_device") c = clients[i];
-		}
-		if (!c) {
-			c = {
-				id: tid || "t_device",
-				name: name || "אימון אישי",
-				phone: "",
-				plan: title,
-				logs: [],
-			};
-			clients.unshift(c);
-		}
-		if (!Array.isArray(c.logs)) c.logs = [];
-		var known = null;
-		for (i = 0; i < c.logs.length; i++) {
-			if (c.logs[i] && c.logs[i].at === doneAt && c.logs[i].title === title)
-				known = c.logs[i];
-		}
-		var loggedExercises = Number(result.exercises) || 0;
-		var loggedSets = Number(result.sets) || 0;
-		var log;
-		if (!known) {
-			log = {
-				at: doneAt,
-				title: title,
-				minutes: Number(result.minutes) || 0,
-				exercises: loggedExercises,
-				sets: loggedSets,
-				skipped: Number(result.skipped) || 0,
-				rpe: result.rpe != null ? result.rpe : null,
-			};
-			if (Array.isArray(result.log) && result.log.length) log.ex = result.log;
-			c.logs.push(log);
-		} else {
-			known.exercises = loggedExercises;
-			known.sets = loggedSets;
-			if (Array.isArray(result.log) && result.log.length) known.ex = result.log;
-			if (result.rpe != null) known.rpe = result.rpe;
-		}
+		var c = findOrCreateWorkoutClient(clients, tid, name, title);
+		upsertClientWorkoutLog(c, result, doneAt, title);
 		if (result.plan) {
 			c.lastPlan = result.plan;
 			c.lastWorkout = expandPlan(result.plan);
