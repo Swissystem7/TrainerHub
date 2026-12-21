@@ -47,8 +47,9 @@ function attr(tag, name) {
   return m ? (m[2] ?? m[3] ?? m[4]) : null;
 }
 
+// /_vercel/... is served by the hosting platform (Vercel Web Analytics), not by a file in the repo.
 function isLocal(ref) {
-  return ref && !/^([a-z][a-z0-9+.-]*:|\/\/|#|\{|\$)/i.test(ref) && !/[{}$`+]/.test(ref);
+  return ref && !/^([a-z][a-z0-9+.-]*:|\/\/|#|\{|\$)/i.test(ref) && !/[{}$`+]/.test(ref) && !/^\/_vercel\//.test(ref);
 }
 
 function lineOf(text, index) {
