@@ -11,6 +11,7 @@
 	var Adaptation = root.THAdaptation || root.THAdaptationEngine;
 	var Progression = root.THProgression || root.THProgressionEngine;
 	var WarmupGenerator = root.THWarmupGenerator || root.THWarmup;
+	var LadderSets = root.THLadderSets;
 	if (typeof module === "object" && module.exports) {
 		Infer = require("./infer.js");
 		Prompt = require("./prompt-parser.js");
@@ -22,6 +23,11 @@
 			Progression = root.THProgression || root.THProgressionEngine;
 		}
 		WarmupGenerator = require("./warmup-generator.js");
+		try {
+			LadderSets = require("./ladder-sets.js");
+		} catch (_e) {
+			LadderSets = root.THLadderSets;
+		}
 	}
 
 	var RX = {
@@ -658,6 +664,7 @@
 				adaptationReport: null,
 				progressionHints: [],
 				warmupBlock: null,
+				repLadder: null,
 			};
 		}
 		var list = catalogList(catalogOrList);
@@ -748,6 +755,7 @@
 				adaptationReport: emptyAdaptationReport,
 				progressionHints: [],
 				warmupBlock: null,
+				repLadder: null,
 			};
 		}
 
@@ -836,6 +844,45 @@
 							timeSavedPercent: supResult.timeSavedPercent,
 							pairsCount: supResult.pairs.length
 						};
+					}
+				}
+			}
+		}
+
+		var repLadder = null;
+		var ladderApi = LadderSets || root.THLadderSets;
+		if (
+			opts.useRepLadder &&
+			ladderApi &&
+			typeof ladderApi.buildRepLadderScheme === "function"
+		) {
+			const ladderMaxReps =
+				opts.ladderMaxReps != null
+					? opts.ladderMaxReps
+					: opts.maxReps != null
+						? opts.maxReps
+						: opts.profile?.maxReps;
+			const ladderRungsCount =
+				opts.ladderRungsCount != null ? opts.ladderRungsCount : opts.rungsCount;
+			repLadder = ladderApi.buildRepLadderScheme(
+				ladderMaxReps,
+				ladderRungsCount,
+			);
+			workout.repLadder = repLadder;
+			for (let lPhIdx = 0; lPhIdx < (workout.phases || []).length; lPhIdx++) {
+				const lPh = workout.phases[lPhIdx];
+				if (lPh && lPh.name === "Main" && Array.isArray(lPh.exercises)) {
+					for (let lExIdx = 0; lExIdx < lPh.exercises.length; lExIdx++) {
+						const lEx = lPh.exercises[lExIdx];
+						if (lEx && !lEx.duration_seconds) {
+							lEx.sets = repLadder.rungs.length;
+							lEx.reps = repLadder.schemeLabel;
+							lEx.rest_seconds = repLadder.restSeconds;
+							lEx.ladder = repLadder;
+							lEx.notes = lEx.notes
+								? `${lEx.notes} · ${repLadder.summaryHe}`
+								: repLadder.summaryHe;
+						}
 					}
 				}
 			}
@@ -944,6 +991,7 @@
 			adaptationReport: adaptationReport,
 			progressionHints: progressionHints,
 			warmupBlock: warmupBlock,
+			repLadder: repLadder,
 		};
 	}
 
