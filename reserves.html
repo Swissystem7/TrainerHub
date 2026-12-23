@@ -257,6 +257,21 @@
     <output id="intervalClockDisplay" role="status" aria-live="polite" class="status-box incomplete">טבטה · סבב 1 מתוך 8 · עבודה · 20 שניות</output>
   </section>
 
+  <section id="walkRunPanel" aria-labelledby="walkRunHeading">
+    <h2 id="walkRunHeading">מתכנן בניית סיבולת ריצה למתחילים (Walk-Run 3K)</h2>
+    <p class="muted">תוכנית ריצה-הליכה הדרגתית ל-6 שבועות: הארכת מקטעי הריצה וקיצור ההליכה ללא קפיצות חדות.</p>
+    <label for="walkRunWeekSelect">בחירת שבוע (1–6)</label>
+    <select id="walkRunWeekSelect" aria-label="בחירת שבוע בתוכנית ריצה-הליכה ל-3 ק״מ">
+      <option value="1" selected>שבוע 1</option>
+      <option value="2">שבוע 2</option>
+      <option value="3">שבוע 3</option>
+      <option value="4">שבוע 4</option>
+      <option value="5">שבוע 5</option>
+      <option value="6">שבוע 6</option>
+    </select>
+    <div id="walkRunPlanOut" role="status" aria-live="polite" style="margin-top:12px"></div>
+  </section>
+
   <section id="repLadderPanel" aria-labelledby="repLadderHeading">
     <h2 id="repLadderHeading">מחולל סולם חזרות (ללא כשל)</h2>
     <p class="muted">בניית סולם חזרות עולה (כגון 1-2-3-4-5) למתח ולשכיבות סמיכה, לצבירת נפח איכותי עם מנוחות קצרות וללא הגעה לכשל.</p>
@@ -285,6 +300,7 @@
 <script src="./frontend/netanya-opening.js"></script>
 <script src="./js/th-nav.js"></script>
 <script src="./js/interval-clock.js"></script>
+<script src="./js/couch-to-3k.js"></script>
 <script src="./js/ladder-sets.js"></script>
 <script src="./js/express-workout.js"></script>
 <script>
@@ -1185,6 +1201,44 @@
     render();
   }, 1000);
   render();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const select = document.getElementById('walkRunWeekSelect');
+  const out = document.getElementById('walkRunPlanOut');
+  if (typeof THCouchTo3K === 'undefined' || !select || !out) return;
+
+  function renderWalkRun() {
+    const plan = THCouchTo3K.getWalkRunWeekPlan(Number(select.value));
+    while (out.firstChild) {
+      out.removeChild(out.firstChild);
+    }
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('h3');
+    title.style.margin = '0 0 6px';
+    title.textContent = plan.title;
+    card.appendChild(title);
+
+    const summary = document.createElement('p');
+    summary.style.margin = '0 0 6px';
+    summary.textContent = THCouchTo3K.formatWalkRunSession(plan);
+    card.appendChild(summary);
+
+    const cue = document.createElement('p');
+    cue.className = 'muted';
+    cue.style.margin = '0';
+    cue.textContent = plan.cue;
+    card.appendChild(cue);
+
+    out.appendChild(card);
+  }
+
+  select.addEventListener('change', renderWalkRun);
+  renderWalkRun();
 })();
 </script>
 <script>
