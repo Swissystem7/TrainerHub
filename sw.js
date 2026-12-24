@@ -9,6 +9,7 @@ const APP_SHELL_FILES = [
   './journal.html',
   './exercises.html',
   './js/core.js',
+  './js/analytics.js',
   './js/session-builder.js',
   './js/journal-storage.js',
   './js/session-tracker.js'
