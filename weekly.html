@@ -6,6 +6,7 @@
 :root{--bg:var(--th-bg);--card:var(--th-surface);--line:var(--th-line);--ink:var(--th-ink);--muted:var(--th-muted);--lime:var(--th-teal)}*{box-sizing:border-box}body{margin:0;background:var(--th-bg);color:var(--ink);font-family:var(--th-font);min-height:100vh}.wrap{max-width:1000px;margin:auto;padding:16px 16px 64px}.top{margin-bottom:20px}.top small{color:var(--th-teal-ink);font-size:13px;font-weight:700;letter-spacing:.04em}.top h1{font-size:clamp(1.625rem,6vw,2.75rem);font-weight:900;line-height:1.15;margin:8px 0}.top p{color:var(--muted);line-height:1.6;margin:0}.layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--th-r-lg);padding:20px}.card h2{font-size:18px;font-weight:800;margin:0 0 4px}.card h3{font-size:18px;font-weight:800;margin:0 0 4px}label{display:block;color:var(--ink);font-size:14px;font-weight:700;margin:12px 0 8px}select,input{width:100%;min-height:48px;padding:0 16px;border-radius:var(--th-r-sm);border:1.5px solid var(--line);background:var(--th-surface);color:var(--ink);font:inherit;font-size:16px}button{width:100%;min-height:56px;padding:0 20px;margin-top:20px;border:0;border-radius:var(--th-r-md);background:var(--th-teal);color:var(--th-on-teal);font:800 17px/1.2 var(--th-font);cursor:pointer}.summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.pill{background:var(--th-surface2);border-radius:var(--th-r-md);padding:12px;color:var(--muted);font-size:13px;flex:1;min-width:90px;text-align:center}.pill b{display:block;color:var(--ink);font-size:20px;font-weight:900}.day{border-top:1px solid var(--line);padding:16px 0}.day:first-of-type{border:0}.exercise{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;min-height:48px;padding:8px 12px;margin:6px 0;background:var(--th-bg);border:1px solid var(--line);border-radius:var(--th-r-sm)}.exercise span{color:var(--muted);font-size:13px}.error{color:#B42318}.empty{color:var(--muted);text-align:center;padding:36px 14px;line-height:1.6}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.actions button{margin-top:0}.th-btn{width:auto;min-height:48px;font-size:16px;font-weight:700}.start-day{width:auto;margin-top:12px;min-height:var(--th-tap);padding:0 16px;font-size:15px;margin-inline-end:8px}.start-day.th-btn:not(.ghost){background:var(--th-orange);color:var(--th-on-orange)}.swap-sel{width:auto;max-width:11rem;min-height:var(--th-tap);padding:0 8px;margin-inline-start:8px;font-size:14px}.honest{color:var(--muted);font-size:13px}#buildBtn{width:100%;min-height:56px;font-size:17px;font-weight:800}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}@media(max-width:700px){.layout{grid-template-columns:1fr}}
 </style><script src="./js/sentry-init.js"></script>
 <script src="./js/consent.js"></script>
+  <script defer src="js/analytics.js"></script>
 </head><body class="th-ds">
 <a class="skip-link" href="#form">דלג לטופס</a>
 <nav class="th-nav" aria-label="ניווט ראשי">
@@ -28,7 +29,9 @@
 </div>
 <script src="./js/core.js"></script>
 <script src="./js/reel-library.js"></script>
-<main class="wrap"><header class="top"><small>TRAINERHUB / PROGRAM BUILDER</small><h1>האימון הבא שלך, מוכן.</h1><p>תוכנית קצרה המותאמת למטרות, לרמת הכושר, לציוד ולאזורים שתרצו לאמן.</p></header><section class="card" id="savedReelCard" hidden><h2 id="savedReelHeading">אימונים שנשמרו מספריית התרגילים</h2><div id="savedReelList"></div><div class="actions"><button type="button" class="th-btn" id="useSavedReelBtn" aria-label="הצג את האימונים השמורים בתוכנית השבועית">הצג בתוכנית השבועית</button><a class="th-btn ghost" href="./exercises.html">אל ספריית התרגילים</a></div></section><section class="layout"><form class="card" id="form" role="region" aria-labelledby="formHeading"><h2 id="formHeading">העדפות מתאמן</h2><label for="muscle">קבוצת שרירים מרכזית</label><select id="muscle"><option value="full">פיצול גוף מלא</option><option value="legs">רגליים</option><option value="chest">חזה</option><option value="back">גב</option><option value="shoulders">כתפיים</option><option value="core">ליבה</option></select><label for="goal">מטרה</label><select id="goal"><option value="strength">כוח</option><option value="hypertrophy">היפרטרופיה</option><option value="muscle_gain">עלייה במסת שריר</option><option value="endurance">סיבולת</option><option value="general_fitness">כושר כללי</option></select><label for="level">רמה</label><select id="level"><option value="beginner">מתחילים</option><option value="intermediate">ביניים</option><option value="advanced">מתקדמים</option></select><label for="equipment">ציוד</label><select id="equipment"><option value="none">משקל גוף</option><option value="dumbbells">משקולות</option><option value="band">גומיות</option><option value="cones">קונוסים</option><option value="ball">כדור</option></select><label for="audience">קהל</label><select id="audience"><option value="general">מבוגרים / כללי</option><option value="kids">ילדים</option><option value="sport">ספורט (כדור / מגרש)</option></select><label for="days">ימי אימון בשבוע</label><input id="days" type="number" min="1" max="5" value="3"><label for="periodWeeks">תקופתיות (מחזור עומס)</label><select id="periodWeeks" aria-label="אורך תוכנית תקופתית בשבועות"><option value="0">שבוע בודד</option><option value="4">4 שבועות</option><option value="6">6 שבועות</option><option value="8">8 שבועות</option><option value="10">10 שבועות</option><option value="12">12 שבועות</option></select><div class="actions" role="toolbar" aria-label="פעולות טופס תוכנית שבועית"><button type="submit" class="th-btn" id="buildBtn" aria-label="בנה תוכנית אימונים שבועית מהמאגר">בנה אימון</button><button type="button" class="th-btn ghost" id="resetBtn" aria-label="נקה נתוני טופס והחזר לברירת מחדל">נקה</button></div></form><div class="card" id="result" role="region" aria-label="תוצאת תוכנית שבועית" aria-live="polite"><p class="empty" role="status">בחרו את העדפות המתאמן ולחצו «בנה אימון» כדי להפיק תוכנית שבועית מותאמת.</p></div></section></main><script>
+<script src="./js/mesocycle-advisor.js"></script>
+<script src="./js/couch-to-3k.js"></script>
+<main class="wrap"><header class="top"><small>TRAINERHUB / PROGRAM BUILDER</small><h1>האימון הבא שלך, מוכן.</h1><p>תוכנית קצרה המותאמת למטרות, לרמת הכושר, לציוד ולאזורים שתרצו לאמן.</p></header><section class="card" id="mesocycleAdvisorBanner" aria-labelledby="mesocycleAdvisorHeading"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h2 id="mesocycleAdvisorHeading" style="margin:0 0 4px">יועץ מחזור אימונים (6-8 שבועות)</h2><span class="chip mesocycle-badge" id="mesocycleBadge" data-role="badge">שבוע 0 מתוך 6-8</span></div><button type="button" class="th-btn" id="startMesocycleBtn" aria-label="התחל מחזור 6 שבועות חדש">התחל מחזור 6 שבועות חדש</button></div><p class="mesocycle-message" id="mesocycleMessage" data-role="message" role="status" aria-live="polite" style="margin:12px 0 0;color:var(--muted);font-size:14px"></p></section><section class="card" id="savedReelCard" hidden><h2 id="savedReelHeading">אימונים שנשמרו מספריית התרגילים</h2><div id="savedReelList"></div><div class="actions"><button type="button" class="th-btn" id="useSavedReelBtn" aria-label="הצג את האימונים השמורים בתוכנית השבועית">הצג בתוכנית השבועית</button><a class="th-btn ghost" href="./exercises.html">אל ספריית התרגילים</a></div></section><section class="layout"><form class="card" id="form" role="region" aria-labelledby="formHeading"><h2 id="formHeading">העדפות מתאמן</h2><label for="muscle">קבוצת שרירים מרכזית</label><select id="muscle"><option value="full">פיצול גוף מלא</option><option value="legs">רגליים</option><option value="chest">חזה</option><option value="back">גב</option><option value="shoulders">כתפיים</option><option value="core">ליבה</option></select><label for="goal">מטרה</label><select id="goal"><option value="strength">כוח</option><option value="hypertrophy">היפרטרופיה</option><option value="muscle_gain">עלייה במסת שריר</option><option value="endurance">סיבולת</option><option value="general_fitness">כושר כללי</option></select><label for="level">רמה</label><select id="level"><option value="beginner">מתחילים</option><option value="intermediate">ביניים</option><option value="advanced">מתקדמים</option></select><label for="equipment">ציוד</label><select id="equipment"><option value="none">משקל גוף</option><option value="dumbbells">משקולות</option><option value="band">גומיות</option><option value="cones">קונוסים</option><option value="ball">כדור</option></select><label for="audience">קהל</label><select id="audience"><option value="general">מבוגרים / כללי</option><option value="kids">ילדים</option><option value="sport">ספורט (כדור / מגרש)</option></select><label for="days">ימי אימון בשבוע</label><input id="days" type="number" min="1" max="5" value="3"><label for="periodWeeks">תקופתיות (מחזור עומס)</label><select id="periodWeeks" aria-label="אורך תוכנית תקופתית בשבועות"><option value="0">שבוע בודד</option><option value="4">4 שבועות</option><option value="6">6 שבועות</option><option value="8">8 שבועות</option><option value="10">10 שבועות</option><option value="12">12 שבועות</option></select><div class="actions" role="toolbar" aria-label="פעולות טופס תוכנית שבועית"><button type="submit" class="th-btn" id="buildBtn" aria-label="בנה תוכנית אימונים שבועית מהמאגר">בנה אימון</button><button type="button" class="th-btn ghost" id="resetBtn" aria-label="נקה נתוני טופס והחזר לברירת מחדל">נקה</button></div></form><div class="card" id="result" role="region" aria-label="תוצאת תוכנית שבועית" aria-live="polite"><p class="empty" role="status">בחרו את העדפות המתאמן ולחצו «בנה אימון» כדי להפיק תוכנית שבועית מותאמת.</p></div></section><section class="card" id="walkRunPanel" aria-labelledby="walkRunHeading" style="margin-top:16px"><h2 id="walkRunHeading">מתכנן בניית סיבולת ריצה למתחילים (Walk-Run 3K)</h2><p style="margin:4px 0 8px;color:var(--muted);font-size:14px">תוכנית ריצה-הליכה הדרגתית ל-6 שבועות: הארכת מקטעי הריצה וקיצור ההליכה ללא קפיצות חדות.</p><label for="walkRunWeekSelect">בחירת שבוע (1–6)</label><select id="walkRunWeekSelect" aria-label="בחירת שבוע בתוכנית ריצה-הליכה ל-3 ק״מ"><option value="1" selected>שבוע 1</option><option value="2">שבוע 2</option><option value="3">שבוע 3</option><option value="4">שבוע 4</option><option value="5">שבוע 5</option><option value="6">שבוע 6</option></select><div id="walkRunPlanOut" role="status" aria-live="polite" style="margin-top:12px"></div></section></main><script>
 const $=x=>document.getElementById(x);
 const esc=s=>TH.esc(s);
 // Periodization: the plan only holds per-week numbers; the shown week is applied
@@ -327,8 +330,63 @@ renderSavedReelCard();
 var useSavedReelBtn = $('useSavedReelBtn');
 if (useSavedReelBtn && useSavedReelBtn.addEventListener) useSavedReelBtn.addEventListener('click', applySavedReelPlan);
 TH.ready(function () { run(); maybeApplyReelPlan(); });
+function handleStartNewMesocycle(){
+  try {
+    var nowStr = new Date().toISOString();
+    if (window.THMesocycleAdvisor && window.THMesocycleAdvisor.setMesocycleStartDate) {
+      window.THMesocycleAdvisor.setMesocycleStartDate(nowStr);
+    } else if (typeof localStorage !== 'undefined' && localStorage) {
+      localStorage.setItem('trainerhub_mesocycle_start', nowStr);
+    }
+  } catch (e) {
+    var msgEl = $('mesocycleMessage');
+    if (msgEl) msgEl.textContent = 'שגיאת אחסון מקומי: לא ניתן היה לשמור את תאריך התחלת המחזור.';
+    return;
+  }
+  if (window.THMesocycleAdvisor && window.THMesocycleAdvisor.updateMesocycleBanner) {
+    window.THMesocycleAdvisor.updateMesocycleBanner($('mesocycleAdvisorBanner'));
+  }
+}
+var startMesoBtn = $('startMesocycleBtn');
+if (startMesoBtn && startMesoBtn.addEventListener) {
+  startMesoBtn.addEventListener('click', handleStartNewMesocycle);
+}
+if (window.THMesocycleAdvisor && typeof window.THMesocycleAdvisor.initMesocycleAdvisor === 'function') {
+  window.THMesocycleAdvisor.initMesocycleAdvisor('mesocycleAdvisorBanner');
+}
 window.startDayWorkout = startDayWorkout;
 window.applyWeeklySwap = applyWeeklySwap;
 window.workoutHasExercise = workoutHasExercise;
+(function initWalkRunPlanner() {
+  var select = $('walkRunWeekSelect');
+  var out = $('walkRunPlanOut');
+  if (typeof THCouchTo3K === 'undefined' || !select || !out) return;
+
+  function renderWalkRun() {
+    var plan = THCouchTo3K.getWalkRunWeekPlan(Number(select.value));
+    while (out.firstChild) {
+      out.removeChild(out.firstChild);
+    }
+    var title = document.createElement('h3');
+    title.style.margin = '0 0 6px';
+    title.textContent = plan.title;
+    out.appendChild(title);
+
+    var summary = document.createElement('p');
+    summary.style.margin = '0 0 6px';
+    summary.textContent = THCouchTo3K.formatWalkRunSession(plan);
+    out.appendChild(summary);
+
+    var cue = document.createElement('p');
+    cue.style.margin = '0';
+    cue.style.color = 'var(--muted)';
+    cue.style.fontSize = '14px';
+    cue.textContent = plan.cue;
+    out.appendChild(cue);
+  }
+
+  select.addEventListener('change', renderWalkRun);
+  renderWalkRun();
+})();
 </script><script src="./js/th-nav.js"></script>
 </body></html>

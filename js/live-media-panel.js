@@ -14,6 +14,18 @@
   }
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this, () => {
   const DEFAULT_FALLBACK_POSTER = 'assets/posters/fallback.jpg';
+  const EXISTING_FALLBACK_POSTER = 'assets/posters/ill-1TfN0SC_fkYQRozH_a1DL_yiR-9A5RM21.jpg';
+
+  function resolvePosterSrc(url) {
+    const safe = isSafeUrl(url) ? String(url).trim() : '';
+    const chosen = !safe || safe === DEFAULT_FALLBACK_POSTER ? EXISTING_FALLBACK_POSTER : safe;
+    if (/^https?:\/\//i.test(chosen) || /^\//.test(chosen)) return chosen;
+    const pathname = typeof location !== 'undefined' && location && location.pathname ? location.pathname : '';
+    if (/\/frontend(\/|$)/.test(pathname)) {
+      return `../${chosen.replace(/^\.\//, '')}`;
+    }
+    return chosen;
+  }
 
   function isSafeUrl(url) {
     if (!url || typeof url !== 'string') return false;
@@ -24,6 +36,14 @@
     if (/^data\s*:/i.test(trimmed)) return false;
     if (/^vbscript\s*:/i.test(trimmed)) return false;
     if (/^file\s*:/i.test(trimmed)) return false;
+
+    if (
+      /instagram\.com|youtube\.com|youtu\.be|ytimg\.com|facebook\.com|tiktok\.com|drive\.google\.com|googlevideo\.com/i.test(
+        trimmed
+      )
+    ) {
+      return false;
+    }
 
     if (/^https:\/\/[^\s"'<>]+$/i.test(trimmed)) return true;
 
@@ -111,6 +131,28 @@
     if (!rawVideoUrl) {
       rawVideoUrl = exObj.videoUrl || exObj.video_url || exObj.source_url || exObj.preview_url || exObj.file || '';
     }
+    // Prefer a TrainerHub-owned MP4. Drop Instagram, YouTube, and Drive links.
+    const host = typeof globalThis !== 'undefined' ? globalThis : null;
+    if (host && host.TH && typeof host.TH.findExercise === 'function' && typeof host.TH.mediaMarkup === 'function') {
+      try {
+        const entry = host.TH.findExercise({ id: targetId, name: targetName });
+        if (entry) {
+          const html = root.TH.mediaMarkup(entry, { className: 'ex-media', eager: true });
+          const owned = /src="(https:\/\/[^"]+\.mp4)/.exec(html || '');
+          if (owned) rawVideoUrl = owned[1];
+          else if (
+            entry.original ||
+            entry.thirdParty ||
+            entry.source === 'metaai' ||
+            entry.source === 'youtube' ||
+            entry.source === 'drive' ||
+            entry.source === 'drive-reel'
+          ) {
+            rawVideoUrl = '';
+          }
+        }
+      } catch (err) {}
+    }
 
     let rawPoster = '';
     if (matched) {
@@ -191,7 +233,7 @@
     const posterImg = document.createElement('img');
     posterImg.className = 'live-media-poster';
     const rawPoster = (mediaData && (mediaData.posterUrl || mediaData.poster)) || DEFAULT_FALLBACK_POSTER;
-    posterImg.src = isSafeUrl(rawPoster) ? rawPoster : DEFAULT_FALLBACK_POSTER;
+    posterImg.src = resolvePosterSrc(rawPoster);
     const altText = (mediaData && (mediaData.name || mediaData.name_he)) || 'הדגמת תרגיל';
     posterImg.alt = String(altText);
     posterWrap.appendChild(posterImg);
@@ -218,7 +260,7 @@
     } else {
       videoBtn.disabled = true;
       videoBtn.setAttribute('aria-disabled', 'true');
-      videoBtn.textContent = 'סרטון לא זמין';
+      videoBtn.textContent = 'הסרטון יעלה בקרוב';
     }
     btnWrap.appendChild(videoBtn);
     container.appendChild(btnWrap);
