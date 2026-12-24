@@ -43,7 +43,7 @@ test('published originals are catalog exercises with a hosted mp4', () => {
     assert.equal(manifest.files[clip.id] != null, true, code);
   });
   const published = originals.items.filter((clip) => clip.available !== false);
-  assert.equal(published.length, 107);
+  assert.equal(published.length, 595);
   published.forEach((clip) => {
     assert.equal(manifest.files[clip.id], clip.folder && manifest.files[clip.id]);
     assert.match(manifest.files[clip.mediaId], new RegExp('/' + clip.mediaId + '\\.mp4$'));
@@ -67,7 +67,7 @@ test('every match id plays an original and keeps its id', () => {
       ids.add(id);
     });
   });
-  assert.equal(ids.size, 50);
+  assert.equal(ids.size, 503);
   ids.forEach((id) => {
     const found = TH.findExercise({ id: id, name: id });
     assert.equal(found.id, id, id);
@@ -102,4 +102,58 @@ test('an exercise with no original shows a placeholder and no third-party URL', 
   assert.match(html, /הסרטון יעלה בקרוב/);
   assert.doesNotMatch(html, THIRD);
   assert.equal(TH.isPlayable(row), true);
+});
+
+test('the list shows one card for an exercise and the same-name original that covers it', () => {
+  load();
+  const list = TH.catalogList();
+  const listed = new Set(list.map((e) => e.id));
+  const fold = (s) =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  let hidden = 0;
+  originals.items.forEach((clip) => {
+    const twin = clip.covers.find((id) => {
+      const row = TH.catalog[id];
+      if (!row || fold(row.he) !== fold(clip.he)) return false;
+      const html = TH.mediaMarkup(TH.findExercise({ id: id }), { className: 'ex-media', eager: true });
+      return html.includes('/' + clip.mediaId + '.mp4');
+    });
+    if (!twin) {
+      assert.equal(listed.has(clip.id), true, clip.id);
+      return;
+    }
+    hidden++;
+    assert.equal(listed.has(clip.id), false, clip.id);
+    assert.equal(listed.has(twin), true, twin);
+    assert.ok(TH.catalog[clip.id], clip.id);
+  });
+  assert.ok(hidden > 400);
+});
+
+test('kids, held and do-not-generate codes have no published original', () => {
+  const blocked = [
+    '03-G29',
+    '03-G30',
+    '03-G63',
+    '04-G22',
+    '04-G56',
+    '04-G69',
+    '04-G80',
+    '04-G96',
+    '05-G17',
+    '05-G18',
+    '05-G19',
+    '05-G70',
+    '05-G71',
+    '05-G81',
+    '05-G87',
+    '06-G30',
+    'E04-13',
+    'E04-14',
+    'E04-15'
+  ];
+  const codes = new Set(originals.items.map((clip) => clip.code));
+  blocked.forEach((code) => assert.equal(codes.has(code), false, code));
 });

@@ -231,12 +231,14 @@
       var tags = TH.catalogTags(e).map(function (t) {
         return '<span class="pill">' + TH.esc(TH.tagLabel(t)) + '</span>';
       }).join('');
-      var sourcePill = e.source
-        ? '<span class="pill source-pill">' + TH.esc({
-            local: 'מקומי', onedrive: 'OneDrive מאומת', drive: 'יעלה בקרוב', youtube: 'יעלה בקרוב', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
-          }[e.source] || e.source) + '</span>'
-        : '';
       var video = TH.mediaMarkup(e, { className: 'ex-media', preferVideo: true });
+      // A drive or youtube exercise that an original covers plays that original.
+      var playsOriginal = /\/metaai-[a-z0-9-]+\.mp4/.test(video);
+      var sourcePill = e.source
+        ? '<span class="pill source-pill">' + TH.esc(playsOriginal ? 'מקורי' : ({
+            local: 'מקומי', onedrive: 'OneDrive מאומת', drive: 'יעלה בקרוב', youtube: 'יעלה בקרוב', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
+          }[e.source] || e.source)) + '</span>'
+        : '';
       var alts = TH.substitutesFor({ id: e.id }, { limit: 3 });
       var altHtml = alts.length
         ? '<div class="alts">חלופות: ' + alts.map(function (a) {
