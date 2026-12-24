@@ -86,8 +86,8 @@ test('library.html renders cards with accessible action button aria-labels', fun
   runner.render();
 
   assert.match(els.grid.innerHTML, /aria-label="העתק לינק עבור [^"]+"/);
-  assert.match(els.grid.innerHTML, /aria-label="שתף בוואטסאפ: [^"]+"/);
-  assert.match(els.grid.innerHTML, /aria-label="הוסף [^"]+ לאימון"/);
+  assert.match(els.grid.innerHTML, /aria-label="וואטסאפ: [^"]+"/);
+  assert.match(els.grid.innerHTML, /aria-label="הוסף לאימון: [^"]+"/);
 });
 
 test('library.html renders alternative buttons with descriptive aria-label', function () {
