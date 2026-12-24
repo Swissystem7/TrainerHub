@@ -174,8 +174,8 @@ test('library.html dynamic: renders cards with accessible button aria-labels', f
   runner.render();
 
   assert.match(els.grid.innerHTML, /aria-label="העתק לינק עבור [^"]+"/);
-  assert.match(els.grid.innerHTML, /aria-label="שתף בוואטסאפ: [^"]+"/);
-  assert.match(els.grid.innerHTML, /aria-label="הוסף [^"]+ לאימון"/);
+  assert.match(els.grid.innerHTML, /aria-label="וואטסאפ: [^"]+"/);
+  assert.match(els.grid.innerHTML, /aria-label="הוסף לאימון: [^"]+"/);
 });
 
 test('library.html dynamic: draftPdf handler prepares print entry and navigates to print page', function () {

@@ -1,3 +1,18 @@
+[files]
+# Catalog JSON files contain random Google Drive and YouTube IDs.
+extend-exclude = ["videos/*.json"]
+
+[default]
+# 33-character Google Drive file IDs contain random letter sequences.
+extend-ignore-re = ["1[A-Za-z0-9_-]{32}"]
+
+[default.extend-words]
+# Rear-delt fly. "delt" is the deltoid, not a misspelling of "dealt".
+delt = "delt"
+
 [default.extend-identifiers]
-# Instagram reel shortcode. typos splits it into the word "Jus".
+# Instagram reel shortcodes. typos splits them into false-positive words.
 DEQ2kTJusT4 = "DEQ2kTJusT4"
+DEdnZTDyOR4 = "DEdnZTDyOR4"
+DJkOTWcsz0b = "DJkOTWcsz0b"
+DdS9ue = "DdS9ue"

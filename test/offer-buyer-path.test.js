@@ -27,7 +27,7 @@ test('offer compares against the free and cheap alternatives, dated', function (
   assert.match(offer, /BaseCRM/);
   assert.match(offer, /NutriCal/);
   assert.match(offer, /Everfit/);
-  assert.match(offer, /נבדק 28\.9\.2026/);
+  assert.match(offer, /נבדק 23\.12\.2026/);
 });
 
 test('pitch no longer claims to be under the market price floor', function () {
