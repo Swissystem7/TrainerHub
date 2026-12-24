@@ -4,7 +4,8 @@ extend-exclude = ["videos/*.json"]
 
 [default]
 # 33-character Google Drive file IDs contain random letter sequences.
-extend-ignore-re = ["1[A-Za-z0-9_-]{32}"]
+# CSS unicode-range values (U+02BA) are hex, not words.
+extend-ignore-re = ["1[A-Za-z0-9_-]{32}", "U\\+[0-9A-Fa-f?]{1,6}(-[0-9A-Fa-f]{1,6})?"]
 
 [default.extend-words]
 # Rear-delt fly. "delt" is the deltoid, not a misspelling of "dealt".
@@ -16,3 +17,8 @@ DEQ2kTJusT4 = "DEQ2kTJusT4"
 DEdnZTDyOR4 = "DEdnZTDyOR4"
 DJkOTWcsz0b = "DJkOTWcsz0b"
 DdS9ue = "DdS9ue"
+
+# Font files are binary; skip them even when passed by name.
+[type.woff2]
+extend-glob = ["*.woff2"]
+check-file = false
