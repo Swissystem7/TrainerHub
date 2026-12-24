@@ -100,6 +100,7 @@
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
   </style>
 <script src="./js/sentry-init.js"></script>
+  <script defer src="js/analytics.js"></script>
 </head>
 <body class="th-ds">
 <a class="skip-link" href="#prompt">דלג לשדה האימון</a>
@@ -135,6 +136,7 @@
     <p>בוחרים זמן, ציוד וכמות חניכים, מוסיפים מטרה קצרה — ומקבלים אימון מהמאגר עם הסבר על כל בחירה.</p>
     <a class="th-btn energy" href="./site-scan.html">📷 סרוק את השטח</a>
   </header>
+  <div class="status" id="latestPrBadge" aria-live="polite" style="margin-top:12px;"></div>
   <ol class="th-steps">
     <li><b>1. כותבים</b>מה רוצים, או מדביקים אימון קיים.</li>
     <li><b>2. מקבלים תוכנית</b>מהמאגר, עם הסבר ולמה נבחר כל תרגיל.</li>
@@ -203,6 +205,40 @@
         <button type="button" class="th-btn ghost" id="supersetModeBtn" aria-label="הפעל מצב סופר-סטים אנטגוניסטיים לחיסכון בזמן">מצב סופר-סטים (חיסכון בזמן)</button>
         <span id="supersetPairsOut" class="field-help" style="margin: 0;"></span>
       </div>
+      <div class="balanced-focus-container" style="margin: 10px 0; display: flex; align-items: center; gap: 8px;">
+        <button type="button" class="th-btn ghost" id="convertToBodyweightBtn" aria-label="המר למשקל גוף בלבד">המר למשקל גוף בלבד</button>
+        <span id="bodyweightStatus" class="field-help" style="margin: 0;"></span>
+      </div>
+      <section id="tempGearOverridePanel" class="card" aria-labelledby="builderTempGearHeading" style="margin: 10px 0; padding: 12px;">
+        <h3 id="builderTempGearHeading" style="margin: 0 0 8px 0; font-size: 0.95rem;">ציוד לא זמין היום (עקיפה זמנית לסשן)</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;" role="group" aria-labelledby="builderTempGearHeading">
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-bar" value="bar" data-gear-id="bar">
+            <label for="builderTempGear-bar">מוט מתח</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-band" value="band" data-gear-id="band">
+            <label for="builderTempGear-band">גומיות</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-cones" value="cones" data-gear-id="cones">
+            <label for="builderTempGear-cones">קונוסים</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-ball" value="ball" data-gear-id="ball">
+            <label for="builderTempGear-ball">כדור</label>
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="builderTempGear-stairs" value="stairs" data-gear-id="stairs">
+            <label for="builderTempGear-stairs">מדרגות</label>
+          </span>
+        </div>
+        <p id="builderTempGearStatus" class="field-help" role="status" aria-live="polite" style="margin: 8px 0 0 0;"></p>
+      </section>
+      <div style="margin: 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="th-btn ghost" id="expressModeBtn" aria-label="אימון בזק 15 דקות">אימון בזק (15 דקות)</button>
+      </div>
+      <div id="expressWorkoutOut" role="status" aria-live="polite" style="margin: 8px 0;"></div>
       <p class="field-help">לקבוצה האימון מחולק אוטומטית לתחנות בגודל מעשי.</p>
       <button type="submit" class="go" aria-label="בנה אימון מהמאגר לפי ההגדרות">בנה אימון</button>
     </form>
@@ -279,6 +315,7 @@
 <script src="./js/warmup-generator.js"></script>
 <script src="./js/session-builder.js"></script>
 <script src="./js/journal-storage.js"></script>
+<script src="./js/pr-tracker.js"></script>
 <script src="./js/muscle-balance.js"></script>
 <script src="./js/rules-with-sources.js"></script>
 <script src="./js/ingest.js"></script>
@@ -287,11 +324,56 @@
 <script src="./js/plan-link-codec.js"></script>
 <script src="./js/live-tempo-cue.js"></script>
 <script src="./js/custom-templates.js"></script>
+<script src="./js/gym-availability.js"></script>
+<script src="./js/express-workout.js"></script>
+<script>
+(() => {
+  var btn = document.getElementById('expressModeBtn');
+  var out = document.getElementById('expressWorkoutOut');
+  if (!btn || !out) return;
+  btn.addEventListener('click', () => {
+    out.textContent = '';
+    var builder = window.THExpressWorkout;
+    if (!builder || typeof builder.buildExpressWorkout !== 'function') return;
+    var w = builder.buildExpressWorkout({ durationMinutes: 15 }, []);
+    var title = document.createElement('p');
+    title.textContent = w.title + ' · ' + w.durationMinutes + ' דקות · מנוחה ' + w.restSeconds + ' שנ׳';
+    out.appendChild(title);
+    var list = document.createElement('ul');
+    (w.exercises || []).forEach((ex) => {
+      var li = document.createElement('li');
+      li.textContent = ex.name + ' · ' + ex.sets + ' סטים';
+      list.appendChild(li);
+    });
+    out.appendChild(list);
+  });
+})();
+</script>
 <script>
 (() => {
   var $ = (id) => document.getElementById(id);
   var trackStartedAt = 0;
   var activeBuiltWorkout = null;
+  var baseBuiltResult = null;
+
+  function applyBuilderTempGearOverride(built) {
+    if (!built || !built.workout || typeof THGymAvailability === 'undefined') return built;
+    var panel = $('tempGearOverridePanel');
+    var unavailable = THGymAvailability.getSelectedUnavailableGear(panel);
+    if (!unavailable.length) return built;
+    var overridden = THGymAvailability.overrideUnavailableEquipment(built.workout, unavailable, TH.catalog);
+    if (!overridden) return built;
+    var statusEl = $('builderTempGearStatus');
+    var count = (overridden.temporaryGearOverride && overridden.temporaryGearOverride.replacements)
+      ? overridden.temporaryGearOverride.replacements.length
+      : 0;
+    if (statusEl) {
+      statusEl.textContent = count > 0
+        ? 'עקיפה זמנית לסשן: הוחלפו ' + count + ' תרגילים'
+        : 'עקיפה זמנית פעילה — אין תרגילים התלויים בציוד שסומן';
+    }
+    return Object.assign({}, built, { workout: overridden });
+  }
 
   function muscleList(ids) {
     return (ids || []).map((m) => TH.muscleLabel(m)).join(', ') || '—';
@@ -751,7 +833,9 @@
     if (equipment !== 'auto') req.equipment = [equipment];
     var goalVal = $('goalSelect') ? $('goalSelect').value : null;
     if (goalVal) req.goal = goalVal;
-    render(THEngine.buildSession(req, null, { useSupersets: supersetEnabled }));
+    var built = THEngine.buildSession(req, null, { useSupersets: supersetEnabled });
+    baseBuiltResult = built;
+    render(applyBuilderTempGearOverride(built));
   }
 
   function currentDriveId() {
@@ -859,6 +943,105 @@
         out.textContent = supersetEnabled ? 'מצב סופר-סטים מופעל (ישולבו זוגות שרירים אנטגוניסטיים)' : 'מצב סופר-סטים כבוי';
       }
       run();
+    });
+  }
+
+  var bodyweightEnabled = false;
+  if ($('convertToBodyweightBtn')) {
+    $('convertToBodyweightBtn').addEventListener('click', () => {
+      bodyweightEnabled = !bodyweightEnabled;
+      var btn = $('convertToBodyweightBtn');
+      if (btn) {
+        btn.style.background = bodyweightEnabled ? 'var(--th-teal-soft)' : '';
+        btn.style.color = bodyweightEnabled ? 'var(--th-teal-ink)' : '';
+      }
+      var status = $('bodyweightStatus');
+      if (status) {
+        status.textContent = bodyweightEnabled ? 'מצב גוף בלבד מופעל' : 'מצב גוף בלבד כבוי';
+      }
+      if (activeBuiltWorkout && BodyweightConverter && typeof BodyweightConverter.convertWorkoutToBodyweight === 'function') {
+        var converted = BodyweightConverter.convertWorkoutToBodyweight(activeBuiltWorkout, TH ? TH.catalog : null, TH ? TH.profile : null);
+        // Update the display using createElement and textContent only
+        var resultEl = $('result');
+        if (resultEl) {
+          // Build the workout display using createElement only
+          resultEl.innerHTML = '';
+          var title = converted.title || 'אימון';
+          var h2 = document.createElement('h2');
+          h2.textContent = title;
+          resultEl.appendChild(h2);
+          var meta = document.createElement('div');
+          meta.className = 'meta';
+          var durationLabel = converted.duration_minutes ? (converted.duration_minutes === 1 ? 'דקה' : `${converted.duration_minutes} דקות`) : '';
+          var participantsLabel = converted.participants && converted.participants > 1 ? `${converted.participants} חניכים` : '';
+          var equipmentLabel = converted.equipment && converted.equipment.length ? converted.equipment.join(', ') : 'לפי המאגר';
+          var pills = [];
+          if (converted.focus) pills.push(converted.focus);
+          if (converted.goal) pills.push(converted.goal);
+          if (pills.length) {
+            var pillsDiv = document.createElement('div');
+            pillsDiv.className = 'pill';
+            pillsDiv.textContent = pills.join(' · ');
+            meta.appendChild(pillsDiv);
+          }
+          if (durationLabel) {
+            var durSpan = document.createElement('span');
+            durSpan.className = 'pill';
+            durSpan.textContent = durationLabel;
+            meta.appendChild(durSpan);
+          }
+          if (participantsLabel) {
+            var partSpan = document.createElement('span');
+            partSpan.className = 'pill';
+            partSpan.textContent = participantsLabel;
+            meta.appendChild(partSpan);
+          }
+          if (equipmentLabel) {
+            var eqSpan = document.createElement('span');
+            eqSpan.className = 'pill';
+            eqSpan.textContent = equipmentLabel;
+            meta.appendChild(eqSpan);
+          }
+          resultEl.appendChild(meta);
+          // Render phases using createElement only
+          var phases = converted.phases || [];
+          for (var p = 0; p < phases.length; p++) {
+            var ph = phases[p];
+            if (!ph || !ph.exercises || !ph.exercises.length) continue;
+            var phaseLabel = ph.name ? document.createElement('h3') : null;
+            if (phaseLabel) {
+              phaseLabel.textContent = ph.name;
+              phaseLabel.className = 'phase';
+              resultEl.appendChild(phaseLabel);
+            }
+            for (var e = 0; e < ph.exercises.length; e++) {
+              var ex = ph.exercises[e];
+              if (!ex) continue;
+              var exEl = document.createElement('div');
+              exEl.className = 'ex';
+              var nameEl = document.createElement('b');
+              nameEl.textContent = TH.esc(ex.name || ex.id || '');
+              exEl.appendChild(nameEl);
+              var bits = [];
+              if (ex.sets && ex.reps) bits.push(ex.sets + ' × ' + ex.reps);
+              else if (ex.sets && ex.duration_seconds) bits.push(ex.sets + ' × ' + ex.duration_seconds + ' שנ׳');
+              else if (ex.sets > 1) bits.push(ex.sets + ' סטים');
+              if (ex.rest_seconds) bits.push('מנוחה ' + ex.rest_seconds + ' שנ׳');
+              if (bits.length) {
+                var bitsEl = document.createElement('span');
+                bitsEl.className = 'pill';
+                bitsEl.textContent = bits.join(' · ');
+                exEl.appendChild(bitsEl);
+              }
+              var reasonEl = document.createElement('div');
+              reasonEl.className = 'why';
+              reasonEl.textContent = ex.reason ? TH.esc(ex.reason.why) : '';
+              exEl.appendChild(reasonEl);
+              resultEl.appendChild(exEl);
+            }
+          }
+        }
+      }
     });
   }
 
@@ -1065,10 +1248,90 @@
     renderCustomTemplates();
   }
 
+  function renderLatestPrBadge() {
+    var badge = $('latestPrBadge');
+    if (!badge || typeof document.createElement !== 'function') return;
+    badge.textContent = '';
+
+    var PR = typeof THPersonalRecords !== 'undefined' ? THPersonalRecords : (typeof window !== 'undefined' ? (window.THPersonalRecords || window.THPrTracker) : (typeof globalThis !== 'undefined' ? (globalThis.THPersonalRecords || globalThis.THPrTracker) : null));
+    var JS = typeof THJournalStorage !== 'undefined' ? THJournalStorage : (typeof window !== 'undefined' ? (window.THJournalStorage || window.JournalStorage) : (typeof globalThis !== 'undefined' ? (globalThis.THJournalStorage || globalThis.JournalStorage) : null));
+    if (!PR || typeof PR.extractPersonalRecords !== 'function') {
+      badge.hidden = true;
+      return;
+    }
+
+    var sessions = [];
+    if (JS && typeof JS.listEntries === 'function') {
+      sessions = JS.listEntries();
+    }
+
+    if (!sessions || sessions.length === 0) {
+      badge.hidden = true;
+      return;
+    }
+
+    var latestSession = sessions[sessions.length - 1];
+    var priorSessions = sessions.slice(0, -1);
+    var priorRecords = PR.extractPersonalRecords(priorSessions);
+    var detected = PR.detectNewRecords(latestSession, priorRecords);
+
+    badge.hidden = false;
+    var iconSpan = document.createElement('span');
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.textContent = '🏆 ';
+
+    var strongTitle = document.createElement('strong');
+    var descSpan = document.createElement('span');
+
+    if (detected && detected.newRecords && detected.newRecords.length > 0) {
+      var rec = detected.newRecords[0];
+      strongTitle.textContent = 'שיא אישי חדש: ';
+      var w = rec.newRecord.weightKg || rec.newRecord.maxWeightKg || 0;
+      var r = rec.newRecord.reps || rec.newRecord.maxReps || 0;
+      descSpan.textContent = rec.exerciseId + ' (' + (w > 0 ? w + ' ק״ג' : '') + (w > 0 && r > 0 ? ' × ' : '') + (r > 0 ? r + ' חזרות' : '') + ')';
+    } else {
+      var allPrs = PR.extractPersonalRecords(sessions);
+      var keys = Object.keys(allPrs);
+      if (keys.length > 0) {
+        var topKey = keys[0];
+        var topItem = allPrs[topKey];
+        keys.forEach(function (k) {
+          if ((allPrs[k].maxWeightKg || 0) > (topItem.maxWeightKg || 0)) {
+            topKey = k;
+            topItem = allPrs[k];
+          }
+        });
+        strongTitle.textContent = 'שיא אישי מוביל: ';
+        var tw = topItem.maxWeightKg || topItem.maxWeight || 0;
+        var tr = topItem.maxReps || 0;
+        descSpan.textContent = topKey + ' (' + (tw > 0 ? tw + ' ק״ג' : '') + (tw > 0 && tr > 0 ? ' × ' : '') + (tr > 0 ? tr + ' חזרות' : '') + ')';
+      } else {
+        badge.hidden = true;
+        return;
+      }
+    }
+
+    badge.appendChild(iconSpan);
+    badge.appendChild(strongTitle);
+    badge.appendChild(descSpan);
+  }
+
   TH.ready(() => {
     fillSegSelect();
     checkSharedCoachPlan();
     initCustomTemplates();
+    renderLatestPrBadge();
+    if (typeof THGymAvailability !== 'undefined' && $('tempGearOverridePanel')) {
+      THGymAvailability.initTempGearOverridePanel($('tempGearOverridePanel'), {
+        idPrefix: 'builderTempGear',
+        headingTag: 'h3',
+        onChange: () => {
+          if (baseBuiltResult) {
+            render(applyBuilderTempGearOverride(baseBuiltResult));
+          }
+        }
+      });
+    }
     if ($('prompt').value.trim()) {
       syncFieldsFromPrompt();
       run();

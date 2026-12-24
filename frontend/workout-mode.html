@@ -294,6 +294,7 @@
     .elapsed-label { font-size: 0.75rem; color: #9ca3af; white-space: nowrap; }
     .elapsed-val { font-size: 0.82rem; color: #7FE9D9; font-weight: 600; white-space: nowrap; }
   </style>
+  <script defer src="../js/analytics.js"></script>
 </head>
 <body class="th-ds" data-theme="dark">
 
@@ -343,6 +344,34 @@
     <option value="amrap">AMRAP — כמה שיותר בזמן</option>
   </select>
   <output id="intervalClockDisplay" role="status" aria-live="polite" style="font-size:0.85rem;color:#2DD4BF;font-weight:700">טבטה · סבב 1 מתוך 8 · עבודה · 20 שניות</output>
+</section>
+
+<!-- Temporary unavailable gear override -->
+<section id="tempGearOverridePanel" aria-labelledby="liveTempGearHeading" style="padding:8px 24px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;flex-shrink:0">
+  <h2 id="liveTempGearHeading" style="font-size:0.85rem;color:#7FE9D9">ציוד לא זמין היום (עקיפה זמנית)</h2>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap" role="group" aria-labelledby="liveTempGearHeading">
+    <span style="display:inline-flex;align-items:center;gap:4px">
+      <input type="checkbox" id="liveTempGear-bar" value="bar" data-gear-id="bar">
+      <label for="liveTempGear-bar" style="font-size:0.82rem;color:#E8F1EE">מוט מתח</label>
+    </span>
+    <span style="display:inline-flex;align-items:center;gap:4px">
+      <input type="checkbox" id="liveTempGear-band" value="band" data-gear-id="band">
+      <label for="liveTempGear-band" style="font-size:0.82rem;color:#E8F1EE">גומיות</label>
+    </span>
+    <span style="display:inline-flex;align-items:center;gap:4px">
+      <input type="checkbox" id="liveTempGear-cones" value="cones" data-gear-id="cones">
+      <label for="liveTempGear-cones" style="font-size:0.82rem;color:#E8F1EE">קונוסים</label>
+    </span>
+    <span style="display:inline-flex;align-items:center;gap:4px">
+      <input type="checkbox" id="liveTempGear-ball" value="ball" data-gear-id="ball">
+      <label for="liveTempGear-ball" style="font-size:0.82rem;color:#E8F1EE">כדור</label>
+    </span>
+    <span style="display:inline-flex;align-items:center;gap:4px">
+      <input type="checkbox" id="liveTempGear-stairs" value="stairs" data-gear-id="stairs">
+      <label for="liveTempGear-stairs" style="font-size:0.82rem;color:#E8F1EE">מדרגות</label>
+    </span>
+  </div>
+  <p id="liveTempGearStatus" role="status" aria-live="polite" style="font-size:0.8rem;color:#2DD4BF;margin:0"></p>
 </section>
 
 <!-- Stage (main exercise display) -->
@@ -454,6 +483,7 @@
 <script src="../js/live-media-panel.js"></script>
 <script src="../js/interval-clock.js"></script>
 <script src="../js/session-rpe.js"></script>
+<script src="../js/gym-availability.js"></script>
 <script>
 /* ═══════════════════════════════════════════
    DATA LOADING & FLATTENING
@@ -909,6 +939,44 @@ function handleLiveFinishAndSave() {
    ═══════════════════════════════════════════ */
 
 let intervalClockState = null;
+let originalWorkoutSnapshot = null;
+
+function applyLiveTempGearOverride(unavailableGear) {
+  if (!originalWorkoutSnapshot || typeof THGymAvailability === 'undefined') return;
+  const catalogData = (typeof TH !== 'undefined' && TH.catalog) ? TH.catalog : {};
+  const overridden = THGymAvailability.overrideUnavailableEquipment(originalWorkoutSnapshot, unavailableGear, catalogData);
+  if (!overridden) return;
+  workout = overridden;
+  steps = buildSteps(workout);
+  if (stepIdx >= steps.length) {
+    stepIdx = Math.max(0, steps.length - 1);
+  }
+  const statusEl = document.getElementById('liveTempGearStatus');
+  const count = (overridden.temporaryGearOverride && overridden.temporaryGearOverride.replacements)
+    ? overridden.temporaryGearOverride.replacements.length
+    : 0;
+  if (statusEl) {
+    statusEl.textContent = unavailableGear.length
+      ? (count > 0 ? `הוחלפו ${count} תרגילים זמנית לסשן זה` : 'עקיפה זמנית פעילה — אין תרגילים התלויים בציוד שסומן')
+      : '';
+  }
+  if (typeof announceStatus === 'function' && unavailableGear.length) {
+    announceStatus(count > 0 ? `הוחלפו ${count} תרגילים עקב ציוד לא זמין` : 'עקיפת ציוד לא זמין עודכנה');
+  }
+  if (steps.length > 0) {
+    renderStep();
+  }
+}
+
+function initTempGearOverrideUI() {
+  const panel = document.getElementById('tempGearOverridePanel');
+  if (!panel || typeof THGymAvailability === 'undefined') return;
+  THGymAvailability.initTempGearOverridePanel(panel, {
+    idPrefix: 'liveTempGear',
+    headingTag: 'h2',
+    onChange: applyLiveTempGearOverride
+  });
+}
 
 function renderIntervalClock() {
   if (typeof THIntervalClock === 'undefined') return;
@@ -940,6 +1008,8 @@ document.addEventListener('DOMContentLoaded', () => {
   TH.ready(refreshStepMedia);
 
   workout = loadWorkout();
+  originalWorkoutSnapshot = workout ? JSON.parse(JSON.stringify(workout)) : null;
+  initTempGearOverrideUI();
   if (TH.workoutPrefs) updateTtsButton();
   if (typeof THLiveWorkout !== 'undefined' && workout) {
     liveSession = THLiveWorkout.createLiveSession(workout);
@@ -1922,8 +1992,14 @@ function refreshStepMedia() {
   const step = steps[stepIdx];
   if (!step || step.type !== 'exercise') return;
   const slot = document.getElementById('exMediaSlot');
+  const clip = TH.findExercise(step);
+  // A deep link opened before the catalog arrived used the raw id as the title.
+  if (clip && clip.he && (step.name === step.id || step.name === clip.id) && clip.he !== step.name) {
+    step.name = clip.he;
+    const nameEl = document.querySelector('.exercise-name');
+    if (nameEl) nameEl.textContent = clip.he;
+  }
   if (slot) {
-    const clip = TH.findExercise(step);
     slot.innerHTML = clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '';
   }
   const livePanel = document.getElementById('liveMediaPanel');
