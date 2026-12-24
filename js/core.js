@@ -3972,7 +3972,7 @@
 
 	function comingSoonMarkup(cls, entry) {
 		var name = entry && entry.he ? entry.he : "תרגיל";
-		var local = posterUrl(entry);
+		var local = localPosterUrl(entry);
 		// ill-* files are illustrations we made. Reel frames and remote thumbs are not.
 		var ill =
 			local && /(^|\/)ill-[A-Za-z0-9_-]+\.jpg$/i.test(local)
@@ -4046,7 +4046,7 @@
 		if (isOwnedEntry(entry) && !directFileOk(entry))
 			return comingSoonMarkup(cls, entry);
 		if (directFileOk(entry)) {
-			poster = posterUrl(entry);
+			poster = localPosterUrl(entry);
 			posterAttr = poster ? ' poster="' + esc(poster) + '"' : "";
 			return (
 				'<div class="' +

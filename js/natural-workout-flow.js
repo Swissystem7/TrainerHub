@@ -176,8 +176,129 @@
       return badges;
     }
 
+    var FALLBACK_MAIN_POOL = [
+      {
+        name: 'סקוואט משקל גוף',
+        sets: 3,
+        reps: '10-12',
+        duration_seconds: null,
+        rest_seconds: 60,
+        notes: 'שמירה על גב ישר'
+      },
+      {
+        name: 'שכיבות שמיכה',
+        sets: 3,
+        reps: '8-10',
+        duration_seconds: null,
+        rest_seconds: 60,
+        notes: 'מרפקים ב-45 מעלות'
+      },
+      {
+        name: 'פלאנק סטטי',
+        sets: 3,
+        reps: null,
+        duration_seconds: 30,
+        rest_seconds: 45,
+        notes: 'גיוס שרירי ליבה'
+      },
+      {
+        name: 'גשר ישבן',
+        sets: 3,
+        reps: '12-15',
+        duration_seconds: null,
+        rest_seconds: 60,
+        notes: 'כיווץ ישבן בפסגה'
+      },
+      {
+        name: 'מכרעים לאחור',
+        sets: 3,
+        reps: '10-12',
+        duration_seconds: null,
+        rest_seconds: 60,
+        notes: 'ברך קדמית מעל הקרסול'
+      },
+      {
+        name: 'סופרמן לשרירי הגב',
+        sets: 3,
+        reps: '12-15',
+        duration_seconds: null,
+        rest_seconds: 60,
+        notes: 'הרמה מבוקרת ללא עומס על הצוואר'
+      },
+      {
+        name: 'פלאנק צידי',
+        sets: 3,
+        reps: null,
+        duration_seconds: 30,
+        rest_seconds: 45,
+        notes: 'אגן ישר ומיוצב'
+      },
+      {
+        name: 'דד-באג לליבה',
+        sets: 3,
+        reps: '10-12',
+        duration_seconds: null,
+        rest_seconds: 45,
+        notes: 'גב תחתון צמוד לרצפה'
+      },
+      {
+        name: 'שכיבות שמיכה צרות',
+        sets: 3,
+        reps: '8-10',
+        duration_seconds: null,
+        rest_seconds: 60,
+        notes: 'מרפקים צמודים לגוף'
+      },
+      {
+        name: 'ישיבה סטטית על הקיר',
+        sets: 3,
+        reps: null,
+        duration_seconds: 40,
+        rest_seconds: 60,
+        notes: 'ירכיים מקבילות לרצפה'
+      }
+    ];
+
+    function fallbackExerciseCount(dur, rx) {
+      if (SessionBuilder && typeof SessionBuilder.wantedCount === 'function') {
+        return Math.min(FALLBACK_MAIN_POOL.length, SessionBuilder.wantedCount(dur, rx));
+      }
+      var base = dur <= 10 ? 3 : dur <= 20 ? 5 : dur <= 30 ? 6 : dur <= 45 ? 8 : 10;
+      return Math.min(FALLBACK_MAIN_POOL.length, base);
+    }
+
     function createFallbackWorkout(parsed) {
       var dur = clampDuration(parsed ? parsed.duration : 20);
+      var rx =
+        SessionBuilder && typeof SessionBuilder.prescription === 'function'
+          ? SessionBuilder.prescription(parsed || {})
+          : { sets: 3, reps: '8-12', rest: 60 };
+      var count = fallbackExerciseCount(dur, rx);
+      var warmMinutes = dur <= 5 ? 0 : Math.min(5, Math.floor(dur / 2));
+      var mainMinutes = Math.max(1, dur - warmMinutes);
+      var warmExercises =
+        warmMinutes >= 3
+          ? [
+              {
+                id: 'warmup',
+                name: 'חימום מפרקים דינמי',
+                sets: 1,
+                reps: null,
+                duration_seconds: warmMinutes * 60,
+                notes: 'תנועתיות מפרקים'
+              }
+            ]
+          : [];
+      var mainExercises = FALLBACK_MAIN_POOL.slice(0, count).map(function (item) {
+        return {
+          name: item.name,
+          sets: rx && rx.sets ? rx.sets : item.sets,
+          reps: item.duration_seconds ? null : (rx && rx.reps) || item.reps,
+          duration_seconds: item.duration_seconds,
+          rest_seconds: rx && rx.rest != null ? rx.rest : item.rest_seconds,
+          notes: item.notes
+        };
+      });
       return {
         title: 'אימון פונקציונלי בסיסי (ברירת מחדל)',
         duration_minutes: dur,
@@ -188,44 +309,13 @@
         phases: [
           {
             name: 'Warm-up',
-            duration_minutes: 5,
-            exercises: [
-              {
-                name: 'חימום מפרקים דינמי',
-                sets: 1,
-                reps: null,
-                duration_seconds: 300,
-                notes: 'תנועתיות מפרקים'
-              }
-            ]
+            duration_minutes: warmMinutes,
+            exercises: warmExercises
           },
           {
             name: 'Main',
-            duration_minutes: Math.max(1, dur - 5),
-            exercises: [
-              {
-                name: 'סקוואט משקל גוף',
-                sets: 3,
-                reps: '10-12',
-                duration_seconds: null,
-                notes: 'שמירה על גב ישר'
-              },
-              {
-                name: 'שכיבות שמיכה',
-                sets: 3,
-                reps: '8-10',
-                duration_seconds: null,
-                notes: 'מרפקים ב-45 מעלות'
-              },
-              {
-                name: 'פלאנק סטטי',
-                sets: 3,
-                reps: null,
-                duration_seconds: 30,
-                rest_seconds: 45,
-                notes: 'גיוס שרירי ליבה'
-              }
-            ]
+            duration_minutes: mainMinutes,
+            exercises: mainExercises
           },
           {
             name: 'Cool-down',
