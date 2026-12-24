@@ -17,6 +17,7 @@ function isLocal(url) {
 
 const test = base.test.extend({
   // Hostnames the page tried to reach (all stubbed), for assertions and debugging.
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright fixtures must destructure their first argument.
   externalRequests: async ({}, use) => { await use([]); },
 
   page: async ({ page, externalRequests }, use) => {
