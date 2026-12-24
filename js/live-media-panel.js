@@ -14,6 +14,18 @@
   }
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this, () => {
   const DEFAULT_FALLBACK_POSTER = 'assets/posters/fallback.jpg';
+  const EXISTING_FALLBACK_POSTER = 'assets/posters/ill-1TfN0SC_fkYQRozH_a1DL_yiR-9A5RM21.jpg';
+
+  function resolvePosterSrc(url) {
+    const safe = isSafeUrl(url) ? String(url).trim() : '';
+    const chosen = !safe || safe === DEFAULT_FALLBACK_POSTER ? EXISTING_FALLBACK_POSTER : safe;
+    if (/^https?:\/\//i.test(chosen) || /^\//.test(chosen)) return chosen;
+    const pathname = typeof location !== 'undefined' && location && location.pathname ? location.pathname : '';
+    if (/\/frontend(\/|$)/.test(pathname)) {
+      return `../${chosen.replace(/^\.\//, '')}`;
+    }
+    return chosen;
+  }
 
   function isSafeUrl(url) {
     if (!url || typeof url !== 'string') return false;
@@ -221,7 +233,7 @@
     const posterImg = document.createElement('img');
     posterImg.className = 'live-media-poster';
     const rawPoster = (mediaData && (mediaData.posterUrl || mediaData.poster)) || DEFAULT_FALLBACK_POSTER;
-    posterImg.src = isSafeUrl(rawPoster) ? rawPoster : DEFAULT_FALLBACK_POSTER;
+    posterImg.src = resolvePosterSrc(rawPoster);
     const altText = (mediaData && (mediaData.name || mediaData.name_he)) || 'הדגמת תרגיל';
     posterImg.alt = String(altText);
     posterWrap.appendChild(posterImg);
