@@ -24,6 +24,7 @@ const CORE_FILES = [
   './icons/icon-192.png',
   './icons/apple-touch-icon.png',
   './js/core.js',
+  './js/analytics.js',
   './js/session-builder.js',
   './js/journal-storage.js',
   './js/session-tracker.js',
