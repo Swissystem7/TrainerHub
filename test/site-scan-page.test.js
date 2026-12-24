@@ -14,7 +14,7 @@ test('site scan page is Hebrew RTL and labels every field', function () {
   assert.match(page, /dir="rtl"/);
   const ids = [...page.matchAll(/<(?:input|select)\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['photos', 'meters', 'group', 'season']);
-  ids.forEach((id) => assert.match(page, new RegExp('for="' + id + '"'), id));
+  ids.forEach((id) => { assert.match(page, new RegExp('for="' + id + '"'), id); });
 });
 
 test('camera input opens the back camera and takes several photos', function () {
@@ -55,7 +55,7 @@ test('build shows warnings, one reason line per choice, and opens workout mode',
 
 test('page output is escaped', function () {
   const inner = page.split('\n').filter((l) => /\+ (c\.he|g\.he|w|r|x\.name|x\.notes|current\.title)\b/.test(l));
-  inner.forEach((l) => assert.doesNotMatch(l, /\+ (c\.he|g\.he|w|r|x\.name|x\.notes|current\.title) \+/, l.trim()));
+  inner.forEach((l) => { assert.doesNotMatch(l, /\+ (c\.he|g\.he|w|r|x\.name|x\.notes|current\.title) \+/, l.trim()); });
 });
 
 test('the builder and the booklet link to the site scan', function () {

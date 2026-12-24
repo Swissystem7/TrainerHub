@@ -25,7 +25,7 @@
 
   function read(storage) {
     try {
-      var v = storage && storage.getItem(KEY);
+      const v = storage && storage.getItem(KEY);
       return v === 'granted' || v === 'denied' ? v : null;
     } catch (_) {
       return null;
@@ -84,7 +84,7 @@
 
   function privacyHref(win) {
     try {
-      var script = win.document.currentScript;
+      const script = win.document.currentScript;
       if (script && script.src) return new win.URL('../privacy.html', script.src).href;
     } catch (_) {
       /* fall through */
@@ -126,7 +126,7 @@
       var doc = win.document;
       if (node || !doc || !doc.body || typeof doc.createElement !== 'function') return false;
       if (!opts.noStyle && !doc.querySelector('style[data-th-consent-style]')) {
-        var style = doc.createElement('style');
+        const style = doc.createElement('style');
         style.setAttribute('data-th-consent-style', '');
         style.textContent = CSS;
         (doc.head || doc.body).appendChild(style);
@@ -213,7 +213,7 @@
 
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root && root.document) {
-    var controller = create(root);
+    const controller = create(root);
     root.THConsent = {
       get: controller.get,
       grant: controller.grant,

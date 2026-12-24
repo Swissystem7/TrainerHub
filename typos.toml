@@ -22,3 +22,8 @@ DdS9ue = "DdS9ue"
 [type.woff2]
 extend-glob = ["*.woff2"]
 check-file = false
+
+# Icons are binary; skip them even when passed by name.
+[type.png]
+extend-glob = ["*.png"]
+check-file = false
