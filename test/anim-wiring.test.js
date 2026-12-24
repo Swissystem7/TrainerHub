@@ -140,8 +140,7 @@ test('library and exercises-page cards render the animation poster', function ()
   listed.forEach(function (e) {
     assert.equal(TH.posterUrl(e), e.poster, e.id);
     const html = TH.mediaMarkup(e, { className: 'ex-media' });
-    assert.ok(html.indexOf('th-facade-thumb') !== -1, e.id);
-    assert.ok(html.indexOf(e.poster) !== -1, e.id);
+    assert.match(html, /הסרטון יעלה בקרוב/, e.id);
     assert.doesNotMatch(html, /drive\.google\.com\/thumbnail/, e.id);
   });
   const esc = function (s) {
@@ -152,8 +151,9 @@ test('library and exercises-page cards render the animation poster', function ()
   });
   assert.equal(cards.length, 267);
   cards.forEach(function (c) {
+    assert.equal(THReels.posterUrl(c), 'media/anim/' + animOf.get(c.file_id) + '.jpg', c.name_he);
     const html = THReels.exerciseCardHtml(c, esc);
-    assert.ok(html.indexOf('media/anim/' + animOf.get(c.file_id) + '.jpg') !== -1, c.name_he);
+    assert.match(html, /הסרטון יעלה בקרוב/, c.name_he);
     assert.doesNotMatch(html, /drive\.google\.com\/thumbnail/, c.name_he);
   });
 });

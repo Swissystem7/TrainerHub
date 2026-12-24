@@ -60,8 +60,14 @@ test('library, builder and workout cards show the illustration', function () {
   rows.forEach(function (r) {
     const listed = TH.catalogList().find(function (x) { return x.id === r.id; });
     const html = TH.mediaMarkup(listed, { className: 'ex-media' });
-    assert.ok(html.indexOf(r.poster) !== -1, r.id);
-    assert.ok(html.indexOf('th-facade-thumb') !== -1, r.id);
+    if (r.anim) {
+      assert.equal(TH.posterUrl(listed), r.poster, r.id);
+      assert.match(html, /הסרטון יעלה בקרוב/, r.id);
+      assert.doesNotMatch(html, /drive\.google\.com\/thumbnail/, r.id);
+    } else {
+      assert.ok(html.indexOf(r.poster) !== -1, r.id);
+      assert.ok(html.indexOf('th-facade-thumb') !== -1, r.id);
+    }
   });
 });
 
@@ -75,8 +81,12 @@ test('Drive cards on the exercises page show the illustration', function () {
   withPoster.forEach(function (v) {
     const ex = cards.find(function (c) { return c.file_id === v.fileId; });
     assert.ok(ex, v.fileId);
-    assert.ok(THReels.exerciseCardHtml(ex, esc).indexOf(v.poster) !== -1, v.name);
+    const html = THReels.exerciseCardHtml(ex, esc);
+    assert.match(html, /הסרטון יעלה בקרוב/, v.name);
+    assert.doesNotMatch(html, /drive\.google\.com|instagram\.com|<iframe/, v.name);
   });
   const plain = cards.find(function (c) { return !c.poster; });
-  assert.ok(THReels.exerciseCardHtml(plain, esc).indexOf('drive.google.com/thumbnail') !== -1);
+  const plainHtml = THReels.exerciseCardHtml(plain, esc);
+  assert.match(plainHtml, /הסרטון יעלה בקרוב/);
+  assert.doesNotMatch(plainHtml, /drive\.google\.com/);
 });

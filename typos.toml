@@ -1,7 +1,25 @@
-[default.extend-identifiers]
-# Instagram reel shortcode. typos splits it into the word "Jus".
-DEQ2kTJusT4 = "DEQ2kTJusT4"
-
 [files]
-# Generated Drive-id maps (tools/anim/wire.js): random ids, typos splits them into words.
-extend-exclude = ["tools/anim/clip-map.json", "videos/anim-map.json"]
+# Catalog JSON files and generated Drive-id maps (tools/anim/wire.js) contain random Google Drive and YouTube IDs.
+extend-exclude = ["videos/*.json", "tools/anim/clip-map.json", "videos/anim-map.json"]
+
+[default]
+# 33-character Google Drive file IDs contain random letter sequences.
+extend-ignore-re = ["1[A-Za-z0-9_-]{32}"]
+
+[default.extend-words]
+# Rear-delt fly. "delt" is the deltoid, not a misspelling of "dealt".
+delt = "delt"
+
+[default.extend-identifiers]
+# Instagram reel shortcodes. typos splits them into false-positive words.
+DEQ2kTJusT4 = "DEQ2kTJusT4"
+DEdnZTDyOR4 = "DEdnZTDyOR4"
+DJkOTWcsz0b = "DJkOTWcsz0b"
+DdS9ue = "DdS9ue"
+DaaKwo0NEK9 = "DaaKwo0NEK9"
+DQaZ2NdDJlM = "DQaZ2NdDJlM"
+DXc7FxeIzR5 = "DXc7FxeIzR5"
+DJgxsgIyTij = "DJgxsgIyTij"
+Dd40IOtOE0y = "Dd40IOtOE0y"
+DG8AKS_R68M = "DG8AKS_R68M"
+DYauTtSCi8M = "DYauTtSCi8M"

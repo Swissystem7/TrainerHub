@@ -11,6 +11,8 @@
 	var Adaptation = root.THAdaptation || root.THAdaptationEngine;
 	var Progression = root.THProgression || root.THProgressionEngine;
 	var WarmupGenerator = root.THWarmupGenerator || root.THWarmup;
+	var BodyweightConverter = root.THBodyweightConverter;
+	var LadderSets = root.THLadderSets;
 	if (typeof module === "object" && module.exports) {
 		Infer = require("./infer.js");
 		Prompt = require("./prompt-parser.js");
@@ -22,6 +24,16 @@
 			Progression = root.THProgression || root.THProgressionEngine;
 		}
 		WarmupGenerator = require("./warmup-generator.js");
+		try {
+			BodyweightConverter = require("./bodyweight-converter.js");
+		} catch (_e) {
+			BodyweightConverter = root.THBodyweightConverter;
+		}
+		try {
+			LadderSets = require("./ladder-sets.js");
+		} catch (_e) {
+			LadderSets = root.THLadderSets;
+		}
 	}
 
 	var RX = {
@@ -625,14 +637,14 @@
 		"אין במאגר אף סרטון לשילוב הזה של שריר וציוד ברמה הזו, ולכן הוא לא מוצע. אפשר לבחור ציוד אחר או קבוצת שריר אחרת.";
 
 	function isNoReelCombo(req) {
-		var eq = (req && req.equipment) || [];
-		var muscles = (req && req.muscles) || [];
+		var eq = (req?.equipment) || [];
+		var muscles = (req?.muscles) || [];
 		if (eq.length !== 1 || !muscles.length) return false;
 		var level = req.level || "";
 		return muscles.every(
 			(m) =>
-				NO_REEL_SET[m + "|" + eq[0] + "|*"] ||
-				(level && NO_REEL_SET[m + "|" + eq[0] + "|" + level]),
+				NO_REEL_SET[`${m}|${eq[0]}|*`] ||
+				(level && NO_REEL_SET[`${m}|${eq[0]}|${level}`]),
 		);
 	}
 
@@ -658,6 +670,7 @@
 				adaptationReport: null,
 				progressionHints: [],
 				warmupBlock: null,
+				repLadder: null,
 			};
 		}
 		var list = catalogList(catalogOrList);
@@ -718,7 +731,7 @@
 						? opts.profile.targetRegion[0]
 						: opts.profile.targetRegion))) ||
 			null;
-		var profileGoal = (opts.profile && opts.profile.goal) || null;
+		var profileGoal = (opts.profile?.goal) || null;
 		var effectiveFocus = profileFocus || req.focus || null;
 		var effectiveGoal = profileGoal || req.goal || null;
 
@@ -748,6 +761,7 @@
 				adaptationReport: emptyAdaptationReport,
 				progressionHints: [],
 				warmupBlock: null,
+				repLadder: null,
 			};
 		}
 
@@ -836,6 +850,45 @@
 							timeSavedPercent: supResult.timeSavedPercent,
 							pairsCount: supResult.pairs.length
 						};
+					}
+				}
+			}
+		}
+
+		var repLadder = null;
+		var ladderApi = LadderSets || root.THLadderSets;
+		if (
+			opts.useRepLadder &&
+			ladderApi &&
+			typeof ladderApi.buildRepLadderScheme === "function"
+		) {
+			const ladderMaxReps =
+				opts.ladderMaxReps != null
+					? opts.ladderMaxReps
+					: opts.maxReps != null
+						? opts.maxReps
+						: opts.profile?.maxReps;
+			const ladderRungsCount =
+				opts.ladderRungsCount != null ? opts.ladderRungsCount : opts.rungsCount;
+			repLadder = ladderApi.buildRepLadderScheme(
+				ladderMaxReps,
+				ladderRungsCount,
+			);
+			workout.repLadder = repLadder;
+			for (let lPhIdx = 0; lPhIdx < (workout.phases || []).length; lPhIdx++) {
+				const lPh = workout.phases[lPhIdx];
+				if (lPh && lPh.name === "Main" && Array.isArray(lPh.exercises)) {
+					for (let lExIdx = 0; lExIdx < lPh.exercises.length; lExIdx++) {
+						const lEx = lPh.exercises[lExIdx];
+						if (lEx && !lEx.duration_seconds) {
+							lEx.sets = repLadder.rungs.length;
+							lEx.reps = repLadder.schemeLabel;
+							lEx.rest_seconds = repLadder.restSeconds;
+							lEx.ladder = repLadder;
+							lEx.notes = lEx.notes
+								? `${lEx.notes} · ${repLadder.summaryHe}`
+								: repLadder.summaryHe;
+						}
 					}
 				}
 			}
@@ -932,6 +985,11 @@
 			pushPull: analysis.pushPull,
 		};
 
+		// Convert to bodyweight only if requested
+		if (opts?.bodyweightOnly && BodyweightConverter && typeof BodyweightConverter.convertWorkoutToBodyweight === "function") {
+			workout = BodyweightConverter.convertWorkoutToBodyweight(workout, catalogOrList, opts.profile);
+		}
+
 		return {
 			request: req,
 			satisfied: satisfied,
@@ -944,13 +1002,30 @@
 			adaptationReport: adaptationReport,
 			progressionHints: progressionHints,
 			warmupBlock: warmupBlock,
+			repLadder: repLadder,
 		};
 	}
 
 	// prescription + wantedCount are exported so the rules panel can quote the
 	// numbers this engine actually runs instead of keeping a second copy of them.
+	var BalanceMobility = root.THBalanceMobility || (typeof require === "function" ? require("./balance-mobility.js") : null);
+
+	function buildSessionWithBalance(text, catalogOrList, opts) {
+		var res = buildSession(text, catalogOrList, opts);
+		var level = res.request?.level ? res.request.level : "beginner";
+		var block;
+		if (opts?.includeBalanceBlock && BalanceMobility && typeof BalanceMobility.buildBalanceMobilityBlock === "function") {
+			block = BalanceMobility.buildBalanceMobilityBlock(level, opts.limitations || opts.profile?.limitations);
+			if (res.workout?.phases?.[0]) {
+				res.workout.phases[0].exercises = res.workout.phases[0].exercises.concat(block.exercises);
+			}
+			res.balanceMobilityBlock = block;
+		}
+		return res;
+	}
+
 	var api = {
-		buildSession: buildSession,
+		buildSession: buildSessionWithBalance,
 		scoreEntry: scoreEntry,
 		groupPlan: groupPlan,
 		prescription: prescription,

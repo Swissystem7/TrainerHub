@@ -80,6 +80,7 @@
     @media (max-width: 520px) { .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .filters > div:first-child { grid-column: 1 / -1; } .filters select { padding: 0 8px; } }
   </style>
 <script src="./js/sentry-init.js"></script>
+  <script defer src="js/analytics.js"></script>
 </head>
 <body class="th-ds">
 <a class="skip-link" href="#q">דלג לחיפוש</a>
@@ -231,16 +232,12 @@
       var tags = TH.catalogTags(e).map(function (t) {
         return '<span class="pill">' + TH.esc(TH.tagLabel(t)) + '</span>';
       }).join('');
-      var kind = TH.playableKind(e);
       var sourcePill = e.source
         ? '<span class="pill source-pill">' + TH.esc({
-            local: 'מקומי', onedrive: 'OneDrive מאומת', drive: 'דרייב', youtube: 'יוטיוב', link: 'קישור חיצוני', user: 'נוסף במאגר'
+            local: 'מקומי', onedrive: 'OneDrive מאומת', drive: 'יעלה בקרוב', youtube: 'יעלה בקרוב', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
           }[e.source] || e.source) + '</span>'
         : '';
       var video = TH.mediaMarkup(e, { className: 'ex-media', preferVideo: true });
-      if (!video && kind === 'link' && e.externalUrl) {
-        video = '<a class="ex-media-link" href="' + TH.esc(e.externalUrl) + '" target="_blank" rel="noopener noreferrer">פתח קישור חיצוני</a>';
-      }
       var alts = TH.substitutesFor({ id: e.id }, { limit: 3 });
       var altHtml = alts.length
         ? '<div class="alts">חלופות: ' + alts.map(function (a) {
@@ -254,8 +251,8 @@
         video + altHtml +
         '<div class="actions">' +
           '<button type="button" data-act="copy" aria-label="העתק לינק עבור ' + exName + '">העתק לינק</button>' +
-          '<button type="button" class="ghost" data-act="wa" aria-label="שתף בוואטסאפ: ' + exName + '">וואטסאפ</button>' +
-          '<button type="button" class="ghost" data-act="add" aria-label="הוסף ' + exName + ' לאימון">הוסף לאימון</button>' +
+          '<button type="button" class="ghost" data-act="wa" aria-label="וואטסאפ: ' + exName + '">וואטסאפ</button>' +
+          '<button type="button" class="ghost" data-act="add" aria-label="הוסף לאימון: ' + exName + '">הוסף לאימון</button>' +
         '</div></article>';
     }
     var MUSCLE_RAIL_ORDER = ['legs', 'core', 'chest', 'back', 'shoulders', 'biceps', 'triceps'];
