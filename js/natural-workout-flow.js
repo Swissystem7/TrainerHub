@@ -1,4 +1,4 @@
-(function (root, factory) {
+((root, factory) => {
   if (typeof module === 'object' && module.exports) {
     var Prompt = require('./prompt-parser.js');
     var Infer = require('./infer.js');
@@ -15,10 +15,10 @@
   }
 })(
   typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this,
-  function (Prompt, Infer, SessionBuilder, defaultCatalog) {
+  (Prompt, Infer, SessionBuilder, defaultCatalog) => {
     if (Infer) {
       if (typeof Infer.inferLevel !== 'function') {
-        Infer.inferLevel = function (text) {
+        Infer.inferLevel = (text) => {
           var t = Infer.fold ? Infer.fold(text) : String(text || '').toLowerCase();
           if (/מתקד[מם]|advanced/.test(t)) return 'advanced';
           if (/ביניים|intermediate/.test(t)) return 'intermediate';
@@ -37,7 +37,7 @@
         };
       }
       if (typeof Infer.inferRestrictions !== 'function') {
-        Infer.inferRestrictions = function (text) {
+        Infer.inferRestrictions = (text) => {
           var t = Infer.fold ? Infer.fold(String(text || '')) : String(text || '').toLowerCase();
           var restrictions = [];
           if (/ללא קפיצ|בלי קפיצ|ללא ניתור|בלי ניתור|no jumps?|low impact|איסור קפיצ|בלי לקפוץ|ללא לקפוץ/.test(t)) {
@@ -65,7 +65,7 @@
 
     if (Prompt && typeof Prompt.parsePrompt === 'function') {
       var origParse = Prompt.parsePrompt;
-      Prompt.parsePrompt = function (raw) {
+      Prompt.parsePrompt = (raw) => {
         var res = origParse(raw);
         if (res && !res.restrictions) {
           res.restrictions = Infer && typeof Infer.inferRestrictions === 'function' ? Infer.inferRestrictions(raw) : [];
@@ -121,9 +121,7 @@
       // Muscles / focus
       muscleLabels = (Infer && Infer.MUSCLE_LABELS) || {};
       if (Array.isArray(parsed.muscles) && parsed.muscles.length) {
-        mNames = parsed.muscles.map(function (m) {
-          return muscleLabels[m] || m;
-        });
+        mNames = parsed.muscles.map((m) => muscleLabels[m] || m);
         addBadge('muscles', `שרירים: ${mNames.join(', ')}`, parsed.muscles);
       } else if (parsed.focus && parsed.focus !== 'full') {
         addBadge('focus', `מיקוד: ${muscleLabels[parsed.focus] || parsed.focus}`, parsed.focus);
@@ -138,9 +136,7 @@
       // Equipment
       eqLabels = (Infer && Infer.EQ_LABELS) || {};
       if (Array.isArray(parsed.equipment) && parsed.equipment.length) {
-        eqNames = parsed.equipment.map(function (eq) {
-          return eqLabels[eq] || eq;
-        });
+        eqNames = parsed.equipment.map((eq) => eqLabels[eq] || eq);
         addBadge('equipment', `ציוד: ${eqNames.join(', ')}`, parsed.equipment);
       } else {
         addBadge('equipment', 'ללא ציוד (משקל גוף)', []);
@@ -162,7 +158,7 @@
       };
       limits = parsed.limitations || parsed.restrictions || [];
       if (Array.isArray(limits) && limits.length) {
-        limits.forEach(function (lim) {
+        limits.forEach((lim) => {
           addBadge('limitation', `מגבלה: ${restLabels[lim] || lim}`, lim);
         });
       }
@@ -289,16 +285,14 @@
               }
             ]
           : [];
-      var mainExercises = FALLBACK_MAIN_POOL.slice(0, count).map(function (item) {
-        return {
-          name: item.name,
-          sets: rx && rx.sets ? rx.sets : item.sets,
-          reps: item.duration_seconds ? null : (rx && rx.reps) || item.reps,
-          duration_seconds: item.duration_seconds,
-          rest_seconds: rx && rx.rest != null ? rx.rest : item.rest_seconds,
-          notes: item.notes
-        };
-      });
+      var mainExercises = FALLBACK_MAIN_POOL.slice(0, count).map((item) => ({
+        name: item.name,
+        sets: rx && rx.sets ? rx.sets : item.sets,
+        reps: item.duration_seconds ? null : (rx && rx.reps) || item.reps,
+        duration_seconds: item.duration_seconds,
+        rest_seconds: rx && rx.rest != null ? rx.rest : item.rest_seconds,
+        notes: item.notes
+      }));
       return {
         title: 'אימון פונקציונלי בסיסי (ברירת מחדל)',
         duration_minutes: dur,
@@ -384,7 +378,7 @@
           ? profile.restrictions
           : [];
 
-      textRestrictions.concat(profileLimitations).forEach(function (lim) {
+      textRestrictions.concat(profileLimitations).forEach((lim) => {
         if (lim && !seenLim[lim]) {
           seenLim[lim] = true;
           limitations.push(lim);
@@ -424,12 +418,10 @@
       hasNoJumps = limitations.indexOf('no_jumps') !== -1 || limitations.indexOf('ללא קפיצות') !== -1;
       if (hasNoJumps && activeCatalog) {
         if (Array.isArray(activeCatalog)) {
-          activeCatalog = activeCatalog.filter(function (entry) {
-            return !isJumpingExercise(entry);
-          });
+          activeCatalog = activeCatalog.filter((entry) => !isJumpingExercise(entry));
         } else if (typeof activeCatalog === 'object') {
           filteredObj = {};
-          Object.keys(activeCatalog).forEach(function (k) {
+          Object.keys(activeCatalog).forEach((k) => {
             if (!isJumpingExercise(activeCatalog[k])) {
               filteredObj[k] = activeCatalog[k];
             }
@@ -468,11 +460,7 @@
       if (Array.isArray(profile.equipment) && profile.equipment.length) {
         eqLabels = (Infer && Infer.EQ_LABELS) || {};
         appliedAdaptations.push(
-          `הותאם לציוד הזמין בפרופיל: ${profile.equipment
-            .map(function (e) {
-              return eqLabels[e] || e;
-            })
-            .join(', ')}`
+          `הותאם לציוד הזמין בפרופיל: ${profile.equipment.map((e) => eqLabels[e] || e).join(', ')}`
         );
       }
       if (parsed.level) {

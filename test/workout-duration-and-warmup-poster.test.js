@@ -1,5 +1,3 @@
-'use strict';
-
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -105,10 +103,7 @@ test('warm-up image path resolves to an existing file from both root and fronten
     const rootHtml = TH.mediaMarkup(catalog.warmup, { className: 'ex-media' });
     const rootMatch = /src="([^"]+)"/.exec(rootHtml) || /poster="([^"]+)"/.exec(rootHtml);
     assert.ok(rootMatch, 'root warm-up markup includes an image or poster path');
-    assert.ok(
-      fs.existsSync(path.resolve(root, rootMatch[1])),
-      `root warm-up asset must exist: ${rootMatch[1]}`
-    );
+    assert.ok(fs.existsSync(path.resolve(root, rootMatch[1])), `root warm-up asset must exist: ${rootMatch[1]}`);
 
     // Subdirectory page (frontend/workout-mode.html)
     global.location = { pathname: '/frontend/workout-mode.html' };
