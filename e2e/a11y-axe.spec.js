@@ -18,6 +18,14 @@ for (const path of PAGES) {
     // The exercise grid renders every catalog card (~4.5k nodes, ~2 min of axe). The cards share one
     // template, so the first 20 stand for the rest.
     if (path === '/exercises.html') axe = axe.exclude('#grid > :nth-child(n+21)');
+    // The library renders ~1,400 cards in 7 rails (~15k nodes, ~20s of axe locally and over the 90s limit
+    // on a remote BrowserStack browser). The cards share one template, so the first 3 of each rail stand
+    // for the rest; the others are dropped from the DOM because excluding them still costs ~10s.
+    if (path === '/library.html') {
+      await page.evaluate(() => {
+        for (const card of document.querySelectorAll('#grid .rail > :nth-child(n+4)')) card.remove();
+      });
+    }
     const res = await axe.analyze();
     await info.attach('axe.json', { body: JSON.stringify(res.violations, null, 2), contentType: 'application/json' });
     const blocking = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
