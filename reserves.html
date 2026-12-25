@@ -53,6 +53,8 @@
     .unverified { font-size: 12px; color: var(--muted); margin-top: 6px; }
     .demo-media { margin: 8px 0 12px; }
     .demo-media .ex-media { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .legal-links { max-width: 760px; margin: -48px auto 0; padding: 0 16px 32px; text-align: center; font-size: 13px; color: var(--th-muted); }
+    .legal-links a { color: var(--th-teal-ink); }
   </style>
 <script src="./js/sentry-init.js"></script>
   <script defer src="js/analytics.js"></script>
@@ -285,6 +287,9 @@
   </section>
 
 </main>
+<footer class="legal-links" aria-label="מידע משפטי">
+  <a href="./privacy.html">מדיניות פרטיות</a> · <a href="./terms.html">תנאי שימוש</a>
+</footer>
 
 <script src="./js/core.js"></script>
 <script src="./js/reserves-track.js"></script>
@@ -1127,6 +1132,12 @@
     boot(R.data);
   } else {
     R.load().then(() => { boot(R.data); });
+  }
+
+  // Swissystem Studio measurement: count PWA install prompts and installs (Vercel Web Analytics, no PII). Tracking only, the install UX is unchanged.
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('beforeinstallprompt', function () { window.va && window.va('event', { name: 'pwa_prompt_shown', data: { app: 'trainerhub' } }); });
+    window.addEventListener('appinstalled', function () { window.va && window.va('event', { name: 'pwa_installed', data: { app: 'trainerhub' } }); });
   }
 
   if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

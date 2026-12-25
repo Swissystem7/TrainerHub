@@ -16,3 +16,8 @@ DEQ2kTJusT4 = "DEQ2kTJusT4"
 DEdnZTDyOR4 = "DEdnZTDyOR4"
 DJkOTWcsz0b = "DJkOTWcsz0b"
 DdS9ue = "DdS9ue"
+
+# PNG icons (icons/icon-*.png) are binary; read as text they only yield false positives.
+[type.png]
+extend-glob = ["*.png"]
+check-file = false
