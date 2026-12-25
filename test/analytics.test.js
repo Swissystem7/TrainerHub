@@ -15,9 +15,17 @@ test('does not append Vercel analytics script on github.io hosts', function () {
     window: win,
     location: { protocol: 'https:', hostname: 'swissystem7.github.io' },
     document: {
-      querySelector: function () { return null; },
-      createElement: function (tag) { return { tagName: tag }; },
-      head: { appendChild: function (el) { appended.push(el); } }
+      querySelector: function () {
+        return null;
+      },
+      createElement: function (tag) {
+        return { tagName: tag };
+      },
+      head: {
+        appendChild: function (el) {
+          appended.push(el);
+        }
+      }
     },
     URL: URL
   };
