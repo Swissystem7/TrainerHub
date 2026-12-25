@@ -3,8 +3,8 @@
  * Loaded by the weekly builder, Creator Studio, and workout-mode.
  * Namespace: window.TH  (ThLink kept as an alias).
  */
-(function (root) {
-	"use strict";
+((root) => {
+	
 
 	var SessionTracker = root.THSessionTracker;
 	if (!SessionTracker && typeof module === "object" && module.exports) {
@@ -375,15 +375,13 @@
 	}
 
 	function esc(s) {
-		return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-			return {
+		return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
 				"&": "&amp;",
 				"<": "&lt;",
 				">": "&gt;",
 				'"': "&quot;",
 				"'": "&#39;",
-			}[c];
-		});
+			}[c]));
 	}
 
 	function storeGet(key, fallback) {
@@ -440,7 +438,7 @@
 		if (!Array.isArray(days)) return [];
 		return days
 			.map(Number)
-			.filter(function (d, i, a) {
+			.filter((d, i, a) => {
 				if (d < 0 || d > 6) return false;
 				if (d !== Math.floor(d)) return false;
 				return a.indexOf(d) === i;
@@ -517,13 +515,9 @@
 			String(now.getDate()).padStart(2, "0");
 		var item = normalizeMeasurement(Object.assign({ at: today }, m || {}));
 		if (!item) return null;
-		var list = normalizeClientDetails(client).measurements.filter(function (x) {
-			return x.at !== item.at;
-		});
+		var list = normalizeClientDetails(client).measurements.filter((x) => x.at !== item.at);
 		list.push(item);
-		list.sort(function (a, b) {
-			return a.at < b.at ? -1 : a.at > b.at ? 1 : 0;
-		});
+		list.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
 		client.measurements = list;
 		return item;
 	}
@@ -537,9 +531,7 @@
 			parts.push(
 				"ימים: " +
 					d.days
-						.map(function (x) {
-							return WEEKDAYS_HE[x];
-						})
+						.map((x) => WEEKDAYS_HE[x])
 						.join(" "),
 			);
 		var m = d.measurements[d.measurements.length - 1];
@@ -606,9 +598,7 @@
 	}
 
 	function backupKeyNames() {
-		var names = Object.keys(KEYS).map(function (k) {
-			return KEYS[k];
-		});
+		var names = Object.keys(KEYS).map((k) => KEYS[k]);
 		var i, k;
 		try {
 			for (i = 0; i < localStorage.length; i++) {
@@ -622,7 +612,7 @@
 	/** Snapshot of all TrainerHub keys as raw strings (only keys that exist). */
 	function collectBackup() {
 		var data = {};
-		backupKeyNames().forEach(function (k) {
+		backupKeyNames().forEach((k) => {
 			var v;
 			try {
 				v = localStorage.getItem(k);
@@ -642,8 +632,7 @@
 				false,
 				["deriveKey"],
 			)
-			.then(function (base) {
-				return c.subtle.deriveKey(
+			.then((base) => c.subtle.deriveKey(
 					{
 						name: "PBKDF2",
 						salt: salt,
@@ -654,8 +643,7 @@
 					{ name: "AES-GCM", length: 256 },
 					false,
 					[usage],
-				);
-			});
+				));
 	}
 
 	/** Resolves to the JSON text of an encrypted backup file. */
@@ -672,15 +660,12 @@
 		var salt = c.getRandomValues(new Uint8Array(16));
 		var iv = c.getRandomValues(new Uint8Array(12));
 		return deriveKey(password, salt, "encrypt")
-			.then(function (key) {
-				return c.subtle.encrypt(
+			.then((key) => c.subtle.encrypt(
 					{ name: "AES-GCM", iv: iv },
 					key,
 					new TextEncoder().encode(JSON.stringify(payload)),
-				);
-			})
-			.then(function (buf) {
-				return JSON.stringify({
+				))
+			.then((buf) => JSON.stringify({
 					format: BACKUP_FORMAT,
 					v: 1,
 					createdAt: new Date().toISOString(),
@@ -691,8 +676,7 @@
 					salt: bytesToB64(salt),
 					iv: bytesToB64(iv),
 					data: bytesToB64(new Uint8Array(buf)),
-				});
-			});
+				}));
 	}
 
 	function parseBackupFile(text) {
@@ -729,16 +713,14 @@
 			return Promise.reject(e);
 		}
 		return deriveKey(password, b64ToBytes(file.salt), "decrypt")
-			.then(function (key) {
-				return c.subtle.decrypt(
+			.then((key) => c.subtle.decrypt(
 					{ name: "AES-GCM", iv: b64ToBytes(file.iv) },
 					key,
 					b64ToBytes(file.data),
-				);
-			})
+				))
 			.then(
 				validateDecryptedPayload,
-				function () {
+				() => {
 					throw new Error("סיסמה שגויה או קובץ פגום.");
 				},
 			);
@@ -747,7 +729,7 @@
 	/** Writes restored keys back. Keys not in the backup are left as they are (nothing is deleted). */
 	function restoreBackup(data) {
 		var restored = 0;
-		Object.keys(data || {}).forEach(function (k) {
+		Object.keys(data || {}).forEach((k) => {
 			if (k.indexOf("trainerhub_") !== 0 || typeof data[k] !== "string") return;
 			try {
 				localStorage.setItem(k, data[k]);
@@ -867,7 +849,7 @@
 
 	function playCueBeeps(ctx) {
 		var t = ctx.currentTime;
-		[0, 0.25].forEach(function (offset) {
+		[0, 0.25].forEach((offset) => {
 			var osc = ctx.createOscillator();
 			var gain = ctx.createGain();
 			osc.type = "sine";
@@ -1031,12 +1013,8 @@
 	function aliasList(raw) {
 		if (!raw || !Array.isArray(raw.aliases)) return [];
 		return raw.aliases
-			.filter(function (a) {
-				return a && String(a).trim();
-			})
-			.map(function (a) {
-				return String(a).trim();
-			});
+			.filter((a) => a && String(a).trim())
+			.map((a) => String(a).trim());
 	}
 
 	function aliasHit(entry, normalized, folded) {
@@ -1116,9 +1094,7 @@
 			code: entryString(e.code),
 			group: entryString(e.group),
 			covers: Array.isArray(e.covers)
-				? e.covers.filter(function (cid) {
-						return typeof cid === "string" && cid;
-					})
+				? e.covers.filter((cid) => typeof cid === "string" && cid)
 				: [],
 			thirdParty: thirdParty,
 			reference: reference,
@@ -1252,10 +1228,8 @@
 		if (Array.isArray(driveData.items)) return driveData.items;
 		if (typeof driveData === "object") {
 			return Object.keys(driveData)
-				.filter(function (k) {
-					return k.charAt(0) !== "_";
-				})
-				.map(function (k) {
+				.filter((k) => k.charAt(0) !== "_")
+				.map((k) => {
 					var e = driveData[k] || {};
 					return e.id ? e : Object.assign({ id: k }, e);
 				});
@@ -1271,7 +1245,7 @@
 
 	function mergeLocalCatalog(out, localMap) {
 		if (!isPlainCatalogMap(localMap)) return;
-		Object.keys(localMap).forEach(function (id) {
+		Object.keys(localMap).forEach((id) => {
 			var item = localMap[id];
 			var src = item && item.source ? item.source : "local";
 			out[id] = normalizeEntry(id, item, src);
@@ -1280,9 +1254,7 @@
 
 	function hasDuplicateAssetFile(out, file) {
 		if (!file) return false;
-		return Object.keys(out).some(function (existingId) {
-			return out[existingId] && out[existingId].file === file;
-		});
+		return Object.keys(out).some((existingId) => out[existingId] && out[existingId].file === file);
 	}
 
 	function rawItemSource(raw) {
@@ -1315,7 +1287,7 @@
 
 	function mergeUserCatalog(out, userList) {
 		if (!Array.isArray(userList)) return;
-		userList.forEach(function (raw) {
+		userList.forEach((raw) => {
 			if (!raw || !raw.id) return;
 			out[raw.id] = normalizeEntry(raw.id, raw, raw.source || "user");
 		});
@@ -1324,7 +1296,7 @@
 	function mergeCatalogs(localMap, driveData, userList) {
 		var out = {};
 		mergeLocalCatalog(out, localMap);
-		driveItemsFrom(driveData).forEach(function (raw) {
+		driveItemsFrom(driveData).forEach((raw) => {
 			addDriveItemToCatalog(out, raw);
 		});
 		mergeUserCatalog(out, userList);
@@ -1371,9 +1343,7 @@
 	}
 
 	function catalogList() {
-		return Object.keys(catalog).map(function (id) {
-			return formatCatalogEntry(id, catalog[id]);
-		});
+		return Object.keys(catalog).map((id) => formatCatalogEntry(id, catalog[id]));
 	}
 
 	function heName(id) {
@@ -1412,7 +1382,7 @@
 	function stripDosage(raw) {
 		var s = String(raw || "");
 		s = s.replace(/\([^)]*\)/g, " ");
-		s = s.replace(/[−\-]\s*\d+\s*%/g, " ");
+		s = s.replace(/[−-]\s*\d+\s*%/g, " ");
 		s = s.replace(/\d+\s*[×xX]\s*\d+(?:\s*[–\-־]\s*\d+)?\s*\+?/g, " ");
 		s = s.replace(/\d+\s*[×xX](?=\s|$)/g, " ");
 		s = s.replace(/[×xX]\s*\d+/g, " ");
@@ -1458,11 +1428,11 @@
 		addCleanCandidate(out, stripped);
 		String(stripped)
 			.split(/\s*(?:\/|,| או )\s*/)
-			.forEach(function (part) {
+			.forEach((part) => {
 				addCleanCandidate(out, part);
 				var bits = part.split(":");
 				if (bits.length > 1) {
-					bits.slice(1).forEach(function (b) {
+					bits.slice(1).forEach((b) => {
 						addCleanCandidate(out, b);
 					});
 				}
@@ -1518,7 +1488,7 @@
 		reelDrive = {};
 		reelDriveIds = {};
 		reelEntries = {};
-		(Array.isArray(list) ? list : []).forEach(function (row) {
+		(Array.isArray(list) ? list : []).forEach((row) => {
 			var fileId = row && typeof row.fileId === "string" ? row.fileId : "";
 			var m;
 			if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) return;
@@ -1665,9 +1635,7 @@
 		var name = String(file).replace(/^videos\//, "");
 		var encoded = name
 			.split("/")
-			.map(function (part) {
-				return encodeURIComponent(part);
-			})
+			.map((part) => encodeURIComponent(part))
 			.join("/");
 		return assetUrl("videos/" + encoded);
 	}
@@ -1727,9 +1695,7 @@
 			return buildWorkoutEnvelope(d, meta, d.phases, existingDur);
 		}
 		var mainEx = (d.exercises || []).map(toMainPhaseExercise);
-		var mainSeconds = mainEx.reduce(function (a, ex) {
-			return a + draftExerciseSeconds(ex);
-		}, 0);
+		var mainSeconds = mainEx.reduce((a, ex) => a + draftExerciseSeconds(ex), 0);
 		var phases = [
 			{
 				name: "Warm-up",
@@ -1751,9 +1717,7 @@
 	}
 
 	function phasesMinutes(phases) {
-		return (phases || []).reduce(function (a, ph) {
-			return a + (Number(ph && ph.duration_minutes) || 0);
-		}, 0);
+		return (phases || []).reduce((a, ph) => a + (Number(ph && ph.duration_minutes) || 0), 0);
 	}
 
 	function singleSetVolume(set) {
@@ -1920,7 +1884,7 @@
 
 	// Copy text to the clipboard. Resolves {ok:true} only after a real copy.
 	function copyText(text) {
-		return new Promise(function (resolve) {
+		return new Promise((resolve) => {
 			var nav, clip;
 			try {
 				nav = typeof navigator !== "undefined" ? navigator : root.navigator;
@@ -1930,10 +1894,10 @@
 					return;
 				}
 				clip.writeText(String(text)).then(
-					function () {
+					() => {
 						resolve({ ok: true });
 					},
-					function () {
+					() => {
 						resolve({ ok: false });
 					},
 				);
@@ -1971,7 +1935,7 @@
 	// successful copy it would still show the old link (e.g. the plan before the
 	// dropdown changed) as if it were the one to send.
 	function copyOrShow(text, anchor, onOk, position) {
-		return copyText(text).then(function (r) {
+		return copyText(text).then((r) => {
 			clearManualCopyBox(anchor);
 			if (r.ok) {
 				if (onOk) onOk();
@@ -2095,13 +2059,11 @@
 		return res;
 	}
 	function rsRemainder(data, div) {
-		var res = div.map(function () {
-			return 0;
-		});
-		data.forEach(function (b) {
+		var res = div.map(() => 0);
+		data.forEach((b) => {
 			var f = b ^ res.shift();
 			res.push(0);
-			div.forEach(function (c, i) {
+			div.forEach((c, i) => {
 				res[i] ^= gfMul(c, f);
 			});
 		});
@@ -2150,9 +2112,7 @@
 	function qrLinesPenalty(size, get) {
 		var p = 0;
 		for (var a = 0; a < size; a++) {
-			p += qrSingleLinePenalty(size, function (b) {
-				return get(a, b);
-			});
+			p += qrSingleLinePenalty(size, (b) => get(a, b));
 		}
 		return p;
 	}
@@ -2178,12 +2138,8 @@
 	}
 
 	function qrPenalty(m, size) {
-		var p = qrLinesPenalty(size, function (a, b) {
-			return m[a][b];
-		});
-		p += qrLinesPenalty(size, function (a, b) {
-			return m[b][a];
-		});
+		var p = qrLinesPenalty(size, (a, b) => m[a][b]);
+		p += qrLinesPenalty(size, (a, b) => m[b][a]);
 		var stats = qrBlockAndDarkStats(m, size);
 		var total = size * size;
 		var balance =
@@ -2232,7 +2188,7 @@
 		var bb = [];
 		qrPushBits(bb, 4, 4);
 		qrPushBits(bb, bytes.length, ver < 10 ? 8 : 16);
-		bytes.forEach(function (b) {
+		bytes.forEach((b) => {
 			qrPushBits(bb, b, 8);
 		});
 		qrPushBits(bb, 0, Math.min(4, cap - bb.length));
@@ -2280,7 +2236,7 @@
 			size: size,
 			mod: mod,
 			fn: fn,
-			setFn: function (x, y, d) {
+			setFn: (x, y, d) => {
 				mod[y][x] = d;
 				fn[y][x] = true;
 			},
@@ -2395,30 +2351,14 @@
 	}
 
 	var QR_MASK_FNS = [
-		function (x, y) {
-			return (x + y) % 2 === 0;
-		},
-		function (x, y) {
-			return y % 2 === 0;
-		},
-		function (x) {
-			return x % 3 === 0;
-		},
-		function (x, y) {
-			return (x + y) % 3 === 0;
-		},
-		function (x, y) {
-			return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
-		},
-		function (x, y) {
-			return ((x * y) % 2) + ((x * y) % 3) === 0;
-		},
-		function (x, y) {
-			return (((x * y) % 2) + ((x * y) % 3)) % 2 === 0;
-		},
-		function (x, y) {
-			return (((x + y) % 2) + ((x * y) % 3)) % 2 === 0;
-		},
+		(x, y) => (x + y) % 2 === 0,
+		(x, y) => y % 2 === 0,
+		(x) => x % 3 === 0,
+		(x, y) => (x + y) % 3 === 0,
+		(x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+		(x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+		(x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0,
+		(x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 	];
 
 	function qrApplyMask(grid, mask) {
@@ -2612,9 +2552,7 @@
 		var rawSets = Array.isArray(row[1]) ? row[1] : [];
 		return {
 			id: String(row[0] || ""),
-			sets: rawSets.map(expandLogSet).filter(function (st) {
-				return st.reps;
-			}),
+			sets: rawSets.map(expandLogSet).filter((st) => st.reps),
 			rpe: cleanNum(row[2], 10) || null,
 		};
 	}
@@ -2629,9 +2567,7 @@
 
 	function expandExerciseLog(x) {
 		if (!Array.isArray(x)) return [];
-		return x.map(expandLogRow).filter(function (e) {
-			return e && e.id;
-		});
+		return x.map(expandLogRow).filter((e) => e && e.id);
 	}
 
 	function decodeRawJsonResult(text) {
@@ -2709,13 +2645,11 @@
 
 	function userCanDo(ex, userEquipment) {
 		var have = {};
-		(userEquipment || []).forEach(function (e) {
+		(userEquipment || []).forEach((e) => {
 			if (e && e !== "none") have[e] = true;
 		});
 		var options = ex.equipment && ex.equipment.length ? ex.equipment : ["none"];
-		return options.some(function (eq) {
-			return eq === "none" || have[eq];
-		});
+		return options.some((eq) => eq === "none" || have[eq]);
 	}
 
 	function splitNameForDay(dayIndex, daysPerWeek) {
@@ -2729,18 +2663,14 @@
 
 	function musclesForDay(dayIndex, daysPerWeek, targetMuscles, injuredParts) {
 		var injured = {};
-		(injuredParts || []).forEach(function (p) {
+		(injuredParts || []).forEach((p) => {
 			injured[p] = true;
 		});
-		var requested = (targetMuscles || []).filter(function (m) {
-			return BODY_PARTS.indexOf(m) !== -1 && !injured[m];
-		});
+		var requested = (targetMuscles || []).filter((m) => BODY_PARTS.indexOf(m) !== -1 && !injured[m]);
 		if (requested.length) return requested;
 		var split = splitNameForDay(dayIndex, daysPerWeek);
 		var fromSplit = (SPLIT_MUSCLES[split] || SPLIT_MUSCLES.full).filter(
-			function (m) {
-				return !injured[m];
-			},
+			(m) => !injured[m],
 		);
 		return fromSplit.length ? fromSplit : ["core"];
 	}
@@ -2753,37 +2683,23 @@
 	function hasReservedOtherTag(ex, audience) {
 		var reserved = ["kids", "sport", "partner"];
 		var tags = ex.tags || [];
-		return reserved.some(function (tag) {
-			return tag !== audience && tags.indexOf(tag) !== -1;
-		});
+		return reserved.some((tag) => tag !== audience && tags.indexOf(tag) !== -1);
 	}
 
 	function filterByRequestedEquipment(list, equipment) {
-		var requested = (equipment || []).filter(function (eq) {
-			return eq && eq !== "none";
-		});
+		var requested = (equipment || []).filter((eq) => eq && eq !== "none");
 		if (!requested.length) return list;
-		return preferMatching(list, function (ex) {
-			return (ex.equipment || []).some(function (eq) {
-				return requested.indexOf(eq) !== -1;
-			});
-		});
+		return preferMatching(list, (ex) => (ex.equipment || []).some((eq) => requested.indexOf(eq) !== -1));
 	}
 
 	function applyClipPreference(list) {
 		// A clip outranks the program's own exercise only when one of them has a clip.
 		// When none of the slot's built-in exercises has a clip, they come first and
 		// the catalog drills fill in.
-		var builtins = list.filter(function (ex) {
-			return ex.builtin;
-		});
-		var builtinHasClip = builtins.some(function (ex) {
-			return ex.hasClip;
-		});
+		var builtins = list.filter((ex) => ex.builtin);
+		var builtinHasClip = builtins.some((ex) => ex.hasClip);
 		if (builtins.length && !builtinHasClip) return builtins;
-		return preferMatching(list, function (ex) {
-			return ex.hasClip;
-		});
+		return preferMatching(list, (ex) => ex.hasClip);
 	}
 
 	function rankCandidates(candidates, opts) {
@@ -2792,15 +2708,11 @@
 			opts.audience === "kids" || opts.audience === "sport"
 				? opts.audience
 				: "";
-		var list = candidates.filter(function (ex) {
-			return !hasReservedOtherTag(ex, audience);
-		});
+		var list = candidates.filter((ex) => !hasReservedOtherTag(ex, audience));
 		// Audience first: a kids plan with dumbbells or bands must keep its kids drills, and only
 		// then prefer the ones that use the chosen equipment.
 		if (audience) {
-			list = preferMatching(list, function (ex) {
-				return (ex.tags || []).indexOf(audience) !== -1;
-			});
+			list = preferMatching(list, (ex) => (ex.tags || []).indexOf(audience) !== -1);
 		}
 		list = filterByRequestedEquipment(list, opts.equipment);
 		if (opts.preferClips) list = applyClipPreference(list);
@@ -2813,15 +2725,13 @@
 	var FILL_SPLITS = ["push", "pull", "lower"];
 	function relatedMuscles(muscles) {
 		var related = [];
-		FILL_SPLITS.forEach(function (split) {
+		FILL_SPLITS.forEach((split) => {
 			var group = SPLIT_MUSCLES[split];
 			if (
-				!group.some(function (m) {
-					return muscles.indexOf(m) !== -1;
-				})
+				!group.some((m) => muscles.indexOf(m) !== -1)
 			)
 				return;
-			group.forEach(function (m) {
+			group.forEach((m) => {
 				if (muscles.indexOf(m) === -1 && related.indexOf(m) === -1)
 					related.push(m);
 			});
@@ -2858,7 +2768,7 @@
 	}
 
 	function selectSlotCandidates(ctx, muscle) {
-		var available = ctx.pool.filter(function (ex) {
+		var available = ctx.pool.filter((ex) => {
 			if (ctx.used[ex.id] || ctx.usedClips[clipKeyOf(ex.id)]) return false;
 			return !muscle || ex.muscles.indexOf(muscle) !== -1;
 		});
@@ -2866,9 +2776,7 @@
 		// A clip built for the slot's muscle (listed first) goes before a full-body
 		// clip that merely includes it; full-body clips still fill in when those run out.
 		if (!muscle) return ranked;
-		return preferMatching(ranked, function (ex) {
-			return ex.muscles[0] === muscle;
-		});
+		return preferMatching(ranked, (ex) => ex.muscles[0] === muscle);
 	}
 
 	function fillExercisesFromTier(ctx, tier, exercises) {
@@ -2901,7 +2809,7 @@
 			if (file) usedClips[file] = true;
 		}
 		// The day's warm-up / cool-down drill is not also a Main exercise.
-		(opts.exclude || []).forEach(function (id) {
+		(opts.exclude || []).forEach((id) => {
 			if (id) markUsed(id);
 		});
 		var ctx = {
@@ -2979,20 +2887,16 @@
 
 	function buildFilteredProgramPool(fromCatalog, equipment, injuredParts) {
 		var seenIds = {};
-		var pool = PROGRAM_POOL.map(function (ex) {
-			return enrichBuiltinPoolEntry(ex, seenIds);
-		});
-		fromCatalog.forEach(function (ex) {
+		var pool = PROGRAM_POOL.map((ex) => enrichBuiltinPoolEntry(ex, seenIds));
+		fromCatalog.forEach((ex) => {
 			if (!seenIds[ex.id]) {
 				pool.push(ex);
 				seenIds[ex.id] = true;
 			}
 		});
-		return pool.filter(function (ex) {
+		return pool.filter((ex) => {
 			if (!userCanDo(ex, equipment)) return false;
-			return !ex.muscles.some(function (m) {
-				return injuredParts.indexOf(m) !== -1;
-			});
+			return !ex.muscles.some((m) => injuredParts.indexOf(m) !== -1);
 		});
 	}
 
@@ -3013,9 +2917,7 @@
 		var goalKey = normalizeGoal(goals[0]);
 		var audience = normalizeAudience(p.audience);
 		var fromCatalog = catalogAsPool();
-		var injuredParts = injuries.filter(function (part) {
-			return BODY_PARTS.indexOf(part) !== -1;
-		});
+		var injuredParts = injuries.filter((part) => BODY_PARTS.indexOf(part) !== -1);
 		return {
 			allInjured: injuries.indexOf("all") !== -1,
 			duration: clamp(valOrDefault(programDuration, 1), 1, 52),
@@ -3116,9 +3018,7 @@
 	var SPORT_EQUIPMENT = ["football", "basketball", "tennis-ball"];
 
 	function hasSportEquipment(eq) {
-		return SPORT_EQUIPMENT.some(function (item) {
-			return eq.indexOf(item) !== -1;
-		});
+		return SPORT_EQUIPMENT.some((item) => eq.indexOf(item) !== -1);
 	}
 
 	function catalogTags(entry) {
@@ -3152,20 +3052,16 @@
 
 	function catalogAsPool() {
 		return catalogList()
-			.filter(function (e) {
-				return (
+			.filter((e) => (
 					isPlayable(e) && e.muscles && e.muscles.length && !isWarmupDrill(e)
-				);
-			})
-			.map(function (e) {
-				return {
+				))
+			.map((e) => ({
 					id: e.id,
 					muscles: e.muscles,
 					equipment: e.equipment && e.equipment.length ? e.equipment : ["none"],
 					hasClip: true,
 					tags: catalogTags(e),
-				};
-			});
+				}));
 	}
 
 	function catalogStats() {
@@ -3175,22 +3071,20 @@
 		var byTag = {};
 		var i;
 		for (i = 0; i < BODY_PARTS.length; i++) byMuscle[BODY_PARTS[i]] = 0;
-		list.forEach(function (e) {
-			(e.muscles || []).forEach(function (m) {
+		list.forEach((e) => {
+			(e.muscles || []).forEach((m) => {
 				byMuscle[m] = (byMuscle[m] || 0) + 1;
 			});
-			(e.equipment || []).forEach(function (eq) {
+			(e.equipment || []).forEach((eq) => {
 				byEquipment[eq] = (byEquipment[eq] || 0) + 1;
 			});
-			catalogTags(e).forEach(function (t) {
+			catalogTags(e).forEach((t) => {
 				byTag[t] = (byTag[t] || 0) + 1;
 			});
 		});
 		return {
 			total: list.length,
-			withFile: list.filter(function (e) {
-				return !!e.file;
-			}).length,
+			withFile: list.filter((e) => !!e.file).length,
 			playable: list.filter(isPlayable).length,
 			byMuscle: byMuscle,
 			byEquipment: byEquipment,
@@ -3219,10 +3113,10 @@
 			if (!aliasesById[id]) aliasesById[id] = [];
 			aliasesById[id].push(text);
 		}
-		Object.keys(NAME_ALIASES).forEach(function (key) {
+		Object.keys(NAME_ALIASES).forEach((key) => {
 			add(NAME_ALIASES[key], key);
 		});
-		Object.keys(HE_NAMES).forEach(function (id) {
+		Object.keys(HE_NAMES).forEach((id) => {
 			add(id, HE_NAMES[id]);
 		});
 		return aliasesById;
@@ -3241,9 +3135,7 @@
 
 	function equipmentSearchText(e) {
 		return (e.equipment || [])
-			.map(function (eq) {
-				return EQ_LABELS[eq] || "";
-			})
+			.map((eq) => EQ_LABELS[eq] || "")
 			.join(" ");
 	}
 
@@ -3289,9 +3181,7 @@
 	function filterCatalog(opts) {
 		opts = opts || {};
 		var q = searchFold(opts.q || "");
-		return catalogList().filter(function (e) {
-			return matchesCatalogFilters(e, opts, q);
-		});
+		return catalogList().filter((e) => matchesCatalogFilters(e, opts, q));
 	}
 
 	function normalizeName(name) {
@@ -3366,9 +3256,7 @@
 		var keys = Object.keys(catalog);
 		var hits = findExactCatalogHits(keys, n, folded);
 		if (hits.length) {
-			hits.sort(function (a, b) {
-				return sourcePref(b) - sourcePref(a);
-			});
+			hits.sort((a, b) => sourcePref(b) - sourcePref(a));
 			return hits[0];
 		}
 		return findFuzzyCatalogHit(keys, n);
@@ -3376,8 +3264,8 @@
 
 	function attachCatalogIds(workout) {
 		if (!workout || !Array.isArray(workout.phases)) return workout;
-		workout.phases.forEach(function (ph) {
-			(ph.exercises || []).forEach(function (ex) {
+		workout.phases.forEach((ph) => {
+			(ph.exercises || []).forEach((ex) => {
 				if (!ex) return;
 				if (ex.id && catalog[ex.id]) return;
 				var hit = matchCatalog(ex.name);
@@ -3454,8 +3342,8 @@
 	function setupLazyMedia() {
 		if (lazyMedia || !canLazyLoadMedia()) return lazyMedia;
 		var io = new root.IntersectionObserver(
-			function (entries) {
-				entries.forEach(function (e) {
+			(entries) => {
+				entries.forEach((e) => {
 					if (!e.isIntersecting) return;
 					io.unobserve(e.target);
 					loadLazyVideos(e.target);
@@ -3476,7 +3364,7 @@
 				io.observe(v.parentNode || v);
 			}
 		}
-		var mo = new root.MutationObserver(function () {
+		var mo = new root.MutationObserver(() => {
 			if (queued) return;
 			queued = true;
 			Promise.resolve().then(scan);
@@ -3516,9 +3404,7 @@
 
 	function collectValidHosts(hosts) {
 		if (!Array.isArray(hosts)) return [];
-		return hosts.filter(function (h) {
-			return typeof h === "string" && MEDIA_HOST_RX.test(h);
-		});
+		return hosts.filter((h) => typeof h === "string" && MEDIA_HOST_RX.test(h));
 	}
 
 	function setMediaManifest(m) {
@@ -3528,7 +3414,7 @@
 		mediaHosts = collectValidHosts(m.hosts);
 		var files = m.files && typeof m.files === "object" ? m.files : {};
 		var n = 0;
-		Object.keys(files).forEach(function (id) {
+		Object.keys(files).forEach((id) => {
 			if (isValidMediaFile(id, files[id])) {
 				mediaFiles[id] = files[id];
 				n++;
@@ -3545,13 +3431,11 @@
 
 	// Ordered MP4 URLs for a Drive id (empty when there is no hosted copy).
 	function mp4Sources(driveId) {
-		var path = Object.prototype.hasOwnProperty.call(mediaFiles, driveId)
+		var path = Object.hasOwn(mediaFiles, driveId)
 			? mediaFiles[driveId]
 			: "";
 		if (!path) return [];
-		return mediaHosts.map(function (h) {
-			return h + path;
-		});
+		return mediaHosts.map((h) => h + path);
 	}
 
 	function driveIframe(doc, opts) {
@@ -3568,7 +3452,7 @@
 	function safePlayVideo(v) {
 		if (typeof v.play !== "function") return;
 		var pr = v.play();
-		if (pr && typeof pr.catch === "function") pr.catch(function () {});
+		if (pr && typeof pr.catch === "function") pr.catch(() => {});
 	}
 
 	function tryNextMp4Host(v, list) {
@@ -3619,7 +3503,7 @@
 		v.__thHost = 0;
 		v.__thPlay = true;
 		if (typeof v.addEventListener === "function")
-			v.addEventListener("error", function () {
+			v.addEventListener("error", () => {
 				mediaFallback(v);
 			});
 		v.setAttribute("src", list[0]);
@@ -3733,9 +3617,7 @@
 	function facadeBaseClasses(btn) {
 		return String(btn.getAttribute("class") || "")
 			.split(/\s+/)
-			.filter(function (c) {
-				return /^[A-Za-z][A-Za-z0-9_-]*$/.test(c) && !/-facade$/.test(c);
-			})
+			.filter((c) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(c) && !/-facade$/.test(c))
 			.join(" ");
 	}
 
@@ -3784,7 +3666,7 @@
 	function activateMediaFrame(btn) {
 		if (!btn || !btn.getAttribute) return null;
 		var key = btn.getAttribute(FRAME_ATTR);
-		var safe = Object.prototype.hasOwnProperty.call(frameSources, key)
+		var safe = Object.hasOwn(frameSources, key)
 			? frameSources[key]
 			: null;
 		if (!safe) return null;
@@ -3801,7 +3683,7 @@
 		if (facadeClicksBound || typeof document === "undefined" || !document.addEventListener)
 			return;
 		facadeClicksBound = true;
-		document.addEventListener("click", function (ev) {
+		document.addEventListener("click", (ev) => {
 			var t = ev.target;
 			var btn = t && t.closest ? t.closest("[" + FRAME_ATTR + "]") : null;
 			if (!btn) return;
@@ -3884,8 +3766,8 @@
 				claims[cid].push(e);
 			}
 		}
-		Object.keys(claims).forEach(function (id) {
-			var list = claims[id].slice().sort(function (a, b) {
+		Object.keys(claims).forEach((id) => {
+			var list = claims[id].slice().sort((a, b) => {
 				var target = catalog[id];
 				var sa = coverScore(a.he, target && target.he);
 				var sb = coverScore(b.he, target && target.he);
@@ -3972,7 +3854,7 @@
 
 	function comingSoonMarkup(cls, entry) {
 		var name = entry && entry.he ? entry.he : "תרגיל";
-		var local = posterUrl(entry);
+		var local = localPosterUrl(entry);
 		// ill-* files are illustrations we made. Reel frames and remote thumbs are not.
 		var ill =
 			local && /(^|\/)ill-[A-Za-z0-9_-]+\.jpg$/i.test(local)
@@ -4046,7 +3928,7 @@
 		if (isOwnedEntry(entry) && !directFileOk(entry))
 			return comingSoonMarkup(cls, entry);
 		if (directFileOk(entry)) {
-			poster = posterUrl(entry);
+			poster = localPosterUrl(entry);
 			posterAttr = poster ? ' poster="' + esc(poster) + '"' : "";
 			return (
 				'<div class="' +
@@ -4081,7 +3963,7 @@
 
 	function countListOverlap(items, target) {
 		var hits = 0;
-		(items || []).forEach(function (v) {
+		(items || []).forEach((v) => {
 			if (target.indexOf(v) !== -1) hits++;
 		});
 		return hits;
@@ -4121,7 +4003,7 @@
 
 	function collectTakenSubstituteIds(exclude) {
 		var taken = {};
-		(exclude || []).forEach(function (other) {
+		(exclude || []).forEach((other) => {
 			if (!other) return;
 			var hit = findExercise(other);
 			if (hit) taken[hit.id] = true;
@@ -4162,21 +4044,15 @@
 		opts = opts || {};
 		var current = resolveSubstituteCurrent(step);
 		var ctx = buildSubstituteContext(step, current, opts);
-		var list = catalogList().filter(function (e) {
-			return matchesSubstituteCriteria(e, ctx);
-		});
-		list.sort(function (a, b) {
-			return scoreSubstitute(b, current) - scoreSubstitute(a, current);
-		});
+		var list = catalogList().filter((e) => matchesSubstituteCriteria(e, ctx));
+		list.sort((a, b) => scoreSubstitute(b, current) - scoreSubstitute(a, current));
 		return list.slice(0, opts.limit || 5);
 	}
 
 	// Swapping a rep exercise for a plank turns its reps into a hold: «פלאנק · 8-12 חזרות»
 	// means nothing. The hold follows the goal the reps came from (4-6 → 30 s), else 40 s.
 	function holdForReps(reps) {
-		var goal = Object.keys(GOAL_RX).filter(function (g) {
-			return GOAL_RX[g].reps === String(reps);
-		})[0];
+		var goal = Object.keys(GOAL_RX).filter((g) => GOAL_RX[g].reps === String(reps))[0];
 		return GOAL_RX[goal || "hypertrophy"].hold;
 	}
 
@@ -4218,7 +4094,7 @@
 	}
 
 	function swapMatchingInPhase(ph, needle, entry) {
-		(ph.exercises || []).forEach(function (ex, i) {
+		(ph.exercises || []).forEach((ex, i) => {
 			if (ex && (ex.id === needle || ex.name === needle)) {
 				ph.exercises[i] = applySwap(ex, entry);
 			}
@@ -4230,7 +4106,7 @@
 		var entry = catalog[newId];
 		if (!entry) return workout;
 		var needle = String(oldIdOrName || "");
-		workout.phases.forEach(function (ph) {
+		workout.phases.forEach((ph) => {
 			swapMatchingInPhase(ph, needle, entry);
 		});
 		return workout;
@@ -4321,9 +4197,7 @@
 	function latestClientLog(client) {
 		var logs = client && Array.isArray(client.logs) ? client.logs : [];
 		if (!logs.length) return null;
-		return logs.slice().sort(function (a, b) {
-			return logTimestamp(b).localeCompare(logTimestamp(a));
-		})[0];
+		return logs.slice().sort((a, b) => logTimestamp(b).localeCompare(logTimestamp(a)))[0];
 	}
 
 	function daysSinceLast(client) {
@@ -4407,25 +4281,19 @@
 	// print sheet do not promise «30 דקות» for a 12-exercise session.
 	function draftSettleMinutes(w) {
 		var main = w.phases[1] || w.phases[0];
-		var seconds = (main.exercises || []).reduce(function (a, ex) {
-			return a + draftExerciseSeconds(ex);
-		}, 0);
+		var seconds = (main.exercises || []).reduce((a, ex) => a + draftExerciseSeconds(ex), 0);
 		main.duration_minutes = Math.max(
 			DRAFT_MAIN_MINUTES,
 			Math.round(seconds / 60),
 		);
-		w.duration_minutes = w.phases.reduce(function (a, ph) {
-			return a + (Number(ph.duration_minutes) || 0);
-		}, 0);
+		w.duration_minutes = w.phases.reduce((a, ph) => a + (Number(ph.duration_minutes) || 0), 0);
 		return w;
 	}
 
 	function draftHas(id) {
 		var w = draftGet();
 		var main = w.phases[1] || w.phases[0];
-		return (main.exercises || []).some(function (ex) {
-			return ex.id === id;
-		});
+		return (main.exercises || []).some((ex) => ex.id === id);
 	}
 
 	// A clip already in the draft is not pushed again: a double tap on
@@ -4437,9 +4305,7 @@
 		var main = w.phases[1] || w.phases[0];
 		if (!main.exercises) main.exercises = [];
 		if (
-			main.exercises.some(function (ex) {
-				return ex.id === entry.id;
-			})
+			main.exercises.some((ex) => ex.id === entry.id)
 		)
 			return w;
 		// A plank added from the library is held for seconds, like in the program builder.
@@ -4509,9 +4375,7 @@
 	}
 
 	function removeUserEntry(id) {
-		var list = userCatalogList().filter(function (e) {
-			return e && e.id !== id;
-		});
+		var list = userCatalogList().filter((e) => e && e.id !== id);
 		storeSet(KEYS.userCatalog, list);
 		var removableSources = ["user", "link", "youtube"];
 		if (catalog[id] && removableSources.indexOf(catalog[id].source) !== -1) {
@@ -4526,7 +4390,7 @@
 
 	function populateCatalogFromData(data) {
 		if (Array.isArray(data)) {
-			data.forEach(function (e, i) {
+			data.forEach((e, i) => {
 				if (!e) return;
 				var id = e.id || "ex_" + i;
 				catalog[id] = normalizeEntry(id, e, e.source || "local");
@@ -4534,7 +4398,7 @@
 			return;
 		}
 		if (!data || typeof data !== "object") return;
-		Object.keys(data).forEach(function (id) {
+		Object.keys(data).forEach((id) => {
 			if (id.charAt(0) === "_") return;
 			var row = data[id];
 			catalog[id] = normalizeEntry(id, row, (row && row.source) || "local");
@@ -4546,7 +4410,7 @@
 		populateCatalogFromData(data);
 		indexOriginalCovers();
 		catalogReady = true;
-		readyWaiters.splice(0).forEach(function (fn) {
+		readyWaiters.splice(0).forEach((fn) => {
 			try {
 				fn();
 			} catch (e) {}
@@ -4556,12 +4420,8 @@
 	function loadJson(rel) {
 		if (typeof fetch !== "function") return Promise.resolve(null);
 		return fetch(assetUrl(rel))
-			.then(function (r) {
-				return r.ok ? r.json() : null;
-			})
-			.catch(function () {
-				return null;
-			});
+			.then((r) => r.ok ? r.json() : null)
+			.catch(() => null);
 	}
 
 	function loadCatalog() {
@@ -4574,20 +4434,20 @@
 			loadMediaManifest(),
 			loadJson("videos/originals-catalog.json"),
 		])
-			.then(function (parts) {
+			.then((parts) => {
 				setReelDriveVideos(parts[3]);
 				var local = parts[0] && typeof parts[0] === "object" ? parts[0] : {};
 				var drive = parts[1] || [];
 				var youtube = parts[2] || [];
 				var merged = mergeCatalogs(local, drive, []);
 				merged = mergeCatalogs(merged, youtube, userCatalogList());
-				driveItemsFrom(parts[5]).forEach(function (raw) {
+				driveItemsFrom(parts[5]).forEach((raw) => {
 					addDriveItemToCatalog(merged, raw);
 				});
 				setCatalog(merged);
 				return catalog;
 			})
-			.catch(function () {
+			.catch(() => {
 				setCatalog({});
 				return catalog;
 			});
@@ -4640,16 +4500,12 @@
 	}
 
 	function buildPrintPhases(workout) {
-		var phases = (workout.phases || []).map(function (ph) {
-			return {
+		var phases = (workout.phases || []).map((ph) => ({
 				name: phaseLabel(ph.name),
 				exercises: (ph.exercises || []).map(exercisePrintRow),
-			};
-		});
+			}));
 		// Empty phases are left out unless all are empty.
-		var filled = phases.filter(function (ph) {
-			return ph.exercises.length;
-		});
+		var filled = phases.filter((ph) => ph.exercises.length);
 		return filled.length ? filled : phases;
 	}
 
@@ -4763,26 +4619,16 @@
 	function monthLogsSorted(client, month) {
 		var raw = Array.isArray(client.logs) ? client.logs : [];
 		return raw
-			.filter(function (l) {
-				return localMonthOf(logTimestamp(l)) === month;
-			})
-			.sort(function (a, b) {
-				return logTimestamp(a).localeCompare(logTimestamp(b));
-			});
+			.filter((l) => localMonthOf(logTimestamp(l)) === month)
+			.sort((a, b) => logTimestamp(a).localeCompare(logTimestamp(b)));
 	}
 
 	function computeAverageRpe(logs) {
 		var rpes = logs
-			.filter(function (l) {
-				return l.rpe != null && isFinite(Number(l.rpe));
-			})
-			.map(function (l) {
-				return Number(l.rpe);
-			});
+			.filter((l) => l.rpe != null && isFinite(Number(l.rpe)))
+			.map((l) => Number(l.rpe));
 		if (!rpes.length) return null;
-		var sum = rpes.reduce(function (a, b) {
-			return a + b;
-		}, 0);
+		var sum = rpes.reduce((a, b) => a + b, 0);
 		return Math.round((sum / rpes.length) * 10) / 10;
 	}
 
@@ -4803,12 +4649,8 @@
 	function monthWeightMeasurements(client, month) {
 		var raw = Array.isArray(client.measurements) ? client.measurements : [];
 		return raw
-			.filter(function (m) {
-				return localMonthOf(m.at) === month && m.weightKg != null;
-			})
-			.sort(function (a, b) {
-				return String(a.at).localeCompare(String(b.at));
-			});
+			.filter((m) => localMonthOf(m.at) === month && m.weightKg != null)
+			.sort((a, b) => String(a.at).localeCompare(String(b.at)));
 	}
 
 	function isHigherWeightRecord(prev, w, reps) {
@@ -4828,28 +4670,22 @@
 
 	function collectMonthlyBests(entries, month) {
 		var best = {};
-		(Array.isArray(entries) ? entries : []).forEach(function (e) {
+		(Array.isArray(entries) ? entries : []).forEach((e) => {
 			var ts = e.doneAt || e.at || e.createdAt;
 			if (localMonthOf(ts) !== month) return;
-			(e.sets || []).forEach(function (st) {
+			(e.sets || []).forEach((st) => {
 				recordMonthlySetBest(best, st);
 			});
 		});
 		return Object.keys(best)
-			.map(function (k) {
-				return best[k];
-			})
-			.sort(function (a, b) {
-				return b.weightKg - a.weightKg;
-			})
+			.map((k) => best[k])
+			.sort((a, b) => b.weightKg - a.weightKg)
 			.slice(0, 8)
-			.map(function (t) {
-				return {
+			.map((t) => ({
 					name: exerciseLabel(t.id),
 					weightKg: t.weightKg,
 					reps: t.reps,
-				};
-			});
+				}));
 	}
 
 	function formatMonthlyLogRow(l) {
@@ -4870,9 +4706,7 @@
 		var y = Number(month.slice(0, 4));
 		var mo = Number(month.slice(5, 7));
 		var logs = monthLogsSorted(client, month);
-		var minutes = logs.reduce(function (n, l) {
-			return n + (Number(l.minutes) || 0);
-		}, 0);
+		var minutes = logs.reduce((n, l) => n + (Number(l.minutes) || 0), 0);
 		var planned = countPlannedSessionsInMonth(client, y, mo, opts.now);
 		var adherence = planned
 			? Math.min(100, Math.round((logs.length / planned) * 100))
@@ -5042,9 +4876,7 @@
 	function isClientDueToday(c, weekday, key) {
 		if (!c || !Array.isArray(c.days)) return false;
 		if (c.days.map(Number).indexOf(weekday) === -1) return false;
-		return !(c.logs || []).some(function (l) {
-			return todayKey(logTimestamp(l)) === key;
-		});
+		return !(c.logs || []).some((l) => todayKey(logTimestamp(l)) === key);
 	}
 
 	function buildReminderItem(c) {
@@ -5067,9 +4899,7 @@
 		var weekday = d.getDay();
 		var list = Array.isArray(clients) ? clients : [];
 		return list
-			.filter(function (c) {
-				return isClientDueToday(c, weekday, key);
-			})
+			.filter((c) => isClientDueToday(c, weekday, key))
 			.map(buildReminderItem);
 	}
 
@@ -5112,7 +4942,7 @@
 			return { shown: 0, reason: "already" };
 		}
 		var due = dueReminders(clients, opts.now);
-		due.forEach(function (r) {
+		due.forEach((r) => {
 			sendReminderNotification(N, r, key);
 		});
 		setReminderPrefs({ last: key });
@@ -5164,7 +4994,7 @@
 	// Per-exercise RPE from an imported TH1 detail (log.ex, 1–10 scale).
 	function exerciseRpeMap(log) {
 		var map = {};
-		(log && Array.isArray(log.ex) ? log.ex : []).forEach(function (e) {
+		(log && Array.isArray(log.ex) ? log.ex : []).forEach((e) => {
 			if (e && e.id && e.rpe != null && isFinite(Number(e.rpe)))
 				map[e.id] = Number(e.rpe);
 		});
@@ -5244,11 +5074,11 @@
 		var decisions = [];
 		var next = cloneCompactPlan(compact);
 		if (!Array.isArray(next.p)) next.p = [];
-		next.p.forEach(function (ph) {
+		next.p.forEach((ph) => {
 			if (!ph || ph.n !== "Main") return;
 			// The floor of 2 and cap of 5 only stop the step; they never move a
 			// set count the other way.
-			(ph.e || []).forEach(function (ex) {
+			(ph.e || []).forEach((ex) => {
 				adjustMainExerciseFromLog(ex, signals, decisions);
 			});
 		});
@@ -5321,7 +5151,7 @@
 
 	function tallyMainPhaseMovements(ph, tally) {
 		if (!/^main$/i.test(String(ph.name || ""))) return;
-		(ph.exercises || []).forEach(function (ex) {
+		(ph.exercises || []).forEach((ex) => {
 			var m = movementOf(ex);
 			if (tally[m] != null) tally[m] += Number(ex.sets) || 1;
 		});
@@ -5341,14 +5171,10 @@
 			);
 		}
 		var lowWithCounts = low
-			.map(function (k) {
-				return MOVE_LABELS[k] + " (" + tally[k] + ")";
-			})
+			.map((k) => MOVE_LABELS[k] + " (" + tally[k] + ")")
 			.join(", ");
 		var lowNames = low
-			.map(function (k) {
-				return MOVE_LABELS[k];
-			})
+			.map((k) => MOVE_LABELS[k])
 			.join(" / ");
 		return (
 			"חוסר איזון: " +
@@ -5364,15 +5190,13 @@
 	// Sets per movement across every day's main phase of a weekly program.
 	function pplBalance(program) {
 		var tally = { push: 0, pull: 0, legs: 0 };
-		((program && program.dailyWorkouts) || []).forEach(function (d) {
-			(d.phases || []).forEach(function (ph) {
+		((program && program.dailyWorkouts) || []).forEach((d) => {
+			(d.phases || []).forEach((ph) => {
 				tallyMainPhaseMovements(ph, tally);
 			});
 		});
 		var max = Math.max(tally.push, tally.pull, tally.legs);
-		var low = ["push", "pull", "legs"].filter(function (k) {
-			return max > 0 && tally[k] < max * 0.6;
-		});
+		var low = ["push", "pull", "legs"].filter((k) => max > 0 && tally[k] < max * 0.6);
 		return {
 			push: tally.push,
 			pull: tally.pull,
@@ -5549,9 +5373,9 @@
 	function applyPlanWeek(workout, wk) {
 		var w = JSON.parse(JSON.stringify(workout || {}));
 		if (!wk) return w;
-		(w.phases || []).forEach(function (ph) {
+		(w.phases || []).forEach((ph) => {
 			if (!/^main$/i.test(String(ph.name || ""))) return;
-			(ph.exercises || []).forEach(function (ex) {
+			(ph.exercises || []).forEach((ex) => {
 				applyWeekToMainExercise(ex, wk);
 			});
 		});
@@ -5599,19 +5423,13 @@
 	function findOrCreateWorkoutClient(clients, tid, name, title) {
 		var c = null;
 		if (tid) {
-			c = findLastMatching(clients, function (item) {
-				return item.id === tid;
-			});
+			c = findLastMatching(clients, (item) => item.id === tid);
 		}
 		if (!c && name) {
-			c = findLastMatching(clients, function (item) {
-				return item.name === name;
-			});
+			c = findLastMatching(clients, (item) => item.name === name);
 		}
 		if (!c && !tid) {
-			c = findLastMatching(clients, function (item) {
-				return item.id === "t_device";
-			});
+			c = findLastMatching(clients, (item) => item.id === "t_device");
 		}
 		if (c) return c;
 		c = {
@@ -5641,9 +5459,7 @@
 
 	function upsertClientWorkoutLog(client, result, doneAt, title) {
 		if (!Array.isArray(client.logs)) client.logs = [];
-		var known = findLastMatching(client.logs, function (l) {
-			return l.at === doneAt && l.title === title;
-		});
+		var known = findLastMatching(client.logs, (l) => l.at === doneAt && l.title === title);
 		if (!known) {
 			client.logs.push(buildFinishedLogEntry(result, doneAt, title));
 			return;
@@ -5831,7 +5647,7 @@
 		return root.THReadyWorkouts || null;
 	}
 	api.readyWorkouts = readyWorkouts;
-	api.filterJournalSessions = function (sessions, queryOptions) {
+	api.filterJournalSessions = (sessions, queryOptions) => {
 		var mod =
 			root.THJournalSearch ||
 			(typeof require === "function" ? require("./journal-search.js") : null);
@@ -5847,15 +5663,11 @@
 		} catch (e) {}
 		Object.defineProperty(api, "journalStorage", {
 			enumerable: true,
-			get: function () {
-				return require("./journal-storage.js");
-			},
+			get: () => require("./journal-storage.js"),
 		});
 		Object.defineProperty(api, "journalSearch", {
 			enumerable: true,
-			get: function () {
-				return require("./journal-search.js");
-			},
+			get: () => require("./journal-search.js"),
 		});
 		module.exports = api;
 	}
