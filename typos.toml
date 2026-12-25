@@ -1,6 +1,6 @@
 [files]
 # Catalog JSON files and generated Drive-id maps (tools/anim/wire.js) contain random Google Drive and YouTube IDs.
-extend-exclude = ["videos/*.json", "tools/anim/clip-map.json", "videos/anim-map.json", "media/anim/*.mp4"]
+extend-exclude = ["videos/*.json", "tools/anim/clip-map.json", "videos/anim-map.json", "media/anim/**"]
 
 [default]
 # 33-character Google Drive file IDs contain random letter sequences.
@@ -32,4 +32,9 @@ check-file = false
 # MP4 animation videos (media/anim/*.mp4) are binary; read as text they yield false positives (e.g. "trak").
 [type.mp4]
 extend-glob = ["*.mp4"]
+check-file = false
+
+# Binary image formats (e.g. media/anim/*.jpg) read as text yield false positives (e.g. "FoS").
+[type.image]
+extend-glob = ["*.jpg", "*.jpeg", "*.webp", "*.gif"]
 check-file = false
