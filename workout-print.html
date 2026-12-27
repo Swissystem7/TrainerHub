@@ -27,6 +27,33 @@
     .th-btn[disabled], .th-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
     .print-sheet table { width: 100%; border-collapse: collapse; }
     .print-sheet th, .print-sheet td { overflow-wrap: break-word; word-break: break-word; }
+    .toolbar input, body.th-ds .toolbar .th-btn.ghost { border-color: var(--th-line-input); }
+    #hint { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--th-notice-soft); color: var(--th-notice); font-size: 14px; font-weight: 500; line-height: 1.5; }
+    #hint:empty { display: none; }
+    @media screen {
+      .print-sheet {
+        max-width: none; padding: 28px 24px 24px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--th-r-lg);
+        background: linear-gradient(to left, var(--th-teal) 0 78%, var(--th-orange) 78% 100%) top / 100% 5px no-repeat, var(--card);
+        box-shadow: var(--th-shadow);
+      }
+      .print-brand { color: var(--th-teal-ink); }
+      .print-phase h2 { display: flex; align-items: center; gap: 8px; }
+      .print-phase h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--th-orange); }
+      .print-phase:nth-of-type(2) h2::before { background: var(--th-teal); }
+      .print-phase:nth-of-type(3) h2::before { background: var(--th-c3); }
+      .print-sheet th, .print-sheet td { border-bottom-color: var(--line); }
+      .print-sheet td { color: var(--muted); }
+      .print-watermark { border: 1.5px dashed var(--th-warn); border-radius: 10px; background: var(--th-warn-soft); color: var(--th-warn); }
+      .print-footer { padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); }
+    }
+    @media screen and (min-width: 1000px) {
+      .wrap { max-width: 1200px; padding: 24px 32px 64px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+      .side { position: sticky; top: 16px; }
+      .toolbar { flex-direction: column; align-items: stretch; padding: 16px; border: 1px solid var(--line); border-radius: var(--th-r-lg); background: var(--card); }
+      .toolbar .field { flex: none; }
+      .print-sheet { padding: 32px 36px 28px; }
+      .print-sheet h1 { font-size: 30px; }
+    }
     @media print {
       body { background: #fff; color: #111; }
       /* biome-ignore lint/complexity/noImportantStyles: print override */
@@ -54,6 +81,7 @@
   <a href="./frontend/">טקסט לכרטיסייה</a>
 </nav>
 <main class="wrap">
+  <div class="side no-print">
   <form class="toolbar no-print" id="brandForm" role="toolbar" aria-label="הגדרות הדפסה ומיתוג אימון">
     <div class="field">
       <label for="brand">שם המאמן / הסטודיו על הדף (רק במסלול מאמן)</label>
@@ -64,7 +92,8 @@
     <a class="th-btn ghost" id="backBtn" href="./" aria-label="חזרה לבונה האימון">חזרה לבונה</a>
     <a class="th-btn ghost" href="./offer.html" aria-label="מעבר למידע על מסלול מאמן">מסלול מאמן</a>
   </form>
-  <p class="honest no-print" id="hint" role="status" aria-live="polite" style="color:#a7b1ab;font-size:.88rem;line-height:1.5"></p>
+  <p class="honest no-print" id="hint" role="status" aria-live="polite"></p>
+  </div>
   <!-- biome-ignore lint/a11y/useSemanticElements: printable sheet region -->
   <div id="sheet" role="region" aria-label="תצוגת דף אימון להדפסה"></div>
 </main>
@@ -120,7 +149,7 @@
     }
     var packed = currentWorkout();
     if (!packed) {
-      box.innerHTML = '<div class="empty" role="status"><p>אין אימון בדפדפן. בנו אימון ואז לחצו «דף להדפסה».</p><a class="th-btn ghost" href="./" style="display:inline-block;margin-top:10px;">בנה אימון עכשיו</a></div>';
+      box.innerHTML = '<div class="empty" role="status"><p>אין אימון בדפדפן. בנו אימון ואז לחצו «דף להדפסה».</p><a class="th-btn ghost" href="./" style="margin-top:10px">בנה אימון עכשיו</a></div>';
       $('hint').textContent = '';
       updatePrintBtn(false);
       return;

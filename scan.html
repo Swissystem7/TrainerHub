@@ -31,7 +31,7 @@
     }
     .capture { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     label.file {
-      display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px;
+      display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px;
       border-radius: 14px; background: var(--cta); color: var(--th-on-orange); font-weight: 800; cursor: pointer;
     }
     input[type="file"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
@@ -62,6 +62,20 @@
     @media (min-width: 800px) {
       .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     }
+    .card { box-shadow: var(--th-shadow); }
+    button, .chip { border-color: var(--th-line-input); }
+    .chip[aria-pressed="true"]::before { content: '✓ ' / ''; }
+    .day h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+    .ex { flex-direction: column; justify-content: flex-start; gap: 2px; }
+    .ex b { font-size: 15px; line-height: 1.4; }
+    .ex span { font-size: 13px; }
+    #loadPlan { margin-top: 16px; }
+    @media (min-width: 800px) {
+      .split { align-items: start; gap: 16px; }
+      #plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+      #plan > p { grid-column: 1 / -1; }
+    }
+    header p, h1 + p { margin-top: 4px; }
   </style>
 <script src="./js/sentry-init.js"></script>
   <script defer src="js/analytics.js"></script>
@@ -80,15 +94,16 @@
 <div class="th-banner">בלי מפתח הראייה רצה בדפדפן, או לפי הציוד שתסמנו. התמונה לא נשמרת בשרת.</div>
 <main class="wrap">
   <header>
-    <small style="color:var(--cyan);font-weight:800">TRAINERHUB / SCAN</small>
+    <small style="color:var(--th-teal-ink);font-size:13px;font-weight:800;letter-spacing:.08em">TRAINERHUB / SCAN</small>
     <h1>סריקת סביבה</h1>
     <p>מצלמים פארק, חדר או מרפסת. האימון נבנה רק מתרגילי הספרייה שהציוד שלהם נמצא, או ממשקל גוף.</p>
   </header>
 
+  <div class="split">
   <section class="card" aria-labelledby="capHeading">
     <h2 id="capHeading">צילום המקום</h2>
     <div class="capture">
-      <label class="file" for="photo">העלאת תמונה או מצלמה</label>
+      <label class="file" for="photo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>העלאת תמונה או מצלמה</label>
       <input id="photo" type="file" accept="image/*" capture="environment">
       <button type="button" id="openCam">מצלמה חיה</button>
       <button type="button" id="snap" hidden>צלם עכשיו</button>
@@ -109,6 +124,8 @@
     <!-- biome-ignore lint/a11y/useSemanticElements: equip chips group -->
     <div class="chips" id="equipChips" role="group" aria-label="בחירת ציוד ידנית"></div>
   </section>
+
+  </div>
 
   <section class="card" aria-labelledby="planHeading">
     <h2 id="planHeading">אימון מוצע</h2>
@@ -153,6 +170,13 @@
     });
   }
 
+  // Colour dot of the day's muscle group (css/app.css .th-cat-N).
+  var FOCUS_CAT = [['ליבה', 5], ['חזה', 2], ['גב', 3], ['רגליים', 4], ['HIIT', 6], ['מוביליטי', 1]];
+  function focusCat(focus) {
+    var hit = FOCUS_CAT.find((row) => String(focus || '').includes(row[0]));
+    return hit ? 'th-cat-' + hit[1] : '';
+  }
+
   function renderPlan() {
     var env = last?.detected_environment || THScan.manualEnvironment();
     var detected = last?.detected_equipment || [];
@@ -177,7 +201,7 @@
     for (i = 1; i <= plan.days; i++) {
       day = plan['day_' + i];
       if (!day) continue;
-      html += '<section class="day"><h3>יום ' + i + ' · ' + TH.esc(day.focus) + '</h3>';
+      html += '<section class="day"><h3><i class="th-dot th-cat ' + focusCat(day.focus) + '" aria-hidden="true"></i>יום ' + i + ' · ' + TH.esc(day.focus) + '</h3>';
       day.exercises.forEach((code) => {
         var ex = byCode[code];
         if (!ex) return;

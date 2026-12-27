@@ -31,7 +31,8 @@
     .rail-section { display: flex; flex-direction: column; gap: 8px; }
     .rail-head { display: flex; justify-content: space-between; align-items: center; min-height: var(--th-tap); gap: 12px; }
     .rail-head .rail-title { display: flex; align-items: baseline; gap: 8px; }
-    .rail-head .rail-title strong { font-size: 18px; font-weight: 800; }
+    .rail-head .rail-title strong { font: 400 18px/1.3 var(--th-font-title); }
+    .rail-head .rail-title .th-dot { align-self: center; }
     .rail-head .rail-title span { font-size: 13px; color: var(--muted); font-weight: 500; }
     .rail-head .rail-all {
       flex: none; display: inline-flex; align-items: center; min-height: var(--th-tap);
@@ -52,6 +53,7 @@
     .card h2 { font-size: 18px; font-weight: 800; margin: 4px 0 0; }
     .meta { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill { background: var(--th-teal-soft); color: var(--th-teal-ink); border-radius: 6px; padding: 4px 8px; font-size: 13px; font-weight: 700; }
+    .pill.th-cat { background: var(--cat-soft); color: var(--cat-ink); }
     .pill.source-pill { background: var(--th-surface2); color: var(--muted); }
     video { width: 100%; max-height: 200px; border-radius: var(--th-r-sm); background: var(--th-hero); border: 0; }
     video[hidden] { display: none; }
@@ -78,6 +80,15 @@
     .draft-actions #draftStart { background: var(--th-orange); color: var(--th-on-orange); }
     @media (max-width: 800px) { .filters { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 520px) { .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .filters > div:first-child { grid-column: 1 / -1; } .filters select { padding: 0 8px; } }
+    .chip.reset-chip::before { content: '✕ ' / ''; }
+    #q { padding-inline-start: 42px; background: var(--th-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857D7C' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") right 14px center / 18px no-repeat; }
+    input, select, .chip, .chip.reset-chip, .actions button.ghost, body.th-ds .draft .th-btn.ghost { border-color: var(--th-line-input); }
+    @media (min-width: 1000px) {
+      .wrap { padding: 24px 32px 64px; }
+      .top-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+      .top-row:has(.draft:not([hidden])) { grid-template-columns: minmax(0, 1fr) 420px; }
+      .draft { margin: 0; }
+    }
   </style>
 <script src="./js/sentry-init.js"></script>
   <script defer src="js/analytics.js"></script>
@@ -103,6 +114,7 @@
   סרטוני OneDrive שנמצאו אומתו והותאמו לנגן ציבורי. אם סרטון מסוים חסר, פרטי התרגיל נשארים מוצגים במקום נגן שבור.
 </div>
 <main class="wrap">
+  <div class="top-row">
   <header class="top">
     <small>TRAINERHUB / CLIP LIBRARY</small>
     <h1>הספרייה האמיתית, לא מאגר גנרי.</h1>
@@ -121,6 +133,7 @@
       <button type="button" class="th-btn ghost" id="draftClear" aria-label="נקה את כל התרגילים מהאימון">נקה</button>
     </div>
   </section>
+  </div>
 
   <!-- biome-ignore lint/a11y/useSemanticElements: filters search form -->
   <form class="filters" id="filters" role="search" aria-label="סינון תרגילים בספרייה">
@@ -222,9 +235,12 @@
   }
 
   function render() {
+    // Muscle colours of the design (css/app.css .th-cat-N).
+    var MUSCLE_CAT = { chest: 2, triceps: 2, back: 3, biceps: 3, legs: 4, core: 5, shoulders: 6 };
+    function catClass(m) { return MUSCLE_CAT[m] ? 'th-cat-' + MUSCLE_CAT[m] : ''; }
     function cardHtml(e) {
       var muscles = (e.muscles || []).map(function (m) {
-        return '<span class="pill">' + TH.esc(TH.muscleLabel(m)) + '</span>';
+        return '<span class="pill th-cat ' + catClass(m) + '">' + TH.esc(TH.muscleLabel(m)) + '</span>';
       }).join('');
       var eq = (e.equipment || []).map(function (x) {
         return '<span class="pill">' + TH.esc(TH.eqLabel(x)) + '</span>';
@@ -308,7 +324,7 @@
       var count = items.length;
       return '<section class="rail-section" data-muscle="' + TH.esc(key) + '">' +
         '<div class="rail-head">' +
-          '<div class="rail-title"><strong>' + TH.esc(label) + '</strong>' +
+          '<div class="rail-title"><i class="th-dot th-cat ' + catClass(key) + '" aria-hidden="true"></i><strong>' + TH.esc(label) + '</strong>' +
             '<span>' + count + ' סרטונים</span></div>' +
           '<button type="button" class="rail-all" data-rail-muscle="' + TH.esc(key) + '" aria-label="הצג את כל תרגילי ' + TH.esc(label) + '">הכל</button>' +
         '</div>' +

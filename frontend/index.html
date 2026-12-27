@@ -14,9 +14,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     /* Design tokens (Claude Design 88687c89, dark set as in workout-mode.html) */
     :root {
-      --bg: #0A1513; --surface: #12211E; --surface2: #1A2C28; --line: #28423C;
-      --ink: #E8F1EE; --muted: #9ca3af; --teal: #2DD4BF; --teal-ink: #7FE9D9;
-      --teal-fill: #00756A; --orange: #FF8A45; --on-orange: #1A0E05;
+      --bg: #150D0C; --surface: #201817; --surface2: #2A2221; --line: #342C2A;
+      --ink: #F0ECEB; --muted: #C8C3C2; --teal: #F47B70; --teal-ink: #FFA196;
+      --teal-fill: #C22826; --orange: #E6B731; --on-orange: #0C0605;
       --r-sm: 12px; --r-md: 14px; --r-lg: 18px; --tap: 44px;
     }
     body {
@@ -25,6 +25,7 @@
       color: var(--ink);
       min-height: 100vh;
     }
+    h1, h2, h3, .card-title { font-family: var(--th-font-title); font-weight: 400 !important; }
     .page-head { padding: 28px 20px 8px; max-width: 1100px; margin: 0 auto; }
     .page-head small { color: var(--teal-ink); font-weight: 700; letter-spacing: .04em; }
     .page-head h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 8px 0; font-weight: 800; }
@@ -113,7 +114,7 @@
       padding: 16px;
       margin-bottom: 16px;
     }
-    .card-title { font-size: 1.3rem; font-weight: 800; color: var(--teal); margin-bottom: 8px; }
+    .card-title { font-size: 1.3rem; font-weight: 800; color: var(--teal-ink); margin-bottom: 8px; }
     .card-meta { display: flex; gap: 12px; flex-wrap: wrap; }
     .badge {
       background: var(--bg);
@@ -131,9 +132,9 @@
       padding: 10px 16px; font-weight: 700; font-size: 0.85rem;
       display: flex; justify-content: space-between;
     }
-    .phase-warmup { background: #1A2C28; color: var(--teal-ink); }
-    .phase-main { background: #00584F; color: #fff; }
-    .phase-cooldown { background: #1A2C28; color: var(--teal-ink); }
+    .phase-warmup { background: #2A2221; color: var(--teal-ink); }
+    .phase-main { background: #C22826; color: #fff; }
+    .phase-cooldown { background: #2A2221; color: var(--teal-ink); }
     .exercise {
       padding: 10px 16px;
       display: flex;
@@ -187,10 +188,10 @@
     }
     .example-btn.ghost {
       border-color: #4b5563;
-      color: #9ca3af;
+      color: #C8C3C2;
     }
     .example-btn.ghost:hover {
-      border-color: #9ca3af;
+      border-color: #C8C3C2;
       color: #f0f0f0;
     }
     .history-item:focus {

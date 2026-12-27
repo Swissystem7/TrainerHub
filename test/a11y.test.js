@@ -142,7 +142,8 @@ test('muted text uses a contrast-safe gray, not #6b7280 or #4a4a6a', function ()
     assert.doesNotMatch(html, /#6b7280/, name + ' still uses #6b7280');
     assert.doesNotMatch(html, /#4a4a6a/, name + ' still uses #4a4a6a');
   }
-  assert.match(pages.workout, /#9ca3af/);
-  assert.match(pages.studio, /#9ca3af/);
+  // Design v3 dark muted text: 10:1 on #150D0C.
+  assert.match(pages.workout, /#C8C3C2/);
+  assert.match(pages.studio, /#C8C3C2/);
   assert.doesNotMatch(pages.library, /#6b7280/);
 });
