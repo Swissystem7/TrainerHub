@@ -119,7 +119,8 @@ test('shared chrome has visible focus and reduced motion', function () {
   assert.match(pages.journal, /suggestNextFromLog/);
   assert.match(pages.journal, /decodeResult/);
   assert.match(pages.offer, /אין סליקה/);
-  assert.match(pages.offer, /₪59/);
+  assert.match(pages.offer, /חינם כרגע/);
+  assert.doesNotMatch(pages.offer, /₪59/);
   assert.doesNotMatch(pages.offer, /1,?800 מאמנים|הכי פופולרי|כבר עובדים איתנו/);
   assert.match(pages.pitch, /75 קליפ/);
   assert.match(pages.print, /workoutPrintHtml/);
