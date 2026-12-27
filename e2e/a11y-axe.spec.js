@@ -5,7 +5,7 @@
 const AxeBuilder = require('@axe-core/playwright').default;
 const { test, expect } = require('./fixtures');
 
-const PAGES = ['/index.html', '/library.html', '/exercises.html', '/weekly.html', '/journal.html',
+const PAGES = ['/index.html', '/index.html#moves', '/index.html#build', '/index.html#plan', '/library.html', '/exercises.html', '/weekly.html', '/journal.html',
   '/booklet.html', '/site-scan.html', '/scan.html', '/manage.html', '/workout-print.html'];
 
 test.describe.configure({ timeout: 90_000 });

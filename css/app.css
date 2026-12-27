@@ -461,15 +461,15 @@ body.th-ds .th-nav {
   scroll-padding-inline: 16px;
   scrollbar-width: none;
   gap: 8px;
-  padding: 12px 16px 8px;
-  background: var(--th-bg);
+  padding: 8px 16px;
+  background: #150D0C;
   border-bottom: 0;
   font: 500 15px/1 var(--th-font);
 }
 body.th-ds .th-nav::-webkit-scrollbar { display: none; }
 body.th-ds .th-nav .brand {
   flex: none;
-  color: var(--th-ink);
+  color: #F0E7E2;
   font-weight: 900;
   font-size: 18px;
   padding-inline-end: 4px;
@@ -480,19 +480,50 @@ body.th-ds .th-nav .chip {
   display: inline-flex;
   align-items: center;
   min-height: var(--th-tap);
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--th-surface);
-  border: 1.5px solid var(--th-line);
-  color: var(--th-ink);
+  padding: 0 12px;
+  border-radius: 12px;
+  background: none;
+  border: 0;
+  color: #C9BBB5;
   white-space: nowrap;
 }
-body.th-ds .th-nav a:hover { border-color: var(--th-teal); color: var(--th-ink); }
+body.th-ds .th-nav a:hover { color: #FFFDFC; }
 body.th-ds .th-nav .chip.on {
-  background: var(--th-teal);
-  border-color: var(--th-teal);
-  color: var(--th-on-teal);
+  background: none;
+  color: #E6B731;
   font-weight: 700;
+}
+
+/* Bottom tabs (js/th-nav.js), the same four as on the opening screen. */
+.th-tabs { display: none; }
+@media screen and (max-width: 999px) {
+  body.has-th-tabs { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.has-th-tabs .builder { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .th-tabs {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--th-surface);
+    border-top: 1px solid var(--th-line);
+  }
+  body.th-ds .th-tabs a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 5px 0;
+    border-radius: 12px;
+    color: var(--th-muted);
+    font: 700 13px/1.5 var(--th-font);
+    text-decoration: none;
+  }
+  body.th-ds .th-tabs a[aria-current] { color: var(--th-teal-ink); }
+  .th-tabs svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
 
 body.th-ds .th-banner {

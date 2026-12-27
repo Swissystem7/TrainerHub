@@ -3,7 +3,7 @@ const { test, expect } = require('./fixtures');
 
 test.describe('paste an existing workout (index.html)', () => {
   test('pasted text is split into exercises with sets and rest', async ({ page }) => {
-    await page.goto('/index.html');
+    await page.goto('/index.html#build');
     const tab = page.getByRole('tab', { name: 'הדבקת אימון קיים' });
     await tab.click();
     await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -23,7 +23,7 @@ test.describe('paste an existing workout (index.html)', () => {
   });
 
   test('an empty paste shows a hint instead of a workout', async ({ page }) => {
-    await page.goto('/index.html');
+    await page.goto('/index.html#build');
     await page.getByRole('tab', { name: 'הדבקת אימון קיים' }).click();
     await page.getByRole('button', { name: 'פרק את הטקסט המודבק לתרגילים' }).click();
     await expect(page.getByRole('region', { name: 'תוצאת אימון' }).getByRole('status')).toContainText('הדביקו אימון');

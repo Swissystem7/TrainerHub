@@ -1,3 +1,9 @@
+Heebo (heebo-*.woff2), subsets
+Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo)
+
+Rubik (rubik-*.woff2), subsets
+Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+
 Secular One (secular-one-*.woff2)
 Copyright 2016 The Secular One Project Authors (https://github.com/googlefonts/secular)
 

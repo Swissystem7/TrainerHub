@@ -7,9 +7,6 @@
   <meta name="description" content="כתבו בעברית מה האימון שאתם רוצים — TrainerHub בונה אותו במקום מהמאגר האמיתי, בלי שרת ובלי המתנה.">
   <link rel="manifest" href="manifest.webmanifest">
   <title>TrainerHub | בנה אימון</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap">
   <link rel="stylesheet" href="./css/app.css">
   <style>
     :root { --bg:var(--th-bg); --card:var(--th-surface); --line:var(--th-line); --ink:var(--th-ink); --muted:var(--th-muted); --lime:var(--th-teal); }
@@ -135,6 +132,8 @@
       .top h1 { font-size: 48px; }
     }
   </style>
+  <link rel="stylesheet" href="./css/home.css">
+  <script src="js/home-view.js"></script>
 <script src="./js/sentry-init.js"></script>
   <script defer src="js/analytics.js"></script>
 </head>
@@ -165,6 +164,117 @@
   <button type="button" id="pwa-refresh-btn" class="th-btn" style="min-height:32px;padding:2px 10px;font-size:13px;margin-inline-start:8px;cursor:pointer;">רענון</button>
 </div>
 <div id="sharedCoachPlanBanner" class="th-banner" role="status" aria-live="polite" style="display:none;">נטענה תוכנית ממאמן</div>
+
+<!-- The opening. The builder below is the engine and stays on this page: #build, #paste, #split, #templates, #plan. -->
+<div id="hv" class="hv">
+  <header class="hv-top">
+    <a class="hv-logo" href="#train" aria-label="TrainerHub, למסך האימון"><b dir="ltr">Trainer<i>Hub</i></b></a>
+    <nav id="hv-nav" aria-label="תפריט ראשי">
+      <a href="#train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>אימון</a>
+      <a href="#moves"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.6" r="2.2"/><path d="M13 8.5l-4 3.6 4 2.6-1 6M9 12.1l-4-.6M13 9l3.4 3.4 3.4-.8"/></svg>תרגילים</a>
+      <a href="./weekly.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"/></svg>שבוע</a>
+      <a href="./journal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17H6zM9.5 8h5M9.5 12h5M9.5 16h3"/></svg>יומן</a>
+    </nav>
+    <button type="button" class="hv-more" id="hv-more" aria-haspopup="dialog"><span>עוד</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  </header>
+
+  <main class="hv-train">
+    <section class="hv-stage" aria-label="התרגיל שרץ עכשיו">
+      <canvas id="hv-stage" role="img" aria-label="דמות מצוירת מבצעת את התרגיל"></canvas>
+      <div class="hv-now" id="hv-now">
+        <p class="hv-step" id="hv-step"></p>
+        <h1 id="hv-exName">בונים את האימון</h1>
+        <p class="hv-rx" id="hv-exRx"></p>
+        <p class="hv-mus" id="hv-exMus" hidden></p>
+      </div>
+      <div class="hv-hud" id="hv-hud" hidden>
+        <p class="hv-phase" id="hv-phase"></p>
+        <p class="hv-big" id="hv-big" role="timer"></p>
+        <div class="hv-sets" id="hv-sets"></div>
+        <p class="hv-next" id="hv-next"></p>
+      </div>
+      <div class="hv-run">
+        <button type="button" id="hv-play" class="hv-ic" aria-label="עצירת התנועה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button>
+        <div class="hv-line" id="hv-line"></div>
+        <output id="hv-clock"></output>
+      </div>
+      <div class="hv-livebar" id="hv-livebar" hidden>
+        <button type="button" id="hv-lvPause">הפסקה</button><button type="button" id="hv-lvSkip" class="hv-gold">לשלב הבא</button><button type="button" id="hv-lvEnd">סיום</button>
+      </div>
+    </section>
+
+    <section class="hv-ask" aria-label="האימון שלך">
+      <p class="hv-say" id="hv-say"></p>
+      <div class="hv-opts" id="hv-opts" hidden></div>
+      <form id="hv-free" class="hv-free" hidden><label for="hv-ftext">במילים שלך</label><div><input id="hv-ftext" maxlength="280" autocomplete="off" placeholder="כוח גב 30 דקות ל־12 חניכים"><button>לבנות</button></div></form>
+      <p class="hv-notice" id="hv-notice" role="status" hidden></p>
+      <button type="button" class="hv-go" id="hv-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span>מתחילים</span></button>
+      <button type="button" class="hv-quiet" id="hv-freeBtn">לכתוב את האימון במילים שלי</button>
+
+      <h2 id="hv-planT">התוכנית</h2>
+      <p class="hv-grp" id="hv-grp" hidden></p>
+      <ol class="hv-plan" id="hv-plan"></ol>
+      <div class="hv-acts"><button type="button" id="hv-share">שליחה למתאמן</button><button type="button" id="hv-wa">וואטסאפ</button></div>
+      <a class="hv-link" href="#plan">חימום, עומס, מקורות והדפסה</a>
+      <a class="hv-link" href="#build">כל אפשרויות הבנייה</a>
+      <p class="hv-stop" id="hv-stop" hidden></p>
+      <p class="hv-small">האימון נבנה מהמאגר של TrainerHub, במכשיר שלך. זה לא מבטיח תוצאה גופנית. הדמות מציירת את דפוס התנועה, והתרגיל המדויק נמצא בסרטון.</p>
+    </section>
+  </main>
+
+  <main class="hv-moves">
+    <div class="hv-mhead">
+      <h1>תרגילים</h1>
+      <label class="hv-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="hv-q" type="search" placeholder="סקוואט, פלאנק, גומייה" aria-label="חיפוש תרגיל"></label>
+      <div class="hv-pick" id="hv-musPick" role="group" aria-label="שריר"></div>
+      <p class="hv-count" id="hv-count" aria-live="polite"></p>
+    </div>
+    <div class="hv-mgrid">
+      <div class="hv-mshow" id="hv-mshow" hidden><canvas id="hv-mcanvas" role="img" aria-label="דמות מצוירת מבצעת את התרגיל"></canvas><div><h2 id="hv-mName">תרגיל</h2><p id="hv-mInfo"></p><button type="button" id="hv-mVid" hidden>לסרטון</button></div></div>
+      <ul class="hv-mlist" id="hv-mlist"></ul>
+    </div>
+    <button type="button" class="hv-quiet" id="hv-mMore" hidden>עוד תרגילים</button>
+    <p class="hv-ends"><a class="hv-link" href="./library.html">ספריית הסרטונים</a><a class="hv-link" href="./exercises.html">כרטיסי תרגיל מלאים</a></p>
+  </main>
+
+  <div class="hv-back"><a class="hv-link" href="#train">חזרה לאימון</a><h1>פרטי התוכנית</h1></div>
+
+  <dialog id="hv-sheet" class="hv-dlg" aria-labelledby="hv-shT"><div class="hv-sh"><h2 id="hv-shT">פרטים</h2><div id="hv-shB"></div><button type="button" class="hv-shut" data-shut>סגירה</button></div></dialog>
+  <dialog id="hv-menu" class="hv-dlg" aria-labelledby="hv-menuT"><div class="hv-sh"><h2 id="hv-menuT">עוד</h2>
+    <div class="hv-lists">
+      <h3>לבנות אימון</h3>
+      <ul>
+        <li><a href="#build"><b>כל אפשרויות הבנייה</b><span>סופר־סטים, משקל גוף, ציוד שאין היום, אימון בזק</span></a></li>
+        <li><a href="#paste"><b>הדבקת אימון</b><span>טקסט שהופך לתרגילים</span></a></li>
+        <li><a href="#split"><b>פירוק סרטון</b><span>לסמן קטע ולשמור אותו כתרגיל</span></a></li>
+        <li><a href="#templates"><b>תבניות אישיות</b><span>אימונים ששמרת</span></a></li>
+        <li><a href="#plan"><b>פרטי התוכנית</b><span>חימום, התאמה, עומס שבועי, מקורות, קצב והדפסה</span></a></li>
+        <li><a href="./weekly.html"><b>בונה שבועי</b><span>שבוע שלם של אימונים</span></a></li>
+        <li><a href="./site-scan.html"><b>סריקת שטח</b><span>צילום המקום והתאמת האימון אליו</span></a></li>
+        <li><a href="./scan.html"><b>סריקת סביבה</b><span>מה אפשר לעשות עם הציוד שבתמונה</span></a></li>
+        <li><a href="./frontend/"><b>טקסט לכרטיסייה</b><span>אימון כתוב שהופך לכרטיס</span></a></li>
+      </ul>
+      <h3>להתאמן ולעקוב</h3>
+      <ul>
+        <li><a href="./frontend/workout-mode.html"><b>מצב אימון חי</b><span>טיימר, סרטון, ורישום חזרות ומשקל</span></a></li>
+        <li><a href="./journal.html"><b>יומן ביצוע</b><span>מה בוצע, מתאמנים ושיאים</span></a></li>
+        <li><a href="./reserves.html"><b>מסלול כושר למילואים</b><span>תוכנית ומדדים</span></a></li>
+        <li><a href="./library.html"><b>ספריית סרטונים</b><span>כל הסרטונים עם סינון</span></a></li>
+        <li><a href="./exercises.html"><b>ספריית תרגילים</b><span>כרטיס לכל תרגיל</span></a></li>
+        <li><a href="./booklet.html"><b>תיק בטיחות</b><span>חוברת למאמן</span></a></li>
+      </ul>
+      <h3>למאמנים ומידע</h3>
+      <ul>
+        <li><a href="./manage.html"><b>ניהול מאגר</b><span>הוספת סרטונים</span></a></li>
+        <li><a href="./offer.html"><b>הצעה למאמנים</b><span>קוד גישה ושיתוף ללקוח</span></a></li>
+        <li><a href="./pitch.html"><b>דף הצגה להדפסה</b><span>TrainerHub בעמוד אחד</span></a></li>
+        <li><a href="./privacy.html"><b>מדיניות פרטיות</b></a></li>
+        <li><a href="./terms.html"><b>תנאי שימוש</b></a></li>
+      </ul>
+    </div>
+    <button type="button" class="hv-shut" data-shut>סגירה</button></div></dialog>
+  <div class="hv-toast" id="hv-toast" role="status"></div>
+</div>
 <main class="wrap">
   <header class="top">
     <span class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -354,6 +464,8 @@
 <script src="./js/prompt-parser.js"></script>
 <script src="./js/adaptation-engine.js"></script>
 <script src="./js/warmup-generator.js"></script>
+<script src="./js/library-profile-filter.js"></script>
+<script src="./js/bodyweight-converter.js"></script>
 <script src="./js/session-builder.js"></script>
 <script src="./js/journal-storage.js"></script>
 <script src="./js/pr-tracker.js"></script>
@@ -413,7 +525,7 @@
         ? 'עקיפה זמנית לסשן: הוחלפו ' + count + ' תרגילים'
         : 'עקיפה זמנית פעילה — אין תרגילים התלויים בציוד שסומן';
     }
-    return Object.assign({}, built, { workout: overridden });
+    return Object.assign({}, built, { workout: overridden, derived: true });
   }
 
   function muscleList(ids) {
@@ -552,12 +664,19 @@
 
   function render(built) {
     var box = $('result');
+    // The opening (js/home.js) shows whatever was built, pasted or loaded here.
+    if (typeof document.dispatchEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('th:built', { detail: built }));
+    }
     if (!built || !built.workout) {
       box.innerHTML = '<div class="card notice" role="status"><p>' + TH.esc((built && built.notice) || 'לא הצלחנו לבנות אימון.') + '</p></div>';
       return;
     }
     var w = built.workout;
     activeBuiltWorkout = w;
+    // A pasted workout, a saved template or a coach's link has no request: what is
+    // switched on later (missing gear, bodyweight) starts from it.
+    if (!built.request && !built.derived) baseBuiltResult = built;
     var exp = built.explanation || {};
     var stim = exp.stimulus || {};
     var notice = built.notice
@@ -874,10 +993,15 @@
     if (equipment !== 'auto') req.equipment = [equipment];
     var goalVal = $('goalSelect') ? $('goalSelect').value : null;
     if (goalVal) req.goal = goalVal;
-    var built = THEngine.buildSession(req, null, { useSupersets: supersetEnabled });
+    buildRequest(req);
+  }
+
+  function buildRequest(req) {
+    var built = THEngine.buildSession(req, null, { useSupersets: supersetEnabled, bodyweightOnly: bodyweightEnabled });
     baseBuiltResult = built;
     render(applyBuilderTempGearOverride(built));
   }
+  if (typeof window !== 'undefined') window.THBuilder = { build: buildRequest, switchTab: switchTab };
 
   function currentDriveId() {
     var sel = $('segSource').value;
@@ -983,7 +1107,8 @@
       if (out) {
         out.textContent = supersetEnabled ? 'מצב סופר-סטים מופעל (ישולבו זוגות שרירים אנטגוניסטיים)' : 'מצב סופר-סטים כבוי';
       }
-      run();
+      if (!$('prompt').value.trim() && baseBuiltResult && baseBuiltResult.request) buildRequest(baseBuiltResult.request);
+      else run();
     });
   }
 
@@ -1000,89 +1125,15 @@
       if (status) {
         status.textContent = bodyweightEnabled ? 'מצב גוף בלבד מופעל' : 'מצב גוף בלבד כבוי';
       }
-      if (activeBuiltWorkout && BodyweightConverter && typeof BodyweightConverter.convertWorkoutToBodyweight === 'function') {
-        var converted = BodyweightConverter.convertWorkoutToBodyweight(activeBuiltWorkout, TH ? TH.catalog : null, TH ? TH.profile : null);
-        // Update the display using createElement and textContent only
-        var resultEl = $('result');
-        if (resultEl) {
-          // Build the workout display using createElement only
-          resultEl.innerHTML = '';
-          var title = converted.title || 'אימון';
-          var h2 = document.createElement('h2');
-          h2.textContent = title;
-          resultEl.appendChild(h2);
-          var meta = document.createElement('div');
-          meta.className = 'meta';
-          var durationLabel = converted.duration_minutes ? (converted.duration_minutes === 1 ? 'דקה' : `${converted.duration_minutes} דקות`) : '';
-          var participantsLabel = converted.participants && converted.participants > 1 ? `${converted.participants} חניכים` : '';
-          var equipmentLabel = converted.equipment && converted.equipment.length ? converted.equipment.join(', ') : 'לפי המאגר';
-          var pills = [];
-          if (converted.focus) pills.push(converted.focus);
-          if (converted.goal) pills.push(converted.goal);
-          if (pills.length) {
-            var pillsDiv = document.createElement('div');
-            pillsDiv.className = 'pill';
-            pillsDiv.textContent = pills.join(' · ');
-            meta.appendChild(pillsDiv);
-          }
-          if (durationLabel) {
-            var durSpan = document.createElement('span');
-            durSpan.className = 'pill';
-            durSpan.textContent = durationLabel;
-            meta.appendChild(durSpan);
-          }
-          if (participantsLabel) {
-            var partSpan = document.createElement('span');
-            partSpan.className = 'pill';
-            partSpan.textContent = participantsLabel;
-            meta.appendChild(partSpan);
-          }
-          if (equipmentLabel) {
-            var eqSpan = document.createElement('span');
-            eqSpan.className = 'pill';
-            eqSpan.textContent = equipmentLabel;
-            meta.appendChild(eqSpan);
-          }
-          resultEl.appendChild(meta);
-          // Render phases using createElement only
-          var phases = converted.phases || [];
-          for (var p = 0; p < phases.length; p++) {
-            var ph = phases[p];
-            if (!ph || !ph.exercises || !ph.exercises.length) continue;
-            var phaseLabel = ph.name ? document.createElement('h3') : null;
-            if (phaseLabel) {
-              phaseLabel.textContent = ph.name;
-              phaseLabel.className = 'phase';
-              resultEl.appendChild(phaseLabel);
-            }
-            for (var e = 0; e < ph.exercises.length; e++) {
-              var ex = ph.exercises[e];
-              if (!ex) continue;
-              var exEl = document.createElement('div');
-              exEl.className = 'ex';
-              var nameEl = document.createElement('b');
-              nameEl.textContent = TH.esc(ex.name || ex.id || '');
-              exEl.appendChild(nameEl);
-              var bits = [];
-              if (ex.sets && ex.reps) bits.push(ex.sets + ' × ' + ex.reps);
-              else if (ex.sets && ex.duration_seconds) bits.push(ex.sets + ' × ' + ex.duration_seconds + ' שנ׳');
-              else if (ex.sets > 1) bits.push(ex.sets + ' סטים');
-              if (ex.rest_seconds) bits.push('מנוחה ' + ex.rest_seconds + ' שנ׳');
-              if (bits.length) {
-                var bitsEl = document.createElement('span');
-                bitsEl.className = 'pill';
-                bitsEl.textContent = bits.join(' · ');
-                exEl.appendChild(bitsEl);
-              }
-              var reasonEl = document.createElement('div');
-              reasonEl.className = 'why';
-              reasonEl.textContent = ex.reason ? TH.esc(ex.reason.why) : '';
-              exEl.appendChild(reasonEl);
-              resultEl.appendChild(exEl);
-            }
-          }
-        }
-      }
+      // A requested workout is built again; a pasted or loaded one is converted
+      // as it is, and switching off brings the original back.
+      if (!baseBuiltResult || !baseBuiltResult.workout) return;
+      if (baseBuiltResult.request) buildRequest(baseBuiltResult.request);
+      else if (!bodyweightEnabled) render(applyBuilderTempGearOverride(baseBuiltResult));
+      else render(Object.assign({}, baseBuiltResult, {
+        derived: true,
+        workout: THBodyweightConverter.convertWorkoutToBodyweight(baseBuiltResult.workout, TH.catalog, TH.profile)
+      }));
     });
   }
 
@@ -1424,6 +1475,9 @@
 })();
 </script>
 <script src="./js/th-nav.js"></script>
+<script src="./js/figure.js"></script>
+<script src="./js/home-plan.js"></script>
+<script src="./js/home.js"></script>
 </body>
 </html>
 
