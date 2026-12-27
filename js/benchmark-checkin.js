@@ -39,8 +39,19 @@
     };
   }
 
+  // Reading localStorage itself throws when the browser blocks site storage
+  // (private browsing, embedded views), so the lookup sits inside a try.
+  function resolveStore(storage) {
+    if (storage) return storage;
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
   function saveBenchmarkEntry(entry, storage) {
-    var store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    var store = resolveStore(storage);
     if (!store) return false;
     try {
       var raw = store.getItem(STORAGE_KEY);
@@ -58,7 +69,7 @@
   }
 
   function listBenchmarkEntries(storage) {
-    var store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    var store = resolveStore(storage);
     if (!store) return [];
     try {
       var raw = store.getItem(STORAGE_KEY);
