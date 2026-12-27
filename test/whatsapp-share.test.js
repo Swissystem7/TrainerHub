@@ -71,6 +71,15 @@ test('עיצוב אימון תקין - עיצוב מבנה מלא של אימו�
   assert.ok(simpleText.includes('סקווט משקל גוף (3 × 20)'));
 });
 
+test('שלבי האימון של הבונה נכתבים בהודעה בעברית', () => {
+  const phase = (name) => ({ name, exercises: [{ name: 'סקוואט', sets: 2, reps: '10' }] });
+  const text = formatWorkoutWhatsAppText({
+    title: 'אימון',
+    phases: ['Warm-up', 'Main', 'Cool-down'].map(phase)
+  });
+  assert.deepEqual(text.match(/^\*.+\*$/gm), ['*אימון*', '*חימום*', '*עיקר*', '*שחרור*']);
+});
+
 test('אימון ריק/null - טיפול בטוח בקלטים ריקים או לא תקינים ללא שגיאות', () => {
   assert.equal(formatWorkoutWhatsAppText(null), '');
   assert.equal(formatWorkoutWhatsAppText(undefined), '');
