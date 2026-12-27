@@ -107,3 +107,9 @@ test('both the live workout and reserves pages expose a labelled interval clock 
     assert.match(html, /intervalClockDisplay[^;]{0,120}\.textContent =/, file);
   }
 });
+
+test('the reserves page clock stays off until a mode is picked', () => {
+  const html = fs.readFileSync(path.join(root, 'reserves.html'), 'utf8');
+  assert.match(html, /<option value="" selected>בלי שעון<\/option>/);
+  assert.match(html, /id="intervalClockDisplay"[^>]* hidden><\/output>/);
+});

@@ -2049,12 +2049,8 @@ document.addEventListener('keydown', function (e) {
 });
 </script>
 
-  <div id="breathPacerPanel"></div>
+  <!-- Hidden until the breath pacer has a working screen: it drew an empty button that did nothing. -->
+  <div id="breathPacerPanel" hidden></div>
   <script src="../js/breath-pacer.js"></script>
-  <script>
-    if (window.THBreathPacer && typeof THBreathPacer.initBreathPacerUI === 'function') {
-      THBreathPacer.initBreathPacerUI('#breathPacerPanel');
-    }
-  </script>
 </body>
 </html>
