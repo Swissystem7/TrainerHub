@@ -35,7 +35,10 @@ test.describe('reel exercise library (exercises.html)', () => {
     await cards.nth(1).getByRole('button', { name: 'הוסף לאימון' }).click();
 
     const builder = page.getByRole('complementary', { name: 'בניית אימון' });
-    await expect(builder.getByRole('button', { name: /בניית אימון 2/ })).toBeVisible();
+    const toggle = builder.getByRole('button', { name: /בניית אימון 2/ });
+    await expect(toggle).toBeVisible();
+    // On a phone the builder is a closed bar at the bottom of the screen.
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
     await builder.getByRole('textbox', { name: 'שם האימון' }).fill('ליבה בדיקה');
     await builder.getByRole('button', { name: 'שמור אימון' }).click();
     await expect(builder.getByRole('status').filter({ hasText: 'נשמר' })).toContainText('«ליבה בדיקה» נשמר');

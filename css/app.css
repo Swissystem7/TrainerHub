@@ -217,76 +217,189 @@ video.drive-frame.th-mp4 { object-fit: contain; background: #000; }
 }
 
 /* ==========================================================================
-   TrainerHub design system (Claude Design project 88687c89, export from #533)
+   TrainerHub design system. Palette, title font and category colours follow the
+   approved Claude Design «TrainerHub Tablet Desktop» (tokens.json, v3 palette).
+   --th-teal is the primary (red) and --th-orange the accent (gold): the names
+   are the ones the design file itself uses, so pages keep working unchanged.
    Tokens + base components. Opt-in per page with <body class="th-ds"> so
    pages move to the new look screen by screen without breaking the others.
    ========================================================================== */
+@font-face {
+  font-family: 'Secular One';
+  src: url('../assets/fonts/secular-one-hebrew-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'Secular One';
+  src: url('../assets/fonts/secular-one-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-00FF, U+2013-2014, U+2018-201E, U+2026;
+}
+@font-face {
+  font-family: 'Rubik Digits';
+  src: url('../assets/fonts/rubik-digits-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0025, U+002B-002C, U+002E, U+0030-003A;
+}
 :root {
-  --th-bg: #F4F7F6;
-  --th-surface: #FFFFFF;
-  --th-surface2: #E9F0EE;
-  --th-ink: #0F1B19;
-  --th-muted: #4B5B57;
-  --th-line: #D6E0DD;
-  --th-teal: #00756A;
-  --th-on-teal: #FFFFFF;
-  --th-teal-soft: #D5F2EC;
-  --th-teal-ink: #00584F;
-  --th-orange: #FF7A2F;
-  --th-on-orange: #1A0E05;
-  --th-orange-ink: #B03F06;
-  --th-orange-soft: #FFE8DA;
-  --th-hero: #0F1B19;
-  --th-on-hero: #FFFFFF;
+  --th-bg: #FAF6F5;
+  --th-surface: #FFFDFC;
+  --th-surface2: #F0ECEB;
+  --th-ink: #201817;
+  --th-muted: #696160;
+  --th-line: #E1DDDC;
+  --th-teal: #C22826;
+  --th-on-teal: #FFFDFC;
+  --th-teal-soft: #FFE4E0;
+  --th-teal-ink: #C22826;
+  --th-orange: #E6B731;
+  --th-on-orange: #0C0605;
+  --th-orange-ink: #6E5400;
+  --th-orange-soft: #FAEAC3;
+  --th-hero: #150D0C;
+  --th-on-hero: #F0ECEB;
   --th-font: 'Heebo', system-ui, 'Segoe UI', Arial, sans-serif;
+  --th-line-input: #857D7C;
+  --th-focus: #E2584F;
+  --th-notice: #B03F06;
+  --th-notice-soft: #FFE8DA;
+  --th-warn: #8A4500;
+  --th-warn-soft: #FDE3C0;
+  --th-error: #8F1242;
+  --th-error-soft: #F8E6EC;
+  --th-ok: #006B28;
+  --th-ok-soft: #DEF1E0;
+  --th-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696160' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --th-c1: oklch(.62 .16 300);
+  --th-c1-soft: oklch(.948 .032 300);
+  --th-c1-ink: oklch(.43 .14 300);
+  --th-c2: oklch(.62 .16 32);
+  --th-c2-soft: oklch(.948 .032 32);
+  --th-c2-ink: oklch(.43 .14 32);
+  --th-c3: oklch(.62 .16 248);
+  --th-c3-soft: oklch(.948 .032 248);
+  --th-c3-ink: oklch(.43 .14 248);
+  --th-c4: oklch(.78 .15 78);
+  --th-c4-soft: oklch(.955 .045 78);
+  --th-c4-ink: oklch(.45 .1 65);
+  --th-c5: oklch(.62 .16 150);
+  --th-c5-soft: oklch(.948 .032 150);
+  --th-c5-ink: oklch(.43 .14 150);
+  --th-c6: oklch(.62 .16 355);
+  --th-c6-soft: oklch(.948 .032 355);
+  --th-c6-ink: oklch(.43 .14 355);
+  --th-font-title: 'Secular One', 'Heebo', sans-serif;
+  --th-font-num: 'Rubik Digits', 'Heebo', sans-serif;
   /* radii 12-22, 4px spacing grid, 44px min tap target */
   --th-r-sm: 12px;
   --th-r-md: 14px;
   --th-r-lg: 18px;
   --th-r-xl: 22px;
   --th-tap: 44px;
-  --th-shadow: 0 1px 2px rgba(15, 27, 25, .06), 0 8px 24px rgba(15, 27, 25, .06);
+  --th-shadow: 0 1px 2px rgba(32, 24, 23, .06), 0 8px 24px rgba(32, 24, 23, .06);
 }
 
 /* Claude Design dark set (export 70f21d9 / #538). Opt-in via OS preference or data-theme. */
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
-    --th-bg: #0A1513;
-    --th-surface: #12211E;
-    --th-surface2: #1A2C28;
-    --th-ink: #E8F1EE;
-    --th-muted: #A3B7B1;
-    --th-line: #28423C;
-    --th-teal: #2DD4BF;
-    --th-on-teal: #03201B;
-    --th-teal-soft: #123C35;
-    --th-teal-ink: #7FE9D9;
-    --th-orange: #FF8A45;
-    --th-on-orange: #1A0E05;
-    --th-orange-ink: #FFA772;
-    --th-orange-soft: #3A2416;
-    --th-hero: #1A2C28;
-    --th-on-hero: #E8F1EE;
+    --th-bg: #150D0C;
+    --th-surface: #201817;
+    --th-surface2: #2A2221;
+    --th-ink: #F0ECEB;
+    --th-muted: #C8C3C2;
+    --th-line: #342C2A;
+    --th-teal: #C22826;
+    --th-on-teal: #FFFDFC;
+    --th-teal-soft: #580004;
+    --th-teal-ink: #FFA196;
+    --th-orange: #E6B731;
+    --th-on-orange: #0C0605;
+    --th-orange-ink: #E6B731;
+    --th-orange-soft: #382900;
+    --th-hero: #2A2221;
+    --th-on-hero: #F0ECEB;
+    --th-line-input: #7A706F;
+    --th-focus: #F47B70;
+    --th-notice: #FFA772;
+    --th-notice-soft: #3A2416;
+    --th-warn: #F0B84A;
+    --th-warn-soft: #2A1C0A;
+    --th-error: #F5B8C8;
+    --th-error-soft: #3A1220;
+    --th-ok: #97CE9E;
+    --th-ok-soft: #003610;
+    --th-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8C3C2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    --th-c1: oklch(.72 .14 300);
+    --th-c1-soft: oklch(.31 .06 300);
+    --th-c1-ink: oklch(.89 .08 300);
+    --th-c2: oklch(.72 .14 32);
+    --th-c2-soft: oklch(.31 .06 32);
+    --th-c2-ink: oklch(.89 .08 32);
+    --th-c3: oklch(.72 .14 248);
+    --th-c3-soft: oklch(.31 .06 248);
+    --th-c3-ink: oklch(.89 .08 248);
+    --th-c4: oklch(.82 .14 78);
+    --th-c4-soft: oklch(.31 .06 78);
+    --th-c4-ink: oklch(.89 .08 78);
+    --th-c5: oklch(.72 .14 150);
+    --th-c5-soft: oklch(.31 .06 150);
+    --th-c5-ink: oklch(.89 .08 150);
+    --th-c6: oklch(.72 .14 355);
+    --th-c6-soft: oklch(.31 .06 355);
+    --th-c6-ink: oklch(.89 .08 355);
     --th-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .35);
   }
 }
 [data-theme="dark"] {
-  --th-bg: #0A1513;
-  --th-surface: #12211E;
-  --th-surface2: #1A2C28;
-  --th-ink: #E8F1EE;
-  --th-muted: #A3B7B1;
-  --th-line: #28423C;
-  --th-teal: #2DD4BF;
-  --th-on-teal: #03201B;
-  --th-teal-soft: #123C35;
-  --th-teal-ink: #7FE9D9;
-  --th-orange: #FF8A45;
-  --th-on-orange: #1A0E05;
-  --th-orange-ink: #FFA772;
-  --th-orange-soft: #3A2416;
-  --th-hero: #1A2C28;
-  --th-on-hero: #E8F1EE;
+  --th-bg: #150D0C;
+  --th-surface: #201817;
+  --th-surface2: #2A2221;
+  --th-ink: #F0ECEB;
+  --th-muted: #C8C3C2;
+  --th-line: #342C2A;
+  --th-teal: #C22826;
+  --th-on-teal: #FFFDFC;
+  --th-teal-soft: #580004;
+  --th-teal-ink: #FFA196;
+  --th-orange: #E6B731;
+  --th-on-orange: #0C0605;
+  --th-orange-ink: #E6B731;
+  --th-orange-soft: #382900;
+  --th-hero: #2A2221;
+  --th-on-hero: #F0ECEB;
+  --th-line-input: #7A706F;
+  --th-focus: #F47B70;
+  --th-notice: #FFA772;
+  --th-notice-soft: #3A2416;
+  --th-warn: #F0B84A;
+  --th-warn-soft: #2A1C0A;
+  --th-error: #F5B8C8;
+  --th-error-soft: #3A1220;
+  --th-ok: #97CE9E;
+  --th-ok-soft: #003610;
+  --th-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8C3C2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --th-c1: oklch(.72 .14 300);
+  --th-c1-soft: oklch(.31 .06 300);
+  --th-c1-ink: oklch(.89 .08 300);
+  --th-c2: oklch(.72 .14 32);
+  --th-c2-soft: oklch(.31 .06 32);
+  --th-c2-ink: oklch(.89 .08 32);
+  --th-c3: oklch(.72 .14 248);
+  --th-c3-soft: oklch(.31 .06 248);
+  --th-c3-ink: oklch(.89 .08 248);
+  --th-c4: oklch(.82 .14 78);
+  --th-c4-soft: oklch(.31 .06 78);
+  --th-c4-ink: oklch(.89 .08 78);
+  --th-c5: oklch(.72 .14 150);
+  --th-c5-soft: oklch(.31 .06 150);
+  --th-c5-ink: oklch(.89 .08 150);
+  --th-c6: oklch(.72 .14 355);
+  --th-c6-soft: oklch(.31 .06 355);
+  --th-c6-ink: oklch(.89 .08 355);
   --th-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .35);
 }
 
@@ -298,11 +411,40 @@ body.th-ds {
   max-width: 100%;
   overflow-x: hidden;
 }
-body.th-ds a { color: var(--th-teal); }
+body.th-ds a { color: var(--th-teal-ink); }
 body.th-ds a:hover { color: var(--th-teal-ink); }
-body.th-ds :focus-visible { outline-color: var(--th-teal); }
+body.th-ds :focus-visible { outline-color: var(--th-focus); }
+body.th-ds :is(h1, h2, h3) { font-family: var(--th-font-title); font-weight: 400; }
+body.th-ds h1 { text-wrap: balance; }
+body.th-ds input[type="number"] { font-family: var(--th-font-num); }
+body.th-ds :is(input[type="checkbox"], input[type="radio"]) { flex: none; width: 20px; min-height: 20px; height: 20px; accent-color: var(--th-teal); }
+/* Selects draw the design's chevron. A select that sets its own inline
+   background keeps the browser arrow. */
+body.th-ds select:not([multiple], [style*="background"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--th-chevron);
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 18px;
+  padding-inline-end: 36px;
+  cursor: pointer;
+}
+/* Muscle select: a dot in the colour of the chosen group. */
+body.th-ds select.th-dot-select:not([multiple]) {
+  --dot: var(--th-c1);
+  background-image: var(--th-chevron), radial-gradient(circle, var(--dot) 5px, transparent 5.5px);
+  background-position: left 12px center, right 14px center;
+  background-size: 18px, 14px 14px;
+  padding-inline-start: 36px;
+}
+body.th-ds .th-dot-select:has(option:is([value="push"], [value="chest"]):checked) { --dot: var(--th-c2); }
+body.th-ds .th-dot-select:has(option:is([value="pull"], [value="back"]):checked) { --dot: var(--th-c3); }
+body.th-ds .th-dot-select:has(option[value="legs"]:checked) { --dot: var(--th-c4); }
+body.th-ds .th-dot-select:has(option[value="core"]:checked) { --dot: var(--th-c5); }
+body.th-ds .th-dot-select:has(option[value="shoulders"]:checked) { --dot: var(--th-c6); }
 
-/* Nav: one horizontally scrolling row of 44px chips, current page in teal.
+/* Nav: one horizontally scrolling row of 44px chips, current page in red.
    min-width:0 and width:100% keep the row inside the phone instead of
    growing the page and clipping the last chips. */
 body.th-ds .th-nav {
@@ -354,14 +496,14 @@ body.th-ds .th-nav .chip.on {
 }
 
 body.th-ds .th-banner {
-  background: var(--th-orange-soft);
+  background: var(--th-notice-soft);
   border-bottom: 0;
-  color: var(--th-orange-ink);
+  color: var(--th-notice);
   font: 500 13px/1.5 var(--th-font);
   padding: 8px 16px;
 }
 
-/* Buttons: primary teal, energy orange, secondary outline (48px, radius 14) */
+/* Buttons: primary red, energy gold, secondary outline (48px, radius 14) */
 body.th-ds .th-btn {
   display: inline-flex;
   align-items: center;
@@ -398,12 +540,24 @@ body.th-ds .th-steps li {
   font-size: 14px;
 }
 body.th-ds .th-steps b { color: var(--th-ink); font-size: 15px; }
+body.th-ds .th-steps li::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: var(--th-c1);
+}
+body.th-ds .th-steps li:nth-child(2)::before { background: var(--th-c3); }
+body.th-ds .th-steps li:nth-child(3)::before { background: var(--th-c5); }
+body.th-ds .th-steps li:nth-child(4)::before { background: var(--th-c2); }
 
 body.th-ds .th-gate {
-  background: var(--th-orange-soft);
+  background: var(--th-notice-soft);
   border: 0;
   border-radius: var(--th-r-md);
-  color: var(--th-orange-ink);
+  color: var(--th-notice);
 }
 body.th-ds .th-gate-link { color: var(--th-teal-ink); }
 body.th-ds .ex-media-fallback {
@@ -413,6 +567,12 @@ body.th-ds .ex-media-fallback {
   color: var(--th-muted);
 }
 body.th-ds .ex-media-link { color: var(--th-teal-ink); }
+/* No clip yet: the picture sits in the card, never over the page. */
+body.th-ds .ex-media-fallback.th-video-soon:not([hidden]) { position: relative; overflow: hidden; }
+body.th-ds .ex-media-fallback.th-video-soon:has(> .th-facade-thumb) { padding: 0 0 8px; }
+body.th-ds .ex-media-fallback.th-video-soon > .th-facade-thumb { position: static; width: 100%; height: 150px; max-height: none; border-radius: 0; object-fit: cover; }
+body.th-ds .ex-media-fallback.th-video-soon:has(> .th-facade-thumb) > .th-video-soon-name { display: none; }
+body.th-ds .ex-media-fallback.th-video-soon-label { font-size: 13px; }
 
 /* Tags: small 6px-radius labels (level / status) */
 body.th-ds .th-tag {
@@ -424,9 +584,18 @@ body.th-ds .th-tag {
   background: var(--th-teal-soft);
   color: var(--th-teal-ink);
 }
+/* Muscle-group colours of the design: set --cat* once, use on dots and pills. */
+body.th-ds .th-cat { --cat: var(--th-muted); --cat-soft: var(--th-surface2); --cat-ink: var(--th-muted); }
+body.th-ds .th-cat-1 { --cat: var(--th-c1); --cat-soft: var(--th-c1-soft); --cat-ink: var(--th-c1-ink); }
+body.th-ds .th-cat-2 { --cat: var(--th-c2); --cat-soft: var(--th-c2-soft); --cat-ink: var(--th-c2-ink); }
+body.th-ds .th-cat-3 { --cat: var(--th-c3); --cat-soft: var(--th-c3-soft); --cat-ink: var(--th-c3-ink); }
+body.th-ds .th-cat-4 { --cat: var(--th-c4); --cat-soft: var(--th-c4-soft); --cat-ink: var(--th-c4-ink); }
+body.th-ds .th-cat-5 { --cat: var(--th-c5); --cat-soft: var(--th-c5-soft); --cat-ink: var(--th-c5-ink); }
+body.th-ds .th-cat-6 { --cat: var(--th-c6); --cat-soft: var(--th-c6-soft); --cat-ink: var(--th-c6-ink); }
+body.th-ds .th-dot { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, var(--th-muted)); }
 body.th-ds .th-tag.warm { background: var(--th-orange-soft); color: var(--th-orange-ink); }
 
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
   body.th-ds .th-nav { flex-wrap: wrap; overflow-x: visible; }
 }
 @media (max-width: 700px) {
