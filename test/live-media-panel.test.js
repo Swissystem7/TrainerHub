@@ -271,3 +271,25 @@ test('8) קיום האלמנטים ב-exercises.html', () => {
   assert.match(html, /data-play-live/);
   assert.match(html, /playLiveLink/);
 });
+
+test('כשהתרגיל כבר מציג תמונה או סרטון, הפאנל מוסיף רק דגשים ובטיחות', () => {
+  const previous = global.document;
+  global.document = { createElement: createMockElement };
+  try {
+    const media = { name: 'סקוואט', posterUrl: 'assets/posters/x.jpg', techniqueCues: ['גב ישר'], safetyNotes: 'לעצור בכאב' };
+    const container = createMockElement('div');
+    LiveMediaPanel.renderMediaPanel(container, media, { hidePicture: true });
+    assert.deepEqual(container.children.map((c) => c.className), ['live-media-cues', 'live-media-safety']);
+    LiveMediaPanel.renderMediaPanel(container, media);
+    assert.equal(container.children[0].className, 'live-media-poster-wrap');
+  } finally {
+    global.document = previous;
+  }
+});
+
+test('תמונת «הסרטון יעלה בקרוב» היא בלוק רגיל, ולא שכבה שמכסה את שם התרגיל', () => {
+  const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
+  const rule = /\.th-video-soon > \.th-facade-thumb \{([^}]*)\}/.exec(css);
+  assert.ok(rule, 'the illustration inside .th-video-soon needs its own rule');
+  assert.match(rule[1], /position: static/);
+});

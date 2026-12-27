@@ -339,11 +339,12 @@
   <h2 id="intervalClockHeading" style="font-size:0.85rem;color:#7FE9D9">שעון מרווחים</h2>
   <label for="intervalModeSelect">מצב שעון</label>
   <select id="intervalModeSelect" aria-label="בחירת שעון מרווחים" style="background:#12211E;color:#E8F1EE;border:1px solid #28423C;border-radius:8px;padding:6px;min-height:44px;font:inherit">
+    <option value="" selected>בלי שעון מרווחים</option>
     <option value="emom">EMOM — דקה כל סבב</option>
-    <option value="tabata" selected>טבטה — 20 עבודה / 10 מנוחה</option>
+    <option value="tabata">טבטה — 20 עבודה / 10 מנוחה</option>
     <option value="amrap">AMRAP — כמה שיותר בזמן</option>
   </select>
-  <output id="intervalClockDisplay" role="status" aria-live="polite" style="font-size:0.85rem;color:#2DD4BF;font-weight:700">טבטה · סבב 1 מתוך 8 · עבודה · 20 שניות</output>
+  <output id="intervalClockDisplay" role="status" aria-live="polite" style="font-size:0.85rem;color:#2DD4BF;font-weight:700"></output>
 </section>
 
 <!-- Temporary unavailable gear override -->
@@ -982,13 +983,16 @@ function renderIntervalClock() {
   if (typeof THIntervalClock === 'undefined') return;
   const display = document.getElementById('intervalClockDisplay');
   if (!display) return;
-  document.getElementById('intervalClockDisplay').textContent = THIntervalClock.formatIntervalClock(intervalClockState);
+  document.getElementById('intervalClockDisplay').textContent =
+    intervalClockState ? THIntervalClock.formatIntervalClock(intervalClockState) : '';
 }
 
 function initIntervalClock() {
   const select = document.getElementById('intervalModeSelect');
   if (!select || typeof THIntervalClock === 'undefined') return;
-  intervalClockState = THIntervalClock.createIntervalClock(select.value);
+  // Off until the trainee picks a mode: a tabata running next to the workout's own
+  // timer gave every exercise two clocks that disagreed.
+  intervalClockState = select.value ? THIntervalClock.createIntervalClock(select.value) : null;
   renderIntervalClock();
 }
 
@@ -1340,7 +1344,7 @@ function renderExercise(step) {
       (typeof TH !== 'undefined' && (typeof TH.catalogList === 'function' ? TH.catalogList() : TH.catalog)) || null;
     const media = LiveMediaPanel.resolveExerciseMedia(step, catalogData);
     if (media) {
-      LiveMediaPanel.renderMediaPanel(livePanel, media);
+      LiveMediaPanel.renderMediaPanel(livePanel, media, { hidePicture: Boolean(clip) });
     }
   }
 
@@ -2008,7 +2012,7 @@ function refreshStepMedia() {
       (typeof TH !== 'undefined' && (typeof TH.catalogList === 'function' ? TH.catalogList() : TH.catalog)) || null;
     const media = LiveMediaPanel.resolveExerciseMedia(step, catalogData);
     if (media) {
-      LiveMediaPanel.renderMediaPanel(livePanel, media);
+      LiveMediaPanel.renderMediaPanel(livePanel, media, { hidePicture: Boolean(clip) });
     }
   }
 }
