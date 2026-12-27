@@ -111,14 +111,14 @@
   <a href="./frontend/workout-mode.html">מצב אימון חי</a>
 </nav>
 <div class="th-banner">
-  סרטוני OneDrive שנמצאו אומתו והותאמו לנגן ציבורי. אם סרטון מסוים חסר, פרטי התרגיל נשארים מוצגים במקום נגן שבור.
+  אם סרטון מסוים חסר, פרטי התרגיל נשארים מוצגים במקום נגן שבור.
 </div>
 <main class="wrap">
   <div class="top-row">
   <header class="top">
     <small>TRAINERHUB / CLIP LIBRARY</small>
     <h1>הספרייה האמיתית, לא מאגר גנרי.</h1>
-    <p>חיפוש במאגר המאוחד — סרטוני OneDrive שאומתו ותרגילים שנשמרו בקטלוג. שליחה בוואטסאפ כלינק בודד, בלי הרשמה. שמות קבצים ושמות אנשים לא מוצגים.</p>
+    <p>חיפוש במאגר המאוחד — סרטונים ותרגילים שנשמרו בקטלוג. שליחה בוואטסאפ כלינק בודד, בלי הרשמה. שמות קבצים ושמות אנשים לא מוצגים.</p>
   </header>
 
   <!-- biome-ignore lint/a11y/noRedundantRoles: draft region role needed for accessibility tests -->
@@ -250,7 +250,7 @@
       }).join('');
       var sourcePill = e.source
         ? '<span class="pill source-pill">' + TH.esc({
-            local: 'מקומי', onedrive: 'OneDrive מאומת', drive: 'יעלה בקרוב', youtube: 'יעלה בקרוב', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
+            local: 'מקומי', onedrive: 'סרטון שלנו', drive: 'יעלה בקרוב', youtube: 'יעלה בקרוב', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
           }[e.source] || e.source) + '</span>'
         : '';
       var video = TH.mediaMarkup(e, { className: 'ex-media', preferVideo: true });

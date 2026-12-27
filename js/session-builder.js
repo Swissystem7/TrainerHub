@@ -478,8 +478,8 @@
 			bits.push("מתאים לציוד שביקשת");
 		}
 		if (entry.source === "onedrive")
-			bits.push("מסרטון OneDrive שאומת ופורסם לנגן");
-		else if (entry.source === "drive") bits.push("מהמאגר האמיתי בדרייב");
+			bits.push("יש סרטון הדגמה");
+		else if (entry.source === "drive") bits.push("מהמאגר שלנו");
 		else if (entry.source === "youtube") bits.push("סרטון יוטיוב שנשמר במאגר");
 		else if (entry.file) bits.push("קליפ מקומי במאגר");
 		var inf = Infer.inferFromName(entry.he, { folder: entry.folder || "" });

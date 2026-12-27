@@ -9,8 +9,8 @@ const Feedback = require('../js/feedback.js');
 
 // הקישור המדויק של הבעלים. אם מישהו משנה ספרה אחת בקובץ — הטסט הזה נופל.
 const EXACT_URL = 'https://docs.google.com/forms/d/e/' +
-  '1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ' +
-  '/viewform?usp=pp_url&entry.368039752=TrainerHub';
+  '1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg' +
+  '/viewform?usp=pp_url&hl=iw&entry.1082034994=TrainerHub';
 
 function anchorStub(text) {
   return { href: '', target: '', rel: '', textContent: text === undefined ? '' : text };
@@ -25,25 +25,26 @@ function codeOnly(src) {
     .join('\n');
 }
 
-test('feedbackUrl מחזירה את הקישור המדויק עם entry.368039752=TrainerHub', function () {
+test('feedbackUrl מחזירה את הקישור המדויק עם entry.1082034994=TrainerHub', function () {
   assert.equal(typeof Feedback.feedbackUrl, 'function');
   assert.equal(Feedback.feedbackUrl(), EXACT_URL);
   assert.equal(Feedback.FEEDBACK_URL, EXACT_URL);
-  assert.ok(Feedback.feedbackUrl().includes('entry.368039752=TrainerHub'));
-  assert.equal(Feedback.ENTRY_KEY, 'entry.368039752');
+  assert.ok(Feedback.feedbackUrl().includes('entry.1082034994=TrainerHub'));
+  assert.equal(Feedback.ENTRY_KEY, 'entry.1082034994');
   assert.equal(Feedback.ENTRY_VALUE, 'TrainerHub');
 });
 
-test('ל-query string יש בדיוק שני פרמטרים — שום פרמטר נוסף לא מצורף', function () {
+test('ל-query string יש בדיוק שלושה פרמטרים — שום פרמטר נוסף לא מצורף', function () {
   const url = new URL(Feedback.feedbackUrl());
   assert.equal(url.origin + url.pathname,
     'https://docs.google.com/forms/d/e/' +
-    '1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform');
+    '1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform');
   assert.equal(url.hash, '');
-  assert.deepEqual([...url.searchParams.keys()].sort(), ['entry.368039752', 'usp']);
-  assert.equal(url.searchParams.get('entry.368039752'), 'TrainerHub');
+  assert.deepEqual([...url.searchParams.keys()].sort(), ['entry.1082034994', 'hl', 'usp']);
+  assert.equal(url.searchParams.get('entry.1082034994'), 'TrainerHub');
   assert.equal(url.searchParams.get('usp'), 'pp_url');
-  assert.equal(url.searchParams.getAll('entry.368039752').length, 1);
+  assert.equal(url.searchParams.get('hl'), 'iw');
+  assert.equal(url.searchParams.getAll('entry.1082034994').length, 1);
 });
 
 test('ארגומנטים עם נתוני אפליקציה לא דולפים לקישור', function () {
@@ -110,7 +111,7 @@ test('ה-API חשוף ל-window כ-THFeedback ואינו ניתן לשינוי',
   assert.equal(globalThis.THFeedback, Feedback);
   assert.equal(Object.isFrozen(Feedback), true);
   try {
-    Feedback.FEEDBACK_URL = 'https://evil.example.com/?entry.368039752=TrainerHub';
+    Feedback.FEEDBACK_URL = 'https://evil.example.com/?entry.1082034994=TrainerHub';
   } catch (e) {
     // strict mode זורק — גם זה בסדר
   }
