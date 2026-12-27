@@ -1,7 +1,9 @@
 // v2: the v1 worker served every cached file first and never refreshed it, so a
 // phone that opened the app once kept that day's code and video catalog
 // (old Drive ids, missing clips). Bumping the name makes activate drop v1.
-const CACHE_NAME = 'trainerhub-v2';
+// v3: the opening screen (js/home.js) and everything it needs to build a workout
+// offline is in the shell, not only what the last visit happened to fetch.
+const CACHE_NAME = 'trainerhub-v3';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -12,7 +14,45 @@ const APP_SHELL_FILES = [
   './js/analytics.js',
   './js/session-builder.js',
   './js/journal-storage.js',
-  './js/session-tracker.js'
+  './js/session-tracker.js',
+  './css/app.css',
+  './css/home.css',
+  './assets/fonts/secular-one-hebrew-400-normal.woff2',
+  './assets/fonts/heebo-hebrew.woff2',
+  './assets/fonts/heebo-latin.woff2',
+  './assets/fonts/rubik-hebrew.woff2',
+  './assets/fonts/rubik-latin.woff2',
+  './js/home-view.js',
+  './js/figure.js',
+  './js/home-plan.js',
+  './js/home.js',
+  './js/th-nav.js',
+  './js/sentry-init.js',
+  './js/pilot.js',
+  './js/infer.js',
+  './js/analyzer.js',
+  './js/prompt-parser.js',
+  './js/adaptation-engine.js',
+  './js/warmup-generator.js',
+  './js/library-profile-filter.js',
+  './js/bodyweight-converter.js',
+  './js/pr-tracker.js',
+  './js/muscle-balance.js',
+  './js/rules-with-sources.js',
+  './js/ingest.js',
+  './js/superset-builder.js',
+  './js/whatsapp-share.js',
+  './js/plan-link-codec.js',
+  './js/live-tempo-cue.js',
+  './js/custom-templates.js',
+  './js/gym-availability.js',
+  './js/express-workout.js',
+  './js/catalog.json',
+  './videos/drive-catalog.json',
+  './videos/youtube-catalog.json',
+  './videos/originals-catalog.json',
+  './data/drive_videos.json',
+  './videos/media-manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
