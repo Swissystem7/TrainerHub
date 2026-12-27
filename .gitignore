@@ -16,3 +16,12 @@ videos/*.mp4
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Android (Trusted Web Activity): only android/twa-manifest.json is tracked
+android/*
+!android/twa-manifest.json
+*.keystore
+*.jks
+*.aab
+*.apk
+.bubblewrap/

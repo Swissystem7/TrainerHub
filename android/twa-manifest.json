@@ -1,0 +1,42 @@
+{
+  "packageId": "com.swissystem.trainerhub",
+  "host": "swissystem7.github.io",
+  "name": "TrainerHub",
+  "launcherName": "TrainerHub",
+  "display": "standalone",
+  "themeColor": "#111827",
+  "themeColorDark": "#111827",
+  "navigationColor": "#111827",
+  "navigationColorDark": "#111827",
+  "navigationDividerColor": "#111827",
+  "navigationDividerColorDark": "#111827",
+  "backgroundColor": "#0D100F",
+  "enableNotifications": false,
+  "startUrl": "/TrainerHub/?utm_source=pwa&utm_medium=app",
+  "iconUrl": "https://swissystem7.github.io/TrainerHub/icons/icon-512.png",
+  "maskableIconUrl": "https://swissystem7.github.io/TrainerHub/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "trainerhub"
+  },
+  "appVersionCode": 1,
+  "appVersion": "1",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://swissystem7.github.io/TrainerHub/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://swissystem7.github.io/TrainerHub/",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
