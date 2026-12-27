@@ -14,10 +14,10 @@ jobs:
     name: ci
     permissions:
       contents: read
-    # Same-repo pushes and PRs run on the Dell self-hosted runner
-    # (factory-dell-heavy, labels heavy + playwright). Pull requests from forks
-    # stay on GitHub-hosted runners so outside code never runs on the Dell.
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted","heavy","playwright"]') }}
+    # Every run uses a standard GitHub-hosted runner, which is free for a public
+    # repository. The check no longer waits for the Dell to be switched on, and
+    # no pull request code runs on it.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
