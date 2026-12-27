@@ -246,14 +246,15 @@
 
   <section id="intervalClockPanel" aria-labelledby="intervalClockHeading">
     <h2 id="intervalClockHeading">שעון מרווחים</h2>
-    <p class="muted">EMOM, טבטה או AMRAP — השעון מתקדם בזמן שהעמוד פתוח.</p>
+    <p class="muted">EMOM, טבטה או AMRAP — השעון מתחיל כשבוחרים מצב.</p>
     <label for="intervalModeSelect">מצב שעון</label>
     <select id="intervalModeSelect" aria-label="בחירת שעון מרווחים">
+      <option value="" selected>בלי שעון</option>
       <option value="emom">EMOM — דקה כל סבב</option>
-      <option value="tabata" selected>טבטה — 20 עבודה / 10 מנוחה</option>
+      <option value="tabata">טבטה — 20 עבודה / 10 מנוחה</option>
       <option value="amrap">AMRAP — כמה שיותר בזמן</option>
     </select>
-    <output id="intervalClockDisplay" role="status" aria-live="polite" class="status-box incomplete">טבטה · סבב 1 מתוך 8 · עבודה · 20 שניות</output>
+    <output id="intervalClockDisplay" role="status" aria-live="polite" class="status-box incomplete" hidden></output>
   </section>
 
   <section id="walkRunPanel" aria-labelledby="walkRunHeading">
@@ -1185,21 +1186,24 @@
   const display = document.getElementById('intervalClockDisplay');
   if (typeof THIntervalClock === 'undefined' || !select || !display) return;
 
-  let state = THIntervalClock.createIntervalClock(select.value);
+  // Off until a mode is picked: the clock used to run by itself whenever the page was open.
+  let state = null;
+  function start() {
+    state = select.value ? THIntervalClock.createIntervalClock(select.value) : null;
+    render();
+  }
   function render() {
-    document.getElementById('intervalClockDisplay').textContent = THIntervalClock.formatIntervalClock(state);
+    display.hidden = !state;
+    document.getElementById('intervalClockDisplay').textContent = state ? THIntervalClock.formatIntervalClock(state) : '';
   }
 
-  select.addEventListener('change', () => {
-    state = THIntervalClock.createIntervalClock(select.value);
-    render();
-  });
+  select.addEventListener('change', start);
   window.setInterval(() => {
     if (!state || state.phase === 'finished') return;
     state = THIntervalClock.advanceIntervalClock(state, 1);
     render();
   }, 1000);
-  render();
+  start();
 })();
 </script>
 <script>
