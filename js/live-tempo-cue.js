@@ -56,7 +56,13 @@
 
   function getRestCountdownAlert(remainingSeconds, soundEnabled, storage) {
     let effectiveSound = true;
-    const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    let store = storage || null;
+    try {
+      // Reading localStorage itself throws when the browser blocks site storage.
+      if (!store && typeof localStorage !== 'undefined') store = localStorage;
+    } catch (_err) {
+      store = null;
+    }
 
     if (soundEnabled !== undefined && soundEnabled !== null) {
       effectiveSound = Boolean(soundEnabled);
