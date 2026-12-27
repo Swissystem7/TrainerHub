@@ -996,7 +996,7 @@
 		if (hashAccessCode(code) !== ACCESS_HASH) {
 			return {
 				ok: false,
-				error: "הקוד לא תואם. אין סליקה באתר — הקוד נשלח אחרי תשלום.",
+				error: "הקוד לא תואם. אין סליקה באתר — את הקוד מבקשים בדף ההצעה.",
 			};
 		}
 		var ent = setEntitlement({ tier: "trainer", brand: brand });
@@ -1956,7 +1956,7 @@
 			"<p><strong>" +
 			esc(title) +
 			"</strong></p>" +
-			"<p>₪59 לחודש למאמן אחד, בלי CRM. אין סליקה באתר — אחרי תשלום מקבלים קוד גישה.</p>" +
+			"<p>מסלול המאמן חינם כרגע, בלי CRM. אין סליקה באתר — מבקשים קוד גישה ומקבלים אותו בחינם.</p>" +
 			'<p><a class="th-gate-link" href="' +
 			esc(offerUrl()) +
 			'#share">לפרטי ההצעה</a></p>' +

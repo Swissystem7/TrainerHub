@@ -101,7 +101,7 @@ test('offer.html static: landmarks and heading associations are declared', funct
   assert.match(html, /<section class="card" aria-labelledby="not-have-heading">/);
   assert.match(html, /<h2 id="not-have-heading">מה במכוון אין<\/h2>/);
   assert.match(html, /<section class="card" aria-labelledby="redeem-heading">/);
-  assert.match(html, /<h2 id="redeem-heading">הפעלת מסלול מאמן \(אחרי תשלום מחוץ לאתר\)<\/h2>/);
+  assert.match(html, /<h2 id="redeem-heading">הפעלת מסלול מאמן \(עם קוד גישה\)<\/h2>/);
   assert.match(html, /<section class="card" aria-labelledby="compare-heading">/);
   assert.match(html, /<h2 id="compare-heading">איך זה מתיישב מול מה שמשלמים היום<\/h2>/);
   assert.match(html, /<table aria-label="השוואת מחירים מול מערכות קיימות בשוק">/);
