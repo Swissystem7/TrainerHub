@@ -2,16 +2,32 @@
 
 Updated 27 Nov 2026 after visual QA and a second pass on the six former mismatches. Five were regenerated and published again. `07-HIIT-10` stays the original shuttle run and is published as its own exercise. The app plays a Meta AI clip on an existing catalog id only when that clip is the same movement. Instagram, YouTube, and other third-party media stay in the catalog as reference and render **הסרטון יעלה בקרוב**.
 
+## Withheld on 27 Dec 2026
+
+All 107 published clips were checked again, 10 frames each, against their names. These 11 show a different movement, so they are `available: false`, cover nothing, and do not play anywhere:
+
+- `E01-03` «הרמת כתף קדמית»: One arm raised to the side, not a front raise. Its catalog exercise shows the placeholder again.
+- `E01-05` «משיכת פנים»: Cable fly across the chest; nothing is pulled to the face.
+- `E02-01` «שכיבת סמיכה ידיים צמודות»: Regular push-up, hands shoulder-width, not close.
+- `E02-03` «שכיבת סמיכה רחבה»: Regular push-up, hands not wide.
+- `E03-04` «מוביליטי אגן 90-90»: Never reaches the 90-90 position; the body spins round.
+- `E03-11` «מעגלי כתפיים»: Arms open and close; no shoulder circles.
+- `04-07` «תלייה אקטיבית»: Two pull-ups, not an active hang.
+- `05-06` «דד באג»: Leg rests on the floor and the arms stay still; not a dead bug. Its catalog exercise shows the placeholder again.
+- `05-G01` «פלאנק שעון»: Reaches straight ahead only; no clock positions. Its catalog exercise shows the placeholder again.
+- `06-03` «שלב 3 פיסטול מלא»: Stands up on two legs, then a regular squat.
+- `07-09` «סקייטר קרדיו»: Knee lift and lunges; no side-to-side jumps.
+
 ## Counts
 
 | | |
 |---|---:|
-| Meta AI originals published | 107 |
-| Mismatch clips still withheld | 0 |
-| Existing catalog ids that play an original | 50 |
-| Library cards whose player is that original | 44 |
+| Meta AI originals published | 96 |
+| Mismatch clips still withheld | 11 |
+| Existing catalog ids that play an original | 46 |
+| Library cards whose player is that original | 41 |
 | Catalog ids unmapped back to the placeholder | 33 |
-| Exercises on the placeholder | 581 |
+| Exercises on the placeholder | 584 |
 | TrainerHub-owned clips with no Meta AI original | 65 |
 | Covered ids whose Hebrew title still differs, same movement | 29 |
 
