@@ -2,7 +2,7 @@
  * TrainerHub — מחולל הקישור לטופס המשוב.
  *
  * ערוץ הפנייה הציבורי הוא טופס Google «משוב על האפליקציות» של הבעלים, עם
- * TrainerHub ממולא מראש (entry.368039752 — האפשרות המדויקת בטופס).
+ * TrainerHub ממולא מראש (entry.1082034994 — השדה «על איזו אפליקציה?»).
  *
  * feedbackUrl() מחזירה תמיד את אותה מחרוזת קבועה. היא לא מקבלת ולא קוראת שום
  * נתון מהאפליקציה: לא מזהה משתמש, לא אימון, לא localStorage, לא זמן ולא מצב
@@ -17,13 +17,13 @@
 (function (root) {
   'use strict';
 
-  var FORM_ID = '1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ';
-  var ENTRY_KEY = 'entry.368039752';
+  var FORM_ID = '1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg';
+  var ENTRY_KEY = 'entry.1082034994';
   var ENTRY_VALUE = 'TrainerHub';
 
   // נבנה פעם אחת, מחלקים חד־משמעיים, ומוקפא. אין כאן תבנית שמישהו ממלא בזמן ריצה.
   var FEEDBACK_URL = 'https://docs.google.com/forms/d/e/' + FORM_ID +
-    '/viewform?usp=pp_url&' + ENTRY_KEY + '=' + ENTRY_VALUE;
+    '/viewform?usp=pp_url&hl=iw&' + ENTRY_KEY + '=' + ENTRY_VALUE;
 
   var LABEL = 'דווחו לנו / הציעו שיפור';
 

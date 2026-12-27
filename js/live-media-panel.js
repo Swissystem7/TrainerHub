@@ -220,13 +220,20 @@
     };
   }
 
-  function renderMediaPanel(container, mediaData) {
+  // opts.hidePicture: the step already shows its clip or picture above the panel,
+  // so only the cues and the safety line are added (no second copy of the picture).
+  function renderMediaPanel(container, mediaData, opts) {
     if (!container || typeof container !== 'object') return;
 
     while (container.firstChild) {
       container.removeChild(container.firstChild);
     }
 
+    if (!opts?.hidePicture) renderPicture(container, mediaData);
+    renderCues(container, mediaData);
+  }
+
+  function renderPicture(container, mediaData) {
     const posterWrap = document.createElement('div');
     posterWrap.className = 'live-media-poster-wrap';
 
@@ -264,7 +271,9 @@
     }
     btnWrap.appendChild(videoBtn);
     container.appendChild(btnWrap);
+  }
 
+  function renderCues(container, mediaData) {
     let cues = (mediaData && (mediaData.techniqueCues || mediaData.cues || mediaData.steps_he)) || [];
     if (typeof cues === 'string') {
       cues = [cues];

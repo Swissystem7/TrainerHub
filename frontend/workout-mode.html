@@ -1340,7 +1340,7 @@ function renderExercise(step) {
       (typeof TH !== 'undefined' && (typeof TH.catalogList === 'function' ? TH.catalogList() : TH.catalog)) || null;
     const media = LiveMediaPanel.resolveExerciseMedia(step, catalogData);
     if (media) {
-      LiveMediaPanel.renderMediaPanel(livePanel, media);
+      LiveMediaPanel.renderMediaPanel(livePanel, media, { hidePicture: Boolean(clip) });
     }
   }
 
@@ -2008,7 +2008,7 @@ function refreshStepMedia() {
       (typeof TH !== 'undefined' && (typeof TH.catalogList === 'function' ? TH.catalogList() : TH.catalog)) || null;
     const media = LiveMediaPanel.resolveExerciseMedia(step, catalogData);
     if (media) {
-      LiveMediaPanel.renderMediaPanel(livePanel, media);
+      LiveMediaPanel.renderMediaPanel(livePanel, media, { hidePicture: Boolean(clip) });
     }
   }
 }

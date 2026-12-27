@@ -125,6 +125,17 @@ video.drive-frame.th-mp4 { object-fit: contain; background: #000; }
 .th-video-soon[hidden] { display: none; }
 .th-video-soon-name { color: var(--th-ink, #f4f7f5); font-size: 1rem; }
 .th-video-soon-label { color: var(--th-muted, #a7b1ab); font-size: 0.95rem; }
+/* No clip yet: the illustration is a normal block above the name. Left absolute
+   (see .th-facade-thumb) it filled the nearest positioned ancestor, which in
+   workout mode is the whole stage: name, set and reps were hidden behind it. */
+.th-video-soon > .th-facade-thumb {
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+}
 .poster-frame .th-video-soon { min-height: 0; background: transparent; border: 0; padding: 0; }
 .ex-media-link {
   display: inline-block;
