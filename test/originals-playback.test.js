@@ -26,7 +26,15 @@ function load() {
 test('published originals are catalog exercises with a hosted mp4', () => {
   load();
   const withheld = originals.items.filter((clip) => clip.available === false);
-  assert.deepEqual(withheld, []);
+  // each shows a different movement from its name (docs/ORIGINAL_COVERAGE.md), so it must not play anywhere
+  assert.deepEqual(
+    withheld.map((clip) => clip.code).sort(),
+    ['04-07', '05-06', '05-G01', '06-03', '07-09', 'E01-03', 'E01-05', 'E02-01', 'E02-03', 'E03-04', 'E03-11']
+  );
+  withheld.forEach((clip) => {
+    assert.deepEqual(clip.covers, [], clip.code);
+    assert.ok(!TH.catalogList().some((row) => row.id === clip.id), clip.code + ' is still listed');
+  });
   const restored = {
     'E01-06': 'פתיחת חזה וכתפיים בעמידה',
     '05-08': 'אימון בטן 3 דקות',
@@ -43,7 +51,7 @@ test('published originals are catalog exercises with a hosted mp4', () => {
     assert.equal(manifest.files[clip.id] != null, true, code);
   });
   const published = originals.items.filter((clip) => clip.available !== false);
-  assert.equal(published.length, 107);
+  assert.equal(published.length, 96);
   published.forEach((clip) => {
     assert.equal(manifest.files[clip.id], clip.folder && manifest.files[clip.id]);
     assert.match(manifest.files[clip.mediaId], new RegExp('/' + clip.mediaId + '\\.mp4$'));
@@ -67,7 +75,7 @@ test('every match id plays an original and keeps its id', () => {
       ids.add(id);
     });
   });
-  assert.equal(ids.size, 50);
+  assert.equal(ids.size, 46);
   ids.forEach((id) => {
     const found = TH.findExercise({ id: id, name: id });
     assert.equal(found.id, id, id);
@@ -80,7 +88,7 @@ test('every match id plays an original and keeps its id', () => {
 
 test('unmapped ids return to the coming-soon placeholder', () => {
   load();
-  ['yt_military_press', 'glute_bridge', 'yt_cable_face_pull', 'superman', 'dumbbell_bench'].forEach((id) => {
+  ['front_raise', 'yt_military_press', 'glute_bridge', 'yt_cable_face_pull', 'superman', 'dumbbell_bench'].forEach((id) => {
     const found = TH.findExercise({ id: id });
     const html = TH.mediaMarkup(
       found || { id: id, he: id, source: 'youtube', youtubeId: 'xxxxxxxxxxx', thirdParty: true },

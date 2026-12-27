@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "metaai",
-    "count": 107,
+    "count": 96,
     "note": "TrainerHub-owned Meta AI 10-second demos. covers lists existing catalog ids whose player uses this clip, and only when visual QA says it is the same movement. Mismatch clips are available:false and are not shown. Third-party reels stay in their catalogs as reference.",
     "release": "https://github.com/Swissystem7/TrainerHub-media/releases/tag/metaai-originals-v1"
   },
@@ -64,10 +64,8 @@
       "group": "01 כתפיים",
       "original": true,
       "mediaId": "metaai-e01-03",
-      "available": true,
-      "covers": [
-        "front_raise"
-      ]
+      "available": false,
+      "covers": []
     },
     {
       "id": "metaai-e01-04",
@@ -104,7 +102,7 @@
       "group": "01 כתפיים",
       "original": true,
       "mediaId": "metaai-e01-05",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -143,7 +141,7 @@
       "group": "02 חזה",
       "original": true,
       "mediaId": "metaai-e02-01",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -185,7 +183,7 @@
       "group": "02 חזה",
       "original": true,
       "mediaId": "metaai-e02-03",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -346,7 +344,7 @@
       "group": "03 גב ומוביליטי",
       "original": true,
       "mediaId": "metaai-e03-04",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -403,7 +401,7 @@
       "group": "03 גב ומוביליטי",
       "original": true,
       "mediaId": "metaai-e03-11",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -593,7 +591,7 @@
       "group": "04 פלג גוף עליון",
       "original": true,
       "mediaId": "metaai-04-07",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -1211,10 +1209,8 @@
       "group": "05 ליבה ובטן",
       "original": true,
       "mediaId": "metaai-05-06",
-      "available": true,
-      "covers": [
-        "drive_דד_באג"
-      ]
+      "available": false,
+      "covers": []
     },
     {
       "id": "metaai-05-07",
@@ -1311,11 +1307,8 @@
       "group": "05 ליבה ובטן",
       "original": true,
       "mediaId": "metaai-05-g01",
-      "available": true,
-      "covers": [
-        "drive_פלאנק_שעון",
-        "פלאנק_שעון"
-      ]
+      "available": false,
+      "covers": []
     },
     {
       "id": "metaai-05-g02",
@@ -1606,7 +1599,7 @@
       "group": "06 רגליים וישבן",
       "original": true,
       "mediaId": "metaai-06-03-3",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {
@@ -1892,7 +1885,7 @@
       "group": "07 מעגלים ו-HIIT",
       "original": true,
       "mediaId": "metaai-07-09",
-      "available": true,
+      "available": false,
       "covers": []
     },
     {

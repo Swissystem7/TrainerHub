@@ -1,12 +1,12 @@
 {
   "generated": "2026-11-27",
-  "note": "Exercises that still have no Meta AI original after visual QA. placeholder entries render \"הסרטון יעלה בקרוב\". The six former mismatches are published again as their own exercises and are not in withheld. unmapped lists catalog ids detached from an original because the movement or equipment did not match.",
+  "note": "Exercises that still have no Meta AI original after visual QA. placeholder entries render \"הסרטון יעלה בקרוב\". The six former mismatches are published again as their own exercises and are not in withheld. unmapped lists catalog ids detached from an original because the movement or equipment did not match. On 27 Dec 2026 all 107 clips were checked again frame by frame; 11 show a different movement from their name and are in withheld.",
   "counts": {
-    "originalsPublished": 107,
-    "originalsWithheld": 0,
-    "catalogIdsCovered": 50,
-    "libraryCardsPlayingOriginal": 44,
-    "placeholder": 581,
+    "originalsPublished": 96,
+    "originalsWithheld": 11,
+    "catalogIdsCovered": 46,
+    "libraryCardsPlayingOriginal": 41,
+    "placeholder": 584,
     "ownedWithoutMetaAi": 65,
     "unmappedCatalogIds": 33,
     "gapsFileRows": 593,
@@ -15,7 +15,92 @@
     "gapsOwnedByName": 0,
     "gapsNotFoundByExactName": 57
   },
-  "withheld": [],
+  "withheld": [
+    {
+      "clipId": "metaai-e01-03",
+      "code": "E01-03",
+      "clip": "הרמת כתף קדמית",
+      "catalogIds": [
+        "front_raise"
+      ],
+      "reason": "One arm raised to the side, not a front raise."
+    },
+    {
+      "clipId": "metaai-e01-05",
+      "code": "E01-05",
+      "clip": "משיכת פנים",
+      "catalogIds": [],
+      "reason": "Cable fly across the chest; nothing is pulled to the face."
+    },
+    {
+      "clipId": "metaai-e02-01",
+      "code": "E02-01",
+      "clip": "שכיבת סמיכה ידיים צמודות",
+      "catalogIds": [],
+      "reason": "Regular push-up, hands shoulder-width, not close."
+    },
+    {
+      "clipId": "metaai-e02-03",
+      "code": "E02-03",
+      "clip": "שכיבת סמיכה רחבה",
+      "catalogIds": [],
+      "reason": "Regular push-up, hands not wide."
+    },
+    {
+      "clipId": "metaai-e03-04",
+      "code": "E03-04",
+      "clip": "מוביליטי אגן 90-90",
+      "catalogIds": [],
+      "reason": "Never reaches the 90-90 position; the body spins round."
+    },
+    {
+      "clipId": "metaai-e03-11",
+      "code": "E03-11",
+      "clip": "מעגלי כתפיים",
+      "catalogIds": [],
+      "reason": "Arms open and close; no shoulder circles."
+    },
+    {
+      "clipId": "metaai-04-07",
+      "code": "04-07",
+      "clip": "תלייה אקטיבית",
+      "catalogIds": [],
+      "reason": "Two pull-ups, not an active hang."
+    },
+    {
+      "clipId": "metaai-05-06",
+      "code": "05-06",
+      "clip": "דד באג",
+      "catalogIds": [
+        "drive_דד_באג"
+      ],
+      "reason": "Leg rests on the floor and the arms stay still; not a dead bug."
+    },
+    {
+      "clipId": "metaai-05-g01",
+      "code": "05-G01",
+      "clip": "פלאנק שעון",
+      "catalogIds": [
+        "drive_פלאנק_שעון",
+        "פלאנק_שעון"
+      ],
+      "reason": "Reaches straight ahead only; no clock positions."
+    },
+    {
+      "clipId": "metaai-06-03-3",
+      "code": "06-03",
+      "clip": "שלב 3 פיסטול מלא",
+      "catalogIds": [],
+      "reason": "Stands up on two legs, then a regular squat."
+    },
+    {
+      "clipId": "metaai-07-09",
+      "code": "07-09",
+      "clip": "סקייטר קרדיו",
+      "catalogIds": [],
+      "reason": "Knee lift and lunges; no side-to-side jumps."
+    }
+  ],
   "unmapped": [
     {
       "catalogId": "yt_military_press",
@@ -4382,6 +4467,27 @@
       "source": "youtube",
       "folder": "גב",
       "level": "advanced"
+    },
+    {
+      "id": "front_raise",
+      "he": "הרמה קדמית",
+      "source": "youtube",
+      "folder": "כתפיים",
+      "level": "beginner"
+    },
+    {
+      "id": "drive_דד_באג",
+      "he": "דד באג",
+      "source": "drive",
+      "folder": "בטן",
+      "level": "beginner"
+    },
+    {
+      "id": "פלאנק_שעון",
+      "he": "פלאנק שעון",
+      "source": "youtube",
+      "folder": "",
+      "level": "beginner"
     }
   ],
   "ownedWithoutMetaAi": [
