@@ -25,6 +25,7 @@ function scriptsFromHtml() {
 
 module.exports = {
   $schema: 'https://unpkg.com/knip@6/schema.json',
-  entry: [...scriptsFromHtml(), ...['test/**/*.js', 'e2e/**/*.js', 'scripts/**/*.js']],
+  // photo-worker.js is started by js/photo-workout.js (new Worker), so no page names it.
+  entry: [...scriptsFromHtml(), 'js/photo-worker.js', ...['test/**/*.js', 'e2e/**/*.js', 'scripts/**/*.js']],
   project: ['js/**/*.js', 'frontend/**/*.js', 'test/**/*.js', 'e2e/**/*.js', 'scripts/**/*.js']
 };
