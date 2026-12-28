@@ -1,0 +1,568 @@
+{
+ "_meta": {
+  "feature": "TH-R1",
+  "source": "Software Advice reviews of Trainerize (coaching apps are built for one-to-one); Madbarz App Store reviews (no real progression); Freeletics review (not for beginners)",
+  "levels": {
+   "beginner": "מתחילים",
+   "intermediate": "ביניים",
+   "advanced": "מתקדמים"
+  },
+  "rule": "outdoor, minimal equipment, every pattern has a beginner and an advanced version; low_impact = no-jump version for the 'בלי קפיצות' switch",
+  "units": {
+   "reps": "חזרות",
+   "sec": "שניות",
+   "m": "מטר"
+  },
+  "verified": false
+ },
+ "patterns": [
+  {
+   "id": "push",
+   "name_he": "שכיבות סמיכה",
+   "match": [
+    "שכיבות סמיכה",
+    "שכיבת סמיכה",
+    "שכיבות",
+    "push"
+   ],
+   "equipment_he": [
+    "ספסל או קיר"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "שכיבות סמיכה מול קיר",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "שכיבות סמיכה על ספסל",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "שכיבות סמיכה מלאות",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "squat",
+   "name_he": "סקוואט",
+   "match": [
+    "סקוואט",
+    "סקווט",
+    "כריעה",
+    "squat"
+   ],
+   "equipment_he": [
+    "ספסל"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "סקוואט לספסל",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "סקוואט חופשי",
+     "amount": 15,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "סקוואט קפיצה",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": {
+    "name_he": "סקוואט עם עצירה 3 שניות למטה",
+    "amount": 12,
+    "unit": "reps",
+    "per_side": false
+   }
+  },
+  {
+   "id": "lunge",
+   "name_he": "לאנג׳",
+   "match": [
+    "לאנג",
+    "מכרע",
+    "lunge"
+   ],
+   "equipment_he": [
+    "ספסל"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "לאנג׳ לאחור עם יד על ספסל",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": true
+    },
+    "intermediate": {
+     "name_he": "לאנג׳ לאחור",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": true
+    },
+    "advanced": {
+     "name_he": "לאנג׳ הליכה",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": true
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "plank",
+   "name_he": "פלאנק",
+   "match": [
+    "פלאנק",
+    "plank"
+   ],
+   "equipment_he": [
+    "ספסל"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "פלאנק עם ידיים על ספסל",
+     "amount": 20,
+     "unit": "sec",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "פלאנק על המרפקים",
+     "amount": 30,
+     "unit": "sec",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "פלאנק עם נגיעה בכתף",
+     "amount": 40,
+     "unit": "sec",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "row",
+   "name_he": "חתירה על מוט נמוך",
+   "match": [
+    "חתירה",
+    "אוסטרלי",
+    "row"
+   ],
+   "equipment_he": [
+    "מוט נמוך או מקבילים"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "חתירה על מוט עם גוף כמעט זקוף",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "חתירה על מוט עם גוף באלכסון",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "חתירה על מוט עם גוף אופקי",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "pull",
+   "name_he": "מתח",
+   "match": [
+    "מתח",
+    "עליות",
+    "pull"
+   ],
+   "equipment_he": [
+    "מתח"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "תלייה על מתח",
+     "amount": 15,
+     "unit": "sec",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "ירידה איטית ממתח",
+     "amount": 5,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "עליות מתח",
+     "amount": 5,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "dip",
+   "name_he": "דיפס",
+   "match": [
+    "דיפס",
+    "מקבילים",
+    "dip"
+   ],
+   "equipment_he": [
+    "ספסל או מקבילים"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "דיפס על ספסל עם ברכיים כפופות",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "דיפס על ספסל עם רגליים ישרות",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "דיפס במקבילים",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "bridge",
+   "name_he": "גשר ישבן",
+   "match": [
+    "גשר",
+    "ישבן",
+    "bridge"
+   ],
+   "equipment_he": [
+    "ספסל"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "גשר ישבן",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "גשר ישבן על רגל אחת",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": true
+    },
+    "advanced": {
+     "name_he": "גשר ישבן על רגל אחת עם רגל על ספסל",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": true
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "climber",
+   "name_he": "טיפוס הרים",
+   "match": [
+    "טיפוס הרים",
+    "מטפס",
+    "climber"
+   ],
+   "equipment_he": [],
+   "levels": {
+    "beginner": {
+     "name_he": "טיפוס הרים איטי עם ידיים על ספסל",
+     "amount": 20,
+     "unit": "sec",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "טיפוס הרים איטי",
+     "amount": 30,
+     "unit": "sec",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "טיפוס הרים מהיר",
+     "amount": 30,
+     "unit": "sec",
+     "per_side": false
+    }
+   },
+   "low_impact": {
+    "name_he": "טיפוס הרים איטי",
+    "amount": 30,
+    "unit": "sec",
+    "per_side": false
+   }
+  },
+  {
+   "id": "burpee",
+   "name_he": "ברפי",
+   "match": [
+    "ברפי",
+    "בורפי",
+    "burpee"
+   ],
+   "equipment_he": [],
+   "levels": {
+    "beginner": {
+     "name_he": "ירידה לשכיבה ועמידה בלי קפיצה",
+     "amount": 6,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "ברפי בלי שכיבת סמיכה",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "ברפי מלא",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": {
+    "name_he": "ירידה לשכיבה ועמידה בלי קפיצה",
+    "amount": 8,
+    "unit": "reps",
+    "per_side": false
+   }
+  },
+  {
+   "id": "sprint",
+   "name_he": "ספרינט",
+   "match": [
+    "ספרינט",
+    "ריצה",
+    "sprint"
+   ],
+   "equipment_he": [
+    "30 מטר פנויים"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "הליכה מהירה",
+     "amount": 30,
+     "unit": "m",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "ריצה קלה",
+     "amount": 30,
+     "unit": "m",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "ספרינט",
+     "amount": 30,
+     "unit": "m",
+     "per_side": false
+    }
+   },
+   "low_impact": {
+    "name_he": "הליכה מהירה",
+    "amount": 30,
+    "unit": "m",
+    "per_side": false
+   }
+  },
+  {
+   "id": "jacks",
+   "name_he": "ג׳אמפינג ג׳קס",
+   "match": [
+    "ג׳אמפינג",
+    "גאמפינג",
+    "jumping"
+   ],
+   "equipment_he": [],
+   "levels": {
+    "beginner": {
+     "name_he": "צעד הצידה עם הרמת ידיים",
+     "amount": 30,
+     "unit": "sec",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "ג׳אמפינג ג׳קס",
+     "amount": 30,
+     "unit": "sec",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "ג׳אמפינג ג׳קס עם סקוואט",
+     "amount": 30,
+     "unit": "sec",
+     "per_side": false
+    }
+   },
+   "low_impact": {
+    "name_he": "צעד הצידה עם הרמת ידיים",
+    "amount": 30,
+    "unit": "sec",
+    "per_side": false
+   }
+  },
+  {
+   "id": "superman",
+   "name_he": "סופרמן",
+   "match": [
+    "סופרמן",
+    "superman",
+    "גב תחתון"
+   ],
+   "equipment_he": [
+    "מזרן או דשא"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "הרמת יד ורגל נגדיות בשכיבה על הבטן",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "סופרמן",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "סופרמן עם החזקה 3 שניות",
+     "amount": 10,
+     "unit": "reps",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "stepup",
+   "name_he": "עלייה לספסל",
+   "match": [
+    "עלייה לספסל",
+    "עליה לספסל",
+    "step"
+   ],
+   "equipment_he": [
+    "ספסל יציב"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "עלייה לספסל",
+     "amount": 8,
+     "unit": "reps",
+     "per_side": true
+    },
+    "intermediate": {
+     "name_he": "עלייה לספסל",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": true
+    },
+    "advanced": {
+     "name_he": "עלייה לספסל עם הרמת ברך",
+     "amount": 12,
+     "unit": "reps",
+     "per_side": true
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "bear",
+   "name_he": "זחילת דוב",
+   "match": [
+    "זחילת דוב",
+    "דוב",
+    "bear"
+   ],
+   "equipment_he": [
+    "דשא או משטח חלק"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "זחילת דוב במקום",
+     "amount": 20,
+     "unit": "sec",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "זחילת דוב",
+     "amount": 10,
+     "unit": "m",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "זחילת דוב",
+     "amount": 20,
+     "unit": "m",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  },
+  {
+   "id": "wallsit",
+   "name_he": "ישיבה על קיר",
+   "match": [
+    "ישיבה על קיר",
+    "wall sit",
+    "כיסא"
+   ],
+   "equipment_he": [
+    "קיר"
+   ],
+   "levels": {
+    "beginner": {
+     "name_he": "ישיבה על קיר",
+     "amount": 20,
+     "unit": "sec",
+     "per_side": false
+    },
+    "intermediate": {
+     "name_he": "ישיבה על קיר",
+     "amount": 40,
+     "unit": "sec",
+     "per_side": false
+    },
+    "advanced": {
+     "name_he": "ישיבה על קיר",
+     "amount": 60,
+     "unit": "sec",
+     "per_side": false
+    }
+   },
+   "low_impact": null
+  }
+ ]
+}
