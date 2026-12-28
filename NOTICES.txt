@@ -1,0 +1,7 @@
+Recognition files for photo-workout.html in TrainerHub. This branch holds only these files, so the app's own code stays small.
+The page asks for them by commit, so do not delete or rewrite this branch. It is never merged and never deployed.
+Each file is gzip data (clip-image is one gzip file cut in two). The page checks the SHA-256 of every file before using it.
+
+sam-encoder.bin, sam-decoder.bin: MobileSAM (github.com/ChaoningZhang/MobileSAM), Apache-2.0. Changed: converted to ONNX, matrix weights quantized to 8 bit in blocks of 64, other large weights stored in 16 bit.
+clip-image-1.bin, clip-image-2.bin: image tower of TinyCLIP ViT-22M/32 Text-10M LAION400M (github.com/wkcn/TinyCLIP), MIT. Changed in the same way.
+ort-runtime.bin: ort-wasm-simd-threaded.wasm from ONNX Runtime Web 1.31.1 (github.com/microsoft/onnxruntime), MIT. Unchanged apart from gzip.
