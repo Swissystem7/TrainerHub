@@ -75,7 +75,7 @@ test('every match id plays an original and keeps its id', () => {
       ids.add(id);
     });
   });
-  assert.equal(ids.size, 46);
+  assert.equal(ids.size, 53);
   ids.forEach((id) => {
     const found = TH.findExercise({ id: id, name: id });
     assert.equal(found.id, id, id);
@@ -117,4 +117,27 @@ test('an exercise with no original shows a placeholder and no third-party URL', 
   assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(html, THIRD);
   assert.equal(TH.isPlayable(row), true);
+});
+
+test('the seven library reels matched from stock play their owned clip', () => {
+  load();
+  const matched = {
+    'ig-DecQ9KKC296': 'metaai-e02-06',
+    'ig-Ddt-A9oS8lU': 'metaai-e04-07',
+    'ig-DdthU1EtHnN': 'metaai-e04-08',
+    'ig-DdmPI6hoXNT': 'metaai-e02-11',
+    'ig-DcsZNbkoKlJ': 'metaai-07-hiit-09',
+    'ig-De7tDGlN9a9': 'metaai-04-04',
+    'ig-DdHOFvtKk9z': 'metaai-05-07'
+  };
+  Object.entries(matched).forEach(([reelId, clipId]) => {
+    const clip = originals.items.find((item) => item.id === clipId);
+    assert.ok(clip.covers.includes(reelId), clipId + ' covers ' + reelId);
+    const found = TH.findExercise({ id: reelId, name: reelId });
+    assert.equal(found.id, reelId, reelId);
+    const html = TH.mediaMarkup(found, { className: 'ex-media', eager: true });
+    assert.match(html, new RegExp(clipId + '\\.mp4'), reelId);
+    assert.match(html, /<video/, reelId);
+    assert.doesNotMatch(html, THIRD, reelId);
+  });
 });
