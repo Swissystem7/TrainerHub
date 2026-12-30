@@ -44,3 +44,11 @@ test('workout mode: the three levels are a closed card, drawn without restarting
     for (const file of ['./js/level-ladder.js', './content/group-levels/level-ladder.json'])
       assert.ok(read(list).includes("'" + file + "'"), list + ' ' + file);
 });
+
+test('offline panel and group page: every TH function they call is really offered by js/core.js', () => {
+  const exported = read('js/core.js').slice(read('js/core.js').lastIndexOf('assetUrl: assetUrl'));
+  const used = [read('js/offline-ready.js'), script].flatMap((text) => [...text.matchAll(/\bTH\.(\w+)\(/g)].map((m) => m[1]));
+  assert.ok(used.includes('isOnline') && used.includes('copyOrShow'));
+  const all = read('js/core.js');
+  for (const name of new Set(used)) assert.match(exported + all.slice(all.lastIndexOf('store: { get')), new RegExp('\\b' + name + ': '), name);
+});

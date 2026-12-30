@@ -5505,6 +5505,7 @@
 		assetUrl: assetUrl,
 		heName: heName,
 		aliasId: aliasId,
+		isOnline: isOnline,
 		findExercise: findExercise,
 		setReelDriveVideos: setReelDriveVideos,
 		catalogSrc: catalogSrc,
