@@ -222,6 +222,12 @@ test('the recognition runs in the browser: a tapped chair is outlined and sat on
     await page.click('#other button');
     const ids = await page.evaluate(() => window.THPhotoWorkout.state.plan.list.map((ex) => ex.id));
     assert.ok(!ids.includes('stepup'), ids.join(', '));
+    assert.match(await page.textContent('#khint'), /לא לעמוד עליו/, 'nobody is told to stand on a chair');
+    // A tap on the back of the sofa marks the whole sofa, so the feet are on the floor in front of it.
+    await page.evaluate(() => window.THPhotoWorkout.tapAt(640, 515));
+    await page.waitForFunction(() => window.THPhotoWorkout.state.obj?.he === 'ספה', null, { timeout: 60_000 });
+    const [, top, , bottom] = await page.evaluate(() => window.THPhotoWorkout.state.obj.box);
+    assert.ok(bottom - top > 380, `the marking is ${bottom - top} px high`);
     // The download happens once: after a reload the kept copy is used, with both addresses closed.
     await page.context().route(/raw\.githubusercontent\.com/, (route) => route.abort());
     await page.reload();

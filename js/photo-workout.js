@@ -761,9 +761,17 @@
           seen.add(NAMES[j][0]);
           c.push(j);
         }
-      setObject(m, { he, kind, h, how: 'ניחוש אוטומטי', cands: [i, ...c], all, pick, stairs: /^מדרגות/.test(he) });
+      // Named a seat, but only its back or a cushion is marked: take the marking of the whole seat, or the feet land on it.
+      const whole =
+        Plan.noStep(he) &&
+        all
+          .filter((q) => q.n > pick.n * 1.15 && q.n < photo.w * photo.h * 0.6 && inside(m, q.m) > 0.9 * pick.n)
+          .sort((a, b) => b.iou - a.iou)[0];
+      if (whole) pick = whole;
+      setObject(pick.m, { he, kind, h, how: 'ניחוש אוטומטי', cands: [i, ...c], all, pick, stairs: /^מדרגות/.test(he) });
     }
   };
+  const inside = (a, b) => a.reduce((n, v, i) => n + (v & b[i]), 0);
   function up(lo, ph, k) {
     // 256x256 scores -> photo-size mask
     const { w, h } = ph,
@@ -925,7 +933,7 @@
     );
     $('khint').textContent = obj.alive
       ? 'לא בונים תרגיל על אדם או על חיה. מתאמנים לידם, בלי לגעת.'
-      : `${KIND[obj.kind].hint}.`;
+      : `${obj.kind === 'S' && Plan.noStep(obj.he) ? 'אפשר לשבת או להישען עליו, לא לעמוד עליו' : KIND[obj.kind].hint}.`;
     $('hl').hidden = !'SL'.includes(obj.kind);
     $('h').value = obj.h;
     $('hv').textContent = `${obj.h} ס״מ${obj.stairs ? ' למדרגה' : ''}`;
