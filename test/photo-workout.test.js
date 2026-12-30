@@ -180,3 +180,48 @@ test('the page is reached from the environment scan, which keeps everything it h
   assert.match(scan, /href="\.\/photo-workout\.html"/);
   for (const id of ['photo', 'openCam', 'equipChips', 'plan', 'loadPlan']) assert.match(scan, new RegExp(`id="${id}"`));
 });
+
+test('the figure is not placed on another detected object', () => {
+  const W = 200,
+    H = 120;
+  const mask = (x0, y0, x1, y1) => {
+    const m = new Uint8Array(W * H);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y * W + x] = 1;
+    return { mask: m, w: W };
+  };
+  // the figure's ground strip at the spot beside the training object
+  const strip = { x0: 80, x1: 120, y0: 90, y1: 115 };
+  // nothing else detected -> the figure stays where it was put
+  assert.equal(Moves.clearShift(strip, [], 90), 0);
+  assert.equal(Moves.clearShift(strip, null, 90), 0);
+  // an obstacle away from the strip, or only above it (a picture on the wall)
+  assert.equal(Moves.clearShift(strip, [mask(150, 60, 190, 115)], 90), 0);
+  assert.equal(Moves.clearShift(strip, [mask(80, 0, 120, 60)], 90), 0);
+  // a coffee table exactly where the figure would stand -> shift clear of it,
+  // and the shifted strip really is clear
+  const table = mask(70, 80, 135, 115);
+  const dx = Moves.clearShift(strip, [table], 90);
+  assert.notEqual(dx, 0);
+  assert.equal(Moves.clearShift({ ...strip, x0: strip.x0 + dx, x1: strip.x1 + dx }, [table], 90), 0);
+  // a mask covering the whole strip band is the floor: no shift for the floor
+  assert.equal(Moves.clearShift(strip, [mask(0, 85, 199, 115)], 90), 0);
+  // the clear spot on the left is out of reach (the figure would leave the
+  // photo), so the figure goes the other way instead
+  const left = Moves.clearShift(strip, [table], 90, -10, 90);
+  assert.ok(left > 0, 'shifted right, not left');
+  assert.equal(Moves.clearShift({ ...strip, x0: strip.x0 + left, x1: strip.x1 + left }, [table], 90), 0);
+  // squeezed between two objects, no spot is fully clear: the figure still
+  // takes the least-covered spot when it cuts the cover by a quarter or more
+  const cover = (s, blocks) => {
+    let n = 0;
+    for (const b of blocks)
+      for (let y = Math.round(s.y0); y <= s.y1; y += 3)
+        for (let x = Math.round(s.x0); x <= s.x1; x += 3) if (b.mask[y * b.w + x]) n++;
+    return n;
+  };
+  const wide = { x0: 55, x1: 145, y0: 90, y1: 115 },
+    pair = [mask(20, 80, 140, 115), mask(185, 80, 199, 115)],
+    dxq = Moves.clearShift(wide, pair, 60);
+  assert.notEqual(dxq, 0);
+  assert.ok(cover({ ...wide, x0: wide.x0 + dxq, x1: wide.x1 + dxq }, pair) <= cover(wide, pair) * 0.75);
+});

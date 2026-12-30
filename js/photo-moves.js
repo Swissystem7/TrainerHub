@@ -221,7 +221,48 @@
     }
     return { name: key, muscles: own[key].m, ...own[key] };
   }
-  const api = { get, CM, has: (n) => !!BUILD[n], names: Object.keys(BUILD) };
+  /* Where the figure may stand. strip is the figure's lower-body band
+     ({x0, x1, y0, y1}, photo pixels) at the candidate spot; blocks are the
+     photo-size masks ({mask, w}) of the OTHER objects detected in the photo —
+     never the training object itself. Returns the smallest sideways shift
+     (signed px) that leaves the strip clear of every block, nearest first.
+     Shifts are kept inside [minDx, maxDx] — the range the figure's centre can
+     actually take — so a clear spot the figure cannot reach is never chosen.
+     A few stray mask pixels are segmentation fringe, not a collision. When no
+     shift clears the strip, the least-covered shift wins if it cuts the cover
+     by at least a quarter; below that, 0 — a mask that is everywhere is the
+     floor, and the figure does not move for the floor. */
+  function clearShift(strip, blocks, maxShift, minDx = -Infinity, maxDx = Infinity) {
+    if (!blocks?.length) return 0;
+    const cover = (dx) => {
+      let n = 0;
+      for (const b of blocks) {
+        const x0 = Math.max(0, Math.round(strip.x0 + dx)),
+          x1 = Math.min(b.w - 1, Math.round(strip.x1 + dx)),
+          y0 = Math.max(0, Math.round(strip.y0)),
+          y1 = Math.min((b.mask.length / b.w - 1) | 0, Math.round(strip.y1));
+        for (let y = y0; y <= y1; y += 3) for (let x = x0; x <= x1; x += 3) if (b.mask[y * b.w + x]) n++;
+      }
+      return n;
+    };
+    const base = cover(0);
+    if (base <= 2) return 0;
+    let best = 0,
+      bestN = base;
+    for (let d = 8; d <= maxShift; d += 8) {
+      for (const dx of [d, -d]) {
+        if (dx < minDx || dx > maxDx) continue; // the figure must stay in the photo
+        const n = cover(dx);
+        if (n <= 2) return dx;
+        if (n < bestN) {
+          bestN = n;
+          best = dx;
+        }
+      }
+    }
+    return bestN <= base * 0.75 ? best : 0;
+  }
+  const api = { get, CM, has: (n) => !!BUILD[n], names: Object.keys(BUILD), clearShift };
   root.THPhotoMoves = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
