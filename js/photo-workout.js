@@ -312,14 +312,29 @@
       X = e - side * ((mv.x1 - mv.x0) / 2 + 14) * s;
     }
     if (EX[ex.id].free) X = e - side * ((mv.x1 - mv.x0) / 2 + 30) * s;
-    if ((!mv.side && !mv.obj && obj.kind !== 'O') || EX[ex.id].free) {
+    const standing = (!mv.side && !mv.obj && obj.kind !== 'O') || EX[ex.id].free;
+    let half = 0;
+    if (standing) {
       // beside the object, a little closer to the camera
       s = Math.min(s, (photo.w * 0.92) / (mv.x1 - mv.x0));
-      const half = ((mv.x1 - mv.x0) / 2) * s;
+      half = ((mv.x1 - mv.x0) / 2) * s;
       X = clamp(X, half, photo.w - half);
       Y = Math.min(Math.max(Y, photo.h * 0.97), Y + 42 * s);
     }
-    return { mv, s, dir, X: X + obj.dx, Y, H, w: wide, pin: obj.kind === 'O' && !EX[ex.id].free };
+    const p = { mv, s, dir, X: X + obj.dx, Y, H, w: wide, pin: obj.kind === 'O' && !EX[ex.id].free };
+    if (standing && obj.blocks?.length) {
+      // Something else stands where the figure was about to (a coffee table in
+      // front of the sofa, say): shift sideways until the figure's ground
+      // strip is clear of every obstacle the recognizer found there.
+      const e = extent(p),
+        strip = { x0: e[0] - 10, x1: e[1] + 10, y0: p.Y - (p.Y - e[2]) * 0.38, y1: p.Y },
+        dx = THPhotoMoves.clearShift(strip, obj.blocks, photo.w * 0.45, half - p.X, photo.w - half - p.X);
+      if (dx) {
+        p.X = clamp(p.X + dx, half, photo.w - half);
+        p.ext = null;
+      }
+    }
+    return p;
   }
   function extent(p) {
     if (p.ext) return p.ext;
@@ -769,9 +784,69 @@
           .sort((a, b) => b.iou - a.iou)[0];
       if (whole) pick = whole;
       setObject(pick.m, { he, kind, h, how: 'ניחוש אוטומטי', cands: [i, ...c], all, pick, stairs: /^מדרגות/.test(he) });
+      this.probe(photo, obj);
+    },
+    // What else stands where the figure is about to be put? The photo's
+    // embedding is already computed, so segmenting a row of points along the
+    // floor line in front of the object is cheap. A sizeable mask there that
+    // is not the object itself (and not the floor, which spans the photo)
+    // becomes an obstacle: place() then moves the figure clear of it.
+    async probe(ph, o) {
+      try {
+        const k = 1024 / Math.max(ph.w, ph.h),
+          f = o.frame,
+          W = f.r - f.l,
+          y = Math.min(ph.h - 2, f.bot + Math.max(10, (f.bot - f.top) * 0.16)),
+          blocks = [];
+        for (let i = 0; i <= 8 && blocks.length < 4; i++) {
+          const x = Math.min(ph.w - 2, Math.max(2, f.l - W * 0.3 + (W * 1.6 * i) / 8));
+          const r = await this.ask({ type: 'tap', px: x * k, py: y * k });
+          if (!r || ph !== photo || obj !== o) return;
+          const top = [1, 2, 3]
+            .map((j) => up(r.masks.subarray(j * 65536, (j + 1) * 65536), ph, k))
+            .map((m) => ({ m, n: m.reduce((a, b) => a + b, 0) }))
+            .filter((q) => q.n > ph.w * ph.h * 0.004)
+            .sort((a, b) => b.n - a.n)[0];
+          if (!top) continue;
+          // The obstacle is what the mask adds beyond the training object:
+          // a mask of the object merged with the floor in front of it leaves
+          // only that floor, which is wide and flat and is not an obstacle.
+          const rest = top.m.map((v, i) => (v && !o.mask[i] ? 1 : 0)),
+            rn = top.n - inside(top.m, o.mask);
+          if (rn < ph.w * ph.h * 0.004) continue; // basically the object itself
+          const box = maskBox(rest, ph.w, ph.h);
+          if (!box) continue;
+          if (box[2] - box[0] > ph.w * 0.4) continue; // spans the room: floor or wall
+          if (box[3] - box[1] < ph.h * 0.04) continue; // flat on the ground
+          if (box[1] > f.bot - ph.h * 0.08) continue; // does not rise above the floor line
+          if (blocks.some((b) => inside(rest, b.mask) > rn * 0.6)) continue; // already found
+          blocks.push({ mask: rest, w: ph.w, box });
+        }
+        if (blocks.length && obj === o) {
+          o.blocks = blocks;
+          placed = null;
+        }
+      } catch {
+        // Obstacles are a bonus: placement works as before without them.
+      }
     }
   };
   const inside = (a, b) => a.reduce((n, v, i) => n + (v & b[i]), 0);
+  function maskBox(m, w, h) {
+    let x0 = w,
+      x1 = -1,
+      y0 = h,
+      y1 = -1;
+    for (let y = 0, i = 0; y < h; y++)
+      for (let x = 0; x < w; x++, i++)
+        if (m[i]) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+    return x1 < 0 ? null : [x0, y0, x1, y1];
+  }
   function up(lo, ph, k) {
     // 256x256 scores -> photo-size mask
     const { w, h } = ph,
