@@ -163,6 +163,17 @@
     }
     .ex-video[hidden] { display: none; }
     .ex-media-wrap { width: min(340px, 90vw); }
+    /* Loading skeleton — shown in the stage / media slot until real content
+       renders, so first paint is never a blank black stage. */
+    .ex-skeleton { width: min(340px, 90vw); margin: 0 auto; }
+    .ex-skeleton .skel-media {
+      height: 180px; border-radius: 12px; border: 1px solid #28423C;
+      background: linear-gradient(100deg, #0d1a17 40%, #28423C 50%, #0d1a17 60%);
+      background-size: 200% 100%; animation: skel-shimmer 1.4s ease-in-out infinite;
+    }
+    .ex-skeleton .skel-text { color: #9ca3af; font-size: 0.85rem; margin-top: 8px; }
+    @keyframes skel-shimmer { from { background-position: 180% 0; } to { background-position: -20% 0; } }
+    @media (prefers-reduced-motion: reduce) { .ex-skeleton .skel-media { animation: none; } }
     .ex-media-segment, .ex-media-fallback { color: #C8C3C2; font-size: 0.8rem; margin-top: 6px; }
 
     /* Live Media Panel */
@@ -267,8 +278,11 @@
     textarea, input { user-select: text; }
 
     /* ── No workout / Error ── */
+    /* Hidden until init decides there is really no workout: the stage shows
+       the loading skeleton first, and init sets display:flex explicitly in
+       both no-workout branches (and display:none when a workout renders). */
     .empty-state {
-      flex: 1; display: flex; flex-direction: column;
+      flex: 1; display: none; flex-direction: column;
       align-items: center; justify-content: center; gap: 16px; color: #C8C3C2;
       padding: 32px;
     }
@@ -404,6 +418,10 @@
 
 <!-- Stage (main exercise display) -->
 <main class="stage" id="stage">
+  <div class="ex-skeleton" id="stageLoading" role="status" aria-live="polite">
+    <div class="skel-media" aria-hidden="true"></div>
+    <p class="skel-text">טוען אימון…</p>
+  </div>
   <div id="liveMediaPanel" class="live-media-panel" role="region" aria-label="תצוגת הדגמה ודגשי טכניקה" style="display:none"></div>
   <div class="empty-state" id="emptyState" role="status" aria-live="polite">
     <div class="big" aria-hidden="true">🏋️</div>
@@ -1038,12 +1056,25 @@ function tickIntervalClock() {
   renderIntervalClock();
 }
 
+// True once the exercise catalog has landed (TH.ready has fired): before
+// that, a step with no clip yet shows the loading skeleton in its media
+// slot; after that, an exercise with no media keeps the slot empty.
+let catalogSettled = false;
+
 document.addEventListener('DOMContentLoaded', () => {
+  // Init has run: the loading skeleton is replaced by the real stage content
+  // (renderStep) or by the empty state, both handled below.
+  document.getElementById('stageLoading').style.display = 'none';
   // The catalog arrives over the network, often after the trainee already
   // tapped start. It only adds the clip of the current exercise, so it must not
   // re-render the step: renderStep() would restart a running plank from its full
   // length and, after the last step, run finishWorkout() a second time.
   TH.ready(refreshStepMedia);
+  // A second waiter on the same landing: from here on, a step whose media
+  // slot is empty has no media at all — renderExercise no longer skeletons it.
+  TH.ready(function () {
+    catalogSettled = true;
+  });
 
   workout = loadWorkout();
   originalWorkoutSnapshot = workout ? JSON.parse(JSON.stringify(workout)) : null;
@@ -1373,7 +1404,14 @@ function renderExercise(step) {
   const notes = step.notes ? `<div class="ex-notes" role="note" aria-label="דגשי ביצוע">💡 ${esc(step.notes)}</div>` : '';
   const clip = TH.findExercise(step);
   const picture = typeof savedPicture === 'function' ? savedPicture(clip) : '';
-  const videoHtml = picture + (clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '');
+  let videoHtml = picture + (clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '');
+  // No clip and no saved picture yet (the catalog is still on its way): a
+  // skeleton in the media slot instead of an empty black box. When the
+  // catalog lands, refreshStepMedia() replaces the slot's innerHTML — the
+  // picture and the clip enter as usual, next to the live media panel.
+  if (!videoHtml && (typeof catalogSettled === 'undefined' || !catalogSettled)) {
+    videoHtml = '<div class="ex-skeleton" role="status" aria-live="polite"><div class="skel-media" aria-hidden="true"></div><p class="skel-text">טוען הדגמה…</p></div>';
+  }
 
   stage.innerHTML = `
     <div class="phase-label">${esc(step.phase)}</div>
