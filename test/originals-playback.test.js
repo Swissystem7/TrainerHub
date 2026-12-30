@@ -88,16 +88,23 @@ test('every match id plays an original and keeps its id', () => {
 
 test('unmapped ids return to the coming-soon placeholder', () => {
   load();
-  ['front_raise', 'yt_military_press', 'glute_bridge', 'yt_cable_face_pull', 'superman', 'dumbbell_bench'].forEach((id) => {
+  ['front_raise', 'yt_military_press', 'glute_bridge', 'yt_cable_face_pull', 'dumbbell_bench'].forEach((id) => {
     const found = TH.findExercise({ id: id });
     const html = TH.mediaMarkup(
       found || { id: id, he: id, source: 'youtube', youtubeId: 'xxxxxxxxxxx', thirdParty: true },
       { className: 'ex-media', eager: true }
     );
-    assert.match(html, /הסרטון יעלה בקרוב/, id);
+    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/, id);
     assert.doesNotMatch(html, /metaai-/, id);
     assert.doesNotMatch(html, THIRD, id);
   });
+  // 'superman' used to pass this test only because the hidden error fallback
+  // inside <video> markup carried the old promise text; it is in fact mapped
+  // to an owned hosted mp4, so it plays - and promises nothing.
+  const superman = TH.mediaMarkup(TH.findExercise({ id: 'superman' }), { className: 'ex-media', eager: true });
+  assert.match(superman, /<video/);
+  assert.doesNotMatch(superman, /יעלה בקרוב/);
+  assert.doesNotMatch(superman, THIRD);
   const db = TH.mediaMarkup(TH.findExercise({ id: 'yt_db_shoulder_press' }), { className: 'ex-media', eager: true });
   assert.match(db, /metaai-e01-01\.mp4/);
 });
@@ -107,7 +114,7 @@ test('an exercise with no original shows a placeholder and no third-party URL', 
   const row = TH.catalog.yt_hamstring_lunge || TH.catalogList().find((e) => e.source === 'youtube' && e.thirdParty);
   assert.ok(row);
   const html = TH.mediaMarkup(row, { className: 'ex-media', eager: true });
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(html, THIRD);
   assert.equal(TH.isPlayable(row), true);
 });

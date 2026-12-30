@@ -123,7 +123,7 @@ test('a Drive video becomes a sparse exercise and a lazy embed card', function (
 
   const html = THReels.exerciseCardHtml(Object.assign({}, ex, { _index: 3 }), esc);
   assert.doesNotMatch(html, /<iframe|<video|drive\.google\.com|instagram\.com/);
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.match(html, /פלאנק על מזרן/);
   assert.match(html, /ליבה/);
   assert.match(html, /data-add="drive-/);

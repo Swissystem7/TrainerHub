@@ -151,7 +151,7 @@ test('posters use assets/posters/<reel_id> and exercises group by muscle', funct
   assert.equal(THReels.posterSources({ id: 'ig-DdHOFvtKk9z', poster: '' }).secondary, '');
   assert.equal(THReels.posterSources({ id: 'ig-X', poster: 'assets/posters/custom.jpg' }).primary, 'assets/posters/custom.jpg');
   const html = THReels.posterFrameHtml(Object.assign({}, bench, { _index: 2 }), function (s) { return String(s); });
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(html, /assets\/posters\/DfDEp8PRL3f\.jpg|<img/);
   assert.match(html, /poster-fallback/);
   assert.match(html, /muscle-badge/);
@@ -183,7 +183,7 @@ test('exercise cards keep the exercise and do not link to the reel', function ()
     });
   });
   assert.doesNotMatch(html, /instagram\.com|href=/);
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.match(html, /נוגעים ביד בכתף/);
   assert.doesNotMatch(html, /לא מאומת/);
   assert.match(html, /data-add="ig-DfDEp8PRL3f"/);

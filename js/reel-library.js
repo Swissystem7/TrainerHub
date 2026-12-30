@@ -383,7 +383,7 @@
     var uncertain = (!thumb && ex && ex.poster_uncertain)
       ? '<span class="uncertain-flag">איור לא ודאי</span>'
       : (thumb && ex && ex.poster_uncertain ? '<span class="uncertain-dot" title="איור לא ודאי"></span>' : '');
-    var soon = thumb ? '' : '<span class="th-video-soon-label">הסרטון יעלה בקרוב</span>';
+    var soon = thumb ? '' : '<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span>';
     return '<div class="poster-frame tone-' + toneName(muscle) + (thumb ? ' is-thumb' : '') + '" data-video="coming-soon">' +
       '<div class="poster-fallback th-video-soon">' + muscleIcon(muscle) + '<span>' + esc(muscle) + '</span>' + soon + '</div>' +
       badge + indexNo + uncertain +
@@ -775,7 +775,7 @@
     return '<article class="card drive-card tone-' + toneName(muscle) + '" data-id="' + esc(ex.id) + '" draggable="true">' +
       '<div class="poster-frame tone-' + toneName(muscle) + '" data-video="coming-soon">' +
         '<div class="poster-fallback th-video-soon">' + muscleIcon(muscle) +
-          '<span>' + esc(muscle) + '</span><span class="th-video-soon-label">הסרטון יעלה בקרוב</span></div>' +
+          '<span>' + esc(muscle) + '</span><span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span></div>' +
         '<span class="muscle-badge">' + muscleIcon(muscle) + esc(muscle) + '</span>' +
         indexNo +
       '</div>' +

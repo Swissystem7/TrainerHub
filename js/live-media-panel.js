@@ -267,7 +267,7 @@
     } else {
       videoBtn.disabled = true;
       videoBtn.setAttribute('aria-disabled', 'true');
-      videoBtn.textContent = 'הסרטון יעלה בקרוב';
+      videoBtn.textContent = 'אין עדיין הדגמה לתרגיל הזה';
     }
     btnWrap.appendChild(videoBtn);
     container.appendChild(btnWrap);

@@ -231,7 +231,7 @@ test('6) רינדור בטוח ללא XSS', () => {
     LiveMediaPanel.renderMediaPanel(noVideoContainer, { videoUrl: null, posterUrl: null, techniqueCues: [] });
     const noVideoBtn = noVideoContainer.children[1].children[0];
     assert.equal(noVideoBtn.disabled, true);
-    assert.equal(noVideoBtn.textContent, 'הסרטון יעלה בקרוב');
+    assert.equal(noVideoBtn.textContent, 'אין עדיין הדגמה לתרגיל הזה');
   } finally {
     global.document = prevDoc;
   }
@@ -287,7 +287,7 @@ test('כשהתרגיל כבר מציג תמונה או סרטון, הפאנל מ
   }
 });
 
-test('תמונת «הסרטון יעלה בקרוב» היא בלוק רגיל, ולא שכבה שמכסה את שם התרגיל', () => {
+test('תמונת «אין עדיין הדגמה לתרגיל הזה» היא בלוק רגיל, ולא שכבה שמכסה את שם התרגיל', () => {
   const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
   const rule = /\.th-video-soon > \.th-facade-thumb \{([^}]*)\}/.exec(css);
   assert.ok(rule, 'the illustration inside .th-video-soon needs its own rule');

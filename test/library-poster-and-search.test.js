@@ -73,7 +73,7 @@ test('reel poster builder never points at a missing local poster', function () {
       assert.match(html, /poster-fallback/);
     } else {
       const html = THReels.posterFrameHtml(ex, esc);
-      assert.match(html, /הסרטון יעלה בקרוב/);
+      assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
       assert.doesNotMatch(html, /<img|instagram\.com|drive\.google\.com/);
     }
   });
