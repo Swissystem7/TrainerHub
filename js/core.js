@@ -1486,6 +1486,19 @@
 	var reelDriveIds = {};
 	var reelEntries = {};
 
+	// A Drive copy is named «<caption> - <shortcode>.mp4», but some are
+	// «<caption> - <shortcode>-קטע1.mp4» (one segment of a long clip) and some
+	// are just «<shortcode>.mp4». All three name the same reel, so all three
+	// must map. The old «- <shortcode>.mp4»-only pattern left 127 shipped rows
+	// unreachable, so their reels opened with no clip.
+	function shortcodeFromReelName(name) {
+		var s = String(name || "");
+		var m = s.match(/ - ([A-Za-z0-9_-]{6,})(?:-קטע\d+)?\.mp4$/i);
+		if (m) return m[1];
+		m = s.match(/^([A-Za-z0-9_-]{6,})\.mp4$/i);
+		return m ? m[1] : "";
+	}
+
 	function setReelDriveVideos(list) {
 		reelDrive = {};
 		reelDriveIds = {};
@@ -1495,8 +1508,8 @@
 			var m;
 			if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) return;
 			reelDriveIds[fileId] = true;
-			m = String(row.name || "").match(/ - ([A-Za-z0-9_-]{6,})\.mp4$/i);
-			if (m && !reelDrive[m[1]]) reelDrive[m[1]] = fileId;
+			m = shortcodeFromReelName(row.name);
+			if (m && !reelDrive[m]) reelDrive[m] = fileId;
 		});
 	}
 
