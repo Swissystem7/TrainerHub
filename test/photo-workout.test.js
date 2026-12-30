@@ -102,6 +102,12 @@ test('the hands or feet land on the object, whatever its height', () => {
   }
 });
 
+test('the wall-push hands land on the wall, not short of it', () => {
+  const spec = Moves.get('wallpush', 30);
+  assert.equal(spec.edge, 78);
+  for (const f of spec.k) assert.equal(f.a[0], spec.edge, 'the hand reaches the wall face');
+});
+
 test('the workout is the phases workout live mode and the journal already read', () => {
   const plan = Plan.build({ kind: 'S', h: 45, adv: false });
   const w = Plan.toWorkout(plan, { name: 'ספסל אבן', kind: 'S' });
