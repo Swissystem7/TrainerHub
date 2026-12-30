@@ -255,3 +255,21 @@ test('after one visit the opening builds and draws a workout with no network', {
     assert.match(await text('planT'), /תרגיל/);
     assert.equal(await page.evaluate(() => document.fonts.check('27px "Secular One"', 'אימון')), true);
   }));
+
+test('walking every stage to the end is not called leaving early (TH-04)', { skip }, () =>
+  visit({}, async ({ page }) => {
+    await page.click('#hv-go');
+    // press «לשלב הבא» straight through every stage without waiting a set out
+    for (let n = 0; n < 80; n++) {
+      const said = (await page.locator('#hv-toast').textContent().catch(() => '')) || '';
+      if (said.trim()) break;
+      if (await page.locator('#hv-sheet').isVisible().catch(() => false)) break;
+      await page.click('#hv-lvSkip');
+    }
+    const toastText = await page.locator('#hv-toast').textContent();
+    assert.doesNotMatch(toastText, /יצאת לפני שנגמר סט/);
+    assert.match(toastText, /אף סט לא נספר/);
+    assert.match(toastText, /לא נרשם ביומן/);
+    const clients = await page.evaluate(() => TH.store.get(TH.KEYS.clients, []));
+    assert.equal((clients[0] && clients[0].logs || []).length, 0);
+  }));
