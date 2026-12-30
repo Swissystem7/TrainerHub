@@ -140,7 +140,7 @@ test('finished sets are written to the journal, skipped ones are not', { skip },
     await page.click('#skip');
     await page.click('#skip'); // work skipped
     await page.click('#stop');
-    assert.match(await page.textContent('#savedt'), /סט אחד/);
+    assert.match(await page.textContent('#savedt'), /סט אחד נרשם ביומן/);
     const log = await page.evaluate(() => TH.store.get(TH.KEYS.clients, [])[0].logs.at(-1));
     assert.equal(log.title, 'אימון מתמונה: ספסל אבן');
     assert.equal(log.sets, 1);

@@ -1116,7 +1116,7 @@
     $('saved').hidden = false;
     $('savedt').textContent =
       (result.sets === 1 ? 'סט אחד' : `${result.sets} סטים`) +
-      (saved ? ' נרשמו ביומן שבטלפון.' : '. היומן לא נשמר, כי האחסון בדפדפן חסום.');
+      (saved ? ` ${result.sets === 1 ? 'נרשם' : 'נרשמו'} ביומן שבטלפון.` : '. היומן לא נשמר, כי האחסון בדפדפן חסום.');
   }
   // done: the set was worked to its end. Skipping moves on without counting it.
   function step(done) {
