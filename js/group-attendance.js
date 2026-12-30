@@ -44,10 +44,24 @@
     return time / DAY_MS;
   }
 
+  // Never hand a used id to a new member, also when the counter itself was damaged.
+  function nextMemberNumber(counter, members, sessions) {
+    const limit = 999_999_999;
+    const used = new Set([...members.map((m) => m.id), ...sessions.flatMap((s) => s.present)]);
+    let next = Number.isSafeInteger(counter) && counter > 0 && counter <= limit ? counter : 1;
+    for (const id of used) next = Math.max(next, Number(id.slice(1)) + 1);
+    if (next > limit) {
+      next = 1;
+      while (used.has('m' + next)) next++;
+    }
+    return next;
+  }
+
   function addMember(state, nickname) {
     const name = cleanNickname(nickname);
     if (!name || state.members.length >= MAX_MEMBERS) return state;
-    return { ...state, next: state.next + 1, members: [...state.members, { id: 'm' + state.next, name }] };
+    const members = [...state.members, { id: 'm' + state.next, name }];
+    return { ...state, members, next: nextMemberNumber(state.next + 1, members, state.sessions) };
   }
 
   // Past sessions keep their head count; the id is never given to anyone else.
@@ -199,9 +213,7 @@
     if (!raw || typeof raw !== 'object') return emptyState();
     const members = readMembers(raw.members);
     const sessions = readSessions(raw.sessions);
-    // Never hand a used id to a new member, also when the counter itself was damaged.
-    const used = [...members.map((m) => m.id), ...sessions.flatMap((s) => s.present)].map((id) => Number(id.slice(1)));
-    const next = Math.max(Number.isSafeInteger(raw.next) ? raw.next : 1, 1, ...used.map((n) => n + 1));
+    const next = nextMemberNumber(raw.next, members, sessions);
     return { next, members, sessions, challenge: readChallenge(raw.challenge) };
   }
 
