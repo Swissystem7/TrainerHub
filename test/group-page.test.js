@@ -46,9 +46,10 @@ test('workout mode: the three levels are a closed card, drawn without restarting
 });
 
 test('offline panel and group page: every TH function they call is really offered by js/core.js', () => {
-  const exported = read('js/core.js').slice(read('js/core.js').lastIndexOf('assetUrl: assetUrl'));
+  const core = read('js/core.js');
   const used = [read('js/offline-ready.js'), script].flatMap((text) => [...text.matchAll(/\bTH\.(\w+)\(/g)].map((m) => m[1]));
   assert.ok(used.includes('isOnline') && used.includes('copyOrShow'));
-  const all = read('js/core.js');
-  for (const name of new Set(used)) assert.match(exported + all.slice(all.lastIndexOf('store: { get')), new RegExp('\\b' + name + ': '), name);
+  // The api object at the end of the file is what the page gets as TH.
+  const offered = core.slice(core.lastIndexOf('\t\tesc: esc,'));
+  for (const name of new Set(used)) assert.match(offered, new RegExp('\\b' + name + ': '), name);
 });
