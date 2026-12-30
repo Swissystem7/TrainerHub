@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="description" content="אימון מתמונה: מצלמים כל מקום, נוגעים בחפץ, והדמות מדגימה עליו תרגיל בתוך התמונה.">
+<title>TrainerHub | אימון מתמונה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="./css/app.css">
+<style>
+:root{--bg:var(--th-bg);--sf:var(--th-surface);--sf2:var(--th-surface2);--ink:var(--th-ink);--mut:var(--th-muted);--ln:var(--th-line);--red:var(--th-teal);--redink:var(--th-teal-ink);--gold:var(--th-orange);--goldsoft:var(--th-orange-soft);--goldink:var(--th-orange-ink);--inl:var(--th-line-input)}
+*{box-sizing:border-box;min-width:0}
+/* biome-ignore lint/complexity/noImportantStyles: hidden override */
+[hidden]{display:none!important}
+body{margin:0}
+main :is(button,input){font:inherit;color:inherit}
+main button{cursor:pointer;min-height:44px;border-radius:14px;border:1.5px solid var(--inl);background:var(--sf);padding:0 16px;font-weight:700}
+main button:disabled{opacity:.5;cursor:not-allowed}
+h1,h2{margin:0;line-height:1.15}
+h1{font-size:26px}h2{font-size:21px}
+p{margin:0}.mut{color:var(--mut);font-size:15px}
+.phead{max-width:1180px;margin:auto;padding:14px 16px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.phead p{font-size:15px;color:var(--mut)}
+main{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
+#left{background:#150D0C}
+#stage{position:relative;width:100%;height:min(118vw,58vh);min-height:330px;touch-action:none;direction:ltr;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hint{position:absolute;inset-inline:0;top:0;padding:10px 14px 22px;color:#FFF7EC;font-weight:700;font-size:15px;text-align:center;direction:rtl;background:linear-gradient(#150D0Ccc,#150D0C00);pointer-events:none}
+.tools{position:absolute;inset-inline:10px;bottom:10px;display:flex;gap:8px;justify-content:center;direction:rtl;flex-wrap:wrap}
+main .tools button{background:#201817e0;color:#FFF7EC;border-color:#ffffff40;min-width:44px;padding:0 13px;font-size:15px}
+main .tools button[aria-pressed=true]{background:var(--gold);color:#201817;border-color:var(--gold)}
+#run{position:absolute;inset-inline:0;bottom:0;direction:rtl;background:linear-gradient(#150D0C00,#150D0Cf2 34%);color:#FFF7EC;padding:44px 16px 14px;display:grid;gap:8px}
+#run .big{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sec{font:700 56px/1 var(--th-font-num);font-variant-numeric:tabular-nums;color:var(--gold)}
+#run b{font-size:19px;display:block;line-height:1.25}
+#run .row button{background:#2A2221;color:#FFF7EC;border-color:#ffffff40;flex:1}
+#bar{height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#150D0C;scrollbar-width:none}
+.strip>*{flex:none}
+main .strip button.ph{padding:0;width:74px;height:60px;border-radius:12px;overflow:hidden;border:2px solid #ffffff30;background-size:cover;background-position:center}
+main .strip button.ph[aria-pressed=true]{border-color:var(--gold)}
+label.up{display:inline-flex;align-items:center;gap:8px;min-height:60px;padding:0 16px;border-radius:12px;background:var(--gold);color:#201817;font-weight:800;cursor:pointer}
+label.up:focus-within{outline:3px solid #fff;outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+#panel{padding:18px 16px 60px;display:grid;gap:22px;align-content:start}
+#panel section{display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main .chip{border-radius:999px;font-weight:500;padding:0 15px}
+main .chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border:1.5px solid var(--inl);border-radius:14px;overflow:hidden}
+main .seg button{border:0;border-radius:0;min-height:48px;padding:0 6px}
+main .seg button+button{border-inline-start:1.5px solid var(--inl)}
+input[type=text]{min-height:48px;border-radius:14px;border:1.5px solid var(--inl);background:var(--sf);padding:0 14px;font-size:16px;flex:1}
+input[type=range]{width:100%;accent-color:var(--red);height:34px}
+.name{font:400 28px/1.15 var(--th-font-title)}
+.how{font-size:14px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--goldsoft);color:var(--goldink)}
+#safe{background:var(--goldsoft);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+#safe label{display:flex;gap:12px;align-items:flex-start;font-weight:700;cursor:pointer}
+#safe input{width:26px;height:26px;flex:none;accent-color:var(--red);margin:0}
+#list{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ln)}
+#list li{border-bottom:1.5px solid var(--ln)}
+#list button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 10px;padding:13px 6px;width:100%;align-items:baseline}
+#list button:focus-visible{outline:3px solid var(--gold)}
+#list button[aria-pressed=true]{background:var(--sf2)}
+#list .n{font:400 21px var(--th-font-title);color:var(--redink);text-align:center}
+#list b{font-weight:700;font-size:17px;line-height:1.3}
+#list .t{font-size:14px;color:var(--mut)}
+#list p{grid-column:2/-1;font-size:15px;color:var(--mut)}
+main .go{min-height:56px;font-size:19px;background:var(--red);color:#FFFDFC;border:0;width:100%;font-weight:800}
+.note{font-size:14px;color:var(--mut);border-top:1.5px solid var(--ln);padding-top:14px;display:grid;gap:8px}
+#load{background:var(--sf2);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+progress{width:100%;height:12px;accent-color:var(--red)}
+main .primary{background:var(--red);color:#FFFDFC;border-color:var(--red)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:0 16px 40px}#left{border-radius:22px;overflow:hidden;position:sticky;top:12px;align-self:start}#stage{height:min(74vh,720px)}#panel{padding:4px 0 40px}h1{font-size:36px}}
+</style>
+<script src="./js/sentry-init.js"></script>
+<script defer src="js/analytics.js"></script>
+</head>
+<body class="th-ds">
+<a class="skip-link" href="#file">דלג לצילום</a>
+<nav class="th-nav" aria-label="ניווט ראשי">
+  <span class="brand">TrainerHub</span>
+  <a href="./">בנה אימון</a>
+  <a href="./scan.html">סריקת סביבה</a>
+  <span class="chip on" aria-current="page">אימון מתמונה</span>
+  <a href="./site-scan.html">סריקת שטח</a>
+  <a href="./exercises.html">ספריית תרגילים</a>
+  <a href="./journal.html">יומן ביצוע</a>
+</nav>
+<div class="phead"><h1>אימון מתמונה</h1><p>מצלמים, נוגעים בחפץ, והדמות מתאמנת עליו. התמונה לא יוצאת מהטלפון.</p></div>
+<main id="photo-main">
+<div id="left">
+  <div id="stage">
+    <canvas id="cv" role="img" aria-label="התמונה עם הדמות המדגימה"></canvas>
+    <div id="hint" role="status"></div>
+    <div class="tools" id="tools">
+      <button type="button" id="pick" aria-pressed="false">חפץ אחר</button>
+      <button type="button" id="side" aria-label="להעביר לצד השני">⇄</button>
+      <button type="button" id="minus" aria-label="להקטין את הדמות">−</button>
+      <button type="button" id="plus" aria-label="להגדיל את הדמות">+</button>
+      <button type="button" id="fix" aria-pressed="false">לתקן מיקום</button>
+    </div>
+    <div id="run" hidden>
+      <div class="big"><div><span id="phase"></span><b id="rname"></b><span id="rnext" style="font-size:14px"></span></div><div id="sec" role="timer"></div></div>
+      <div id="bar"><i></i></div>
+      <div class="row"><button type="button" id="pause">השהיה</button><button type="button" id="skip">הבא</button><button type="button" id="stop">סיום</button></div>
+    </div>
+  </div>
+  <div class="strip" id="strip"><label class="up" for="file">לצלם או להעלות<input id="file" type="file" accept="image/*" aria-label="לצלם או להעלות תמונה"></label></div>
+</div>
+<div id="panel">
+  <div id="load" hidden><p id="loadt"></p><progress id="loadp" max="100" value="0" hidden></progress><div class="row" id="loadb"><button type="button" class="primary" id="auto">לזהות לבד</button><button type="button" id="manual">אסמן בעצמי</button></div></div>
+  <section id="what">
+    <div class="row"><span class="name" id="oname"></span><span class="how" id="ohow"></span></div>
+    <div class="row" id="cands" role="group" aria-label="מה החפץ"></div>
+    <form class="row" id="other"><input type="text" id="oname2" list="all" maxlength="40" placeholder="משהו אחר? כתבו מה זה" aria-label="שם החפץ"><datalist id="all"></datalist><button type="submit">עדכון</button></form>
+    <div class="row" id="kinds" role="group" aria-label="מה אפשר לעשות איתו"></div>
+    <p class="mut" id="khint"></p>
+    <label id="hl"><span class="row" style="justify-content:space-between"><span>גובה בערך</span><b id="hv"></b></span><input type="range" id="h" min="8" max="110" step="1"></label>
+  </section>
+  <section>
+    <div class="row" style="justify-content:space-between"><h2 id="ptitle"></h2></div>
+    <div class="seg" id="level" role="group" aria-label="רמה"><button type="button" data-v="0" id="lv0">מתחילים</button><button type="button" data-v="1" id="lv1">מתקדמים</button></div>
+    <p class="mut" id="psum"></p>
+    <ol id="list"></ol>
+    <div id="safe"><label for="ok"><input type="checkbox" id="ok"><span id="oktext"></span></label><button type="button" id="without" aria-pressed="false">אימון בלי החפץ</button></div>
+    <button type="button" class="go" id="go" aria-describedby="gohint">להתחיל אימון על התמונה</button>
+    <p class="mut" id="gohint"></p>
+    <button type="button" id="live" aria-describedby="gohint">לפתוח במצב אימון חי</button>
+    <div id="saved" role="status" hidden><p id="savedt"></p><a href="./journal.html">לפתוח את היומן</a></div>
+  </section>
+  <div class="note"><p>נגיעה בתרגיל מראה אותו על התמונה. אפשר לגרור את הדמות עם האצבע.</p><p>התרגילים והזמנים הם הצעה, ועוד לא נבדקו על ידי איש מקצוע. כואב? עוצרים.</p><p>הזיהוי הוא ניחוש. אם הוא טועה, בוחרים שם אחר או כותבים מה זה.</p><p id="credit"></p></div>
+</div>
+</main>
+<script src="./js/core.js"></script>
+<script src="./js/figure.js"></script>
+<script src="./js/photo-moves.js"></script>
+<script src="./js/photo-plan.js"></script>
+<script src="./js/photo-workout.js"></script>
+<script src="./js/th-nav.js"></script>
+</body>
+</html>

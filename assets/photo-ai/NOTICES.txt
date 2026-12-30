@@ -1,0 +1,10 @@
+On-device recognition for photo-workout.html. The photo stays on the device; only the files named here are downloaded.
+
+In this folder:
+names.bin: text vectors of the 200 names in data/photo-objects.json, in the same order, from TinyCLIP ViT-22M/32 Text-10M LAION400M (github.com/wkcn/TinyCLIP), MIT.
+ort.wasm.bundle.min.mjs: ONNX Runtime Web 1.31.1 (github.com/microsoft/onnxruntime), MIT.
+
+On the branch claude/photo-ai-files, downloaded only when the person asks (js/photo-worker.js pins the commit and the SHA-256 of each file):
+sam-encoder.bin, sam-decoder.bin: MobileSAM (github.com/ChaoningZhang/MobileSAM), Apache-2.0. Converted to ONNX and quantized to 8 bit.
+clip-image-1.bin, clip-image-2.bin: TinyCLIP image tower, MIT. Converted to ONNX and quantized to 8 bit.
+ort-runtime.bin: ort-wasm-simd-threaded.wasm of ONNX Runtime Web 1.31.1, MIT.
