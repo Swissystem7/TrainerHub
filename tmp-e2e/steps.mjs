@@ -37,6 +37,11 @@ export default async ({ base, phone, check }) => {
   await page.locator('.levels').scrollIntoViewIfNeeded(); await page.shot('levels-open');
   await page.check('#lowImpact'); await page.waitForTimeout(200);
   check(!/סקוואט קפיצה/.test(await page.textContent('.levels')), 'without jumps the jump squat is replaced');
+  await page.waitForTimeout(1500);
+  check(await page.isVisible('#btnOffline'), 'the prepare button shows');
+  await page.click('#btnOffline'); await page.waitForTimeout(3000);
+  console.log('prepared:', await page.textContent('#offlineSaved'));
+  await page.locator('#offlinePanel').scrollIntoViewIfNeeded(); await page.shot('offline-panel');
   console.log('badge:', await page.textContent('#offlineReady'));
   const wide = await phone({ viewport: { width: 1280, height: 850 }, isMobile: false, hasTouch: false });
   await wide.goto(`${base}/group.html`); await wide.waitForTimeout(700); await wide.shot('group-wide');
