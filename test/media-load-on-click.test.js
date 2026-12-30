@@ -30,16 +30,16 @@ function fakeButton(attrs) {
 
 test('Drive and YouTube rows render a coming-soon placeholder, not a player', function () {
   const drive = TH.mediaMarkup({ he: 'פלאנק', driveId: '1tLFxcQifJQgGYRZD20YQticZ0S4psv2r', source: 'drive' }, { className: 'ex-media' });
-  assert.match(drive, /הסרטון יעלה בקרוב/);
+  assert.match(drive, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(drive, /<iframe|<video|drive\.google\.com|data-th-frame/);
   const yt = TH.mediaMarkup({ he: 'סקוואט', youtubeId: 'PlDqgNcJJ2U' }, { className: 'ex-media' });
-  assert.match(yt, /הסרטון יעלה בקרוב/);
+  assert.match(yt, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(yt, /<iframe|youtube\.com|i\.ytimg\.com/);
 });
 
 test('eager workout mode still does not embed YouTube', function () {
   const html = TH.mediaMarkup({ he: 'סקוואט', youtubeId: 'PlDqgNcJJ2U' }, { className: 'ex-media', eager: true });
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(html, /<iframe|youtube\.com/);
   assert.match(read('frontend/workout-mode.html'), /mediaMarkup\(clip, \{ className: 'ex-media', eager: true \}\)/);
   assert.doesNotMatch(read('frontend/workout-mode.html'), /mediaMarkup\(clip, \{ className: 'ex-media' \}\)/);
@@ -98,7 +98,7 @@ test('rendered third-party cards contain no player URL', function () {
     TH.mediaMarkup({ he: 'ב', youtubeId: 'PlDqgNcJJ2U', startSec: 12, endSec: 40 }),
     TH.mediaMarkup({ he: 'ג', youtubeId: 'PlDqgNcJJ2U' })
   ].forEach(function (html) {
-    assert.match(html, /הסרטון יעלה בקרוב/);
+    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
     assert.doesNotMatch(html, /data-th-frame|youtube\.com|drive\.google\.com|<iframe/);
   });
 });
@@ -117,7 +117,7 @@ test('reels page Drive cards show a coming-soon placeholder', function () {
   const ex = THReels.driveVideosToExercises([{ fileId: '1tLFxcQifJQgGYRZD20YQticZ0S4psv2r', name: 'פלאנק - X.mp4', folder: 'כושר/בטן', muscleGroup: 'בטן' }])[0];
   const html = THReels.exerciseCardHtml(ex, TH.esc);
   assert.doesNotMatch(html, /<iframe|drive\.google\.com|data-th-frame/);
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.match(html, /data-add=/);
 });
 

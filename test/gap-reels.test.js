@@ -70,10 +70,10 @@ test('the Drive player card shows the reel poster before it loads', function () 
   TH.setCatalog(merged);
   const e = row('DQRgIA8DC_V');
   const html = TH.mediaMarkup(merged[e.id], { className: 'ex-media' });
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(html, /assets\/posters\/DQRgIA8DC_V\.jpg|drive\.google\.com|<iframe/);
   const plain = { id: 'drive_plain_fixture', he: 'בדיקה', source: 'drive', driveId: '1AAAAAAAAAAAAAAAAAAAAAAAAAA', available: true };
-  assert.match(TH.mediaMarkup(plain, { className: 'ex-media' }), /הסרטון יעלה בקרוב/);
+  assert.match(TH.mediaMarkup(plain, { className: 'ex-media' }), /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(TH.mediaMarkup(plain, { className: 'ex-media' }), /drive\.google\.com/);
 });
 
@@ -82,6 +82,6 @@ test('library cards (catalogList rows) keep the reel poster', function () {
   const e = row('DQRgIA8DC_V');
   const listed = TH.catalogList().find(function (x) { return x.id === e.id; });
   assert.equal(listed.poster, e.poster);
-  assert.match(TH.mediaMarkup(listed, { className: 'ex-media' }), /הסרטון יעלה בקרוב/);
+  assert.match(TH.mediaMarkup(listed, { className: 'ex-media' }), /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(TH.mediaMarkup(listed, { className: 'ex-media' }), /assets\/posters\/DQRgIA8DC_V\.jpg/);
 });

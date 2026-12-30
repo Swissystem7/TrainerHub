@@ -39,7 +39,7 @@ test('every reserves test and demo has a verified youtube id list', () => {
       youtubeId: row.youtubeId,
       available: true
     }, { className: 'ex-media' });
-    assert.match(markup, /הסרטון יעלה בקרוב/);
+    assert.match(markup, /אין עדיין הדגמה לתרגיל הזה/);
     assert.doesNotMatch(markup, /youtube\.com|<iframe|<video/);
   });
 });

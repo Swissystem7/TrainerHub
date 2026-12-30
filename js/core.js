@@ -3872,7 +3872,7 @@
 			'<strong class="th-video-soon-name">' +
 			esc(name) +
 			"</strong>" +
-			'<span class="th-video-soon-label">הסרטון יעלה בקרוב</span></div>'
+			'<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span></div>'
 		);
 	}
 
@@ -3899,7 +3899,7 @@
 			' onerror="if(window.TH&&TH.mediaFallback&&TH.mediaFallback(this))return;this.hidden=true;var n=this.nextElementSibling;if(n)n.hidden=false"></video>' +
 			'<div class="' +
 			cls +
-			'-fallback th-video-soon" hidden data-video="coming-soon">הסרטון יעלה בקרוב</div></div>'
+			'-fallback th-video-soon" hidden data-video="coming-soon">הסרטון לא נטען</div></div>'
 		);
 	}
 
@@ -3921,7 +3921,7 @@
 				cls +
 				'-fallback th-video-soon" data-video="coming-soon">' +
 				esc(mediaFallbackText(entry)) +
-				" — הסרטון יעלה בקרוב</div>"
+				" — אין עדיין הדגמה לתרגיל הזה</div>"
 			);
 		}
 		if (!isOnline() || opts.offline) return fallback;
@@ -4185,7 +4185,7 @@
 		var kind = playableKind(entry);
 		var note = "פותחים בלי הרשמה.";
 		if (kind === "soon")
-			note = "הסרטון יעלה בקרוב. בינתיים מוצגים שם התרגיל והמינון.";
+			note = "אין עדיין הדגמה לתרגיל הזה. בינתיים מוצגים שם התרגיל והמינון.";
 		else if (kind === "file")
 			note = "הסרטון המקורי של TrainerHub. פותחים בלי הרשמה.";
 		else note = "פותחים בלי הרשמה. אם הנגן לא מופיע — מוצג שם התרגיל.";

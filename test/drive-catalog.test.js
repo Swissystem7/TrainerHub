@@ -111,9 +111,9 @@ test('mediaMarkup degrades to exercise text when offline and never embeds an exc
     level: 'beginner', source: 'drive', driveId: '1tLFxcQifJQgGYRZD20YQticZ0S4psv2r'
   };
   const online = TH.mediaMarkup(entry, { className: 'ex-media' });
-  assert.match(online, /הסרטון יעלה בקרוב/);
+  assert.match(online, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(online, /<iframe|drive\.google\.com|youtube\.com|instagram\.com/);
-  assert.match(TH.mediaMarkup(entry, { className: 'ex-media', eager: true }), /הסרטון יעלה בקרוב/);
+  assert.match(TH.mediaMarkup(entry, { className: 'ex-media', eager: true }), /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(TH.mediaMarkup(entry, { className: 'ex-media', eager: true }), /<iframe/);
   const offline = TH.mediaMarkup(entry, { className: 'ex-media', offline: true });
   assert.doesNotMatch(offline, /<iframe/);

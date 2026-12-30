@@ -52,10 +52,10 @@ test.describe('reel exercise library (exercises.html)', () => {
     await expect(plan.getByRole('button', { name: /^התחל אימון 1.* במצב אימון חי$/ })).toBeVisible();
   });
 
-  test('reel cards show a coming-soon placeholder and do not load Instagram', async ({ page, externalRequests }) => {
+  test('reel cards show an honest no-demonstration placeholder and do not load Instagram', async ({ page, externalRequests }) => {
     await page.goto('/exercises.html');
     const card = page.getByRole('region', { name: 'כרטיסי תרגילים' }).getByRole('article').first();
-    await expect(card).toContainText('הסרטון יעלה בקרוב');
+    await expect(card).toContainText('אין עדיין הדגמה לתרגיל הזה');
     await expect(card.getByRole('link', { name: 'צפייה בריל' })).toHaveCount(0);
     const blocked = new Set(['instagram.com', 'www.instagram.com', 'www.youtube.com', 'i.ytimg.com', 'drive.google.com']);
     expect(externalRequests.filter((h) => blocked.has(h))).toEqual([]);
