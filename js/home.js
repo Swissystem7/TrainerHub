@@ -585,7 +585,10 @@
     $('go').focus({ preventScroll: true });
     const result = Plan.sessionResult({ ...plan, title: built.workout.title }, session, new Date().toISOString());
     if (!result.sets) {
-      toast('יצאת לפני שנגמר סט, לא נרשם ביומן');
+      // TH-04: reaching the end is not leaving early. A whole walk-through
+      // whose sets all went by under the counting rule logged nothing, but
+      // the message must say that - not that the user walked out.
+      toast(whole ? 'הגעת לסוף, אבל אף סט לא נספר, לא נרשם ביומן' : 'יצאת לפני שנגמר סט, לא נרשם ביומן');
       return;
     }
     const saved = save(result);
