@@ -22,10 +22,12 @@ const APP_SHELL_FILES = [
   './css/app.css',
   './css/home.css',
   './assets/fonts/secular-one-hebrew-400-normal.woff2',
+  './assets/fonts/secular-one-latin-400-normal.woff2',
   './assets/fonts/heebo-hebrew.woff2',
   './assets/fonts/heebo-latin.woff2',
   './assets/fonts/rubik-hebrew.woff2',
   './assets/fonts/rubik-latin.woff2',
+  './assets/fonts/rubik-digits-wght-normal.woff2',
   './js/home-view.js',
   './js/figure.js',
   './js/home-plan.js',
@@ -78,6 +80,7 @@ const EXTRA_FILES = [
   './library.html',
   './manage.html',
   './offer.html',
+  './photo-workout.html',
   './pitch.html',
   './privacy.html',
   './scan.html',
@@ -96,8 +99,6 @@ const EXTRA_FILES = [
   './js/coach-profiles.js',
   './js/contact.js',
   './js/couch-to-3k.js',
-  './js/exercise-card-fallback.js',
-  './js/feedback.js',
   './js/group-attendance.js',
   './js/group-page.js',
   './js/group-scoreboard.js',
@@ -105,25 +106,30 @@ const EXTRA_FILES = [
   './js/ladder-sets.js',
   './js/mesocycle-advisor.js',
   './js/natural-workout-flow.js',
+  './js/photo-moves.js',
+  './js/photo-plan.js',
+  './js/photo-worker.js',
+  './js/photo-workout.js',
   './js/profile.js',
   './js/progression-engine.js',
   './js/ready-workouts.js',
   './js/reserves-planner.js',
-  './js/reserves-readiness-ui.js',
   './js/reserves-track.js',
   './js/scan-match.js',
   './js/site-plan.js',
   './js/site-profile.js',
   './js/site-scan.js',
-  './js/weekly-session-summary.js',
-  './js/workout-timer-ui.js',
   './js/ready-workouts.json',
   './data/exercises.json',
+  './data/photo-objects.json',
   './content/adaptation-templates.json',
   './content/booklet/team-safety-file.json',
   './content/group/challenges.json',
   './content/reserves/miluim-track.json'
 ];
+// Every site under swissystem7.github.io shares one cache storage, and js/photo-worker.js
+// keeps its download in a cache of its own: only this worker's old versions are dropped.
+const OLD_CACHES = /^trainerhub-/;
 const MAX_BYTES = 1024 * 1024;
 const MINUTE = 60 * 1000;
 
@@ -168,7 +174,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) =>
         Promise.all(
           cacheNames.map((name) => {
-            if (name !== CACHE_NAME) {
+            if (name !== CACHE_NAME && OLD_CACHES.test(name)) {
               return caches.delete(name);
             }
             return null;

@@ -73,6 +73,9 @@ async function load() {
   if (!v.ok) throw new Error(`names.bin ${v.status}`);
   voc = new Float32Array(await v.arrayBuffer());
   const [w, e, d, c] = await Promise.all(['wasm', 'enc', 'dec', 'clip'].map((k) => bytes(k, onPart)));
+  // Models of an earlier REV are of no use any more, and sw.js does not touch them.
+  for (const name of (await self.caches?.keys().catch(() => null)) || [])
+    if (name.startsWith('photo-ai-') && name !== `photo-ai-${REV}`) await self.caches.delete(name).catch(() => {});
   ort.env.wasm.wasmBinary = w;
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
   postMessage({ type: 'progress', got: total, total, phase: 'init' });
