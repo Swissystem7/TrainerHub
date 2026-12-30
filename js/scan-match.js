@@ -246,12 +246,10 @@
     };
   }
 
-  function notesHe(equipment, matchCount, available) {
-    var fromDetect = (equipment || []).map(function (row) { return TAG_LABELS[row.tag] || row.tag; });
-    var fromChips = (available || []).filter(function (tag) { return tag !== 'bodyweight'; }).map(function (tag) {
+  function notesHe(matchCount, available) {
+    var gear = (available || []).filter(function (tag) { return tag !== 'bodyweight'; }).map(function (tag) {
       return TAG_LABELS[tag] || tag;
     });
-    var gear = fromDetect.length ? fromDetect : fromChips;
     var seen = gear.length
       ? 'הציוד הזמין: ' + gear.join(', ') + '. '
       : 'בלי ציוד מלבד משקל גוף. ';
@@ -267,7 +265,11 @@
       if (Array.isArray(row.bbox) && row.bbox.length === 4) clean.bbox = row.bbox.map(clip01);
       return clean;
     });
-    var available = withBodyweight((input.available_tags || []).concat(detected.map(function (row) { return row.tag; })));
+    // selected_tags is the person's final choice: gear they switched off stays
+    // off even though the model detected it. Without it, every detection counts.
+    var available = withBodyweight(Array.isArray(input.selected_tags)
+      ? input.selected_tags
+      : (input.available_tags || []).concat(detected.map(function (row) { return row.tag; })));
     var env = input.detected_environment || manualEnvironment();
     var matched = matchExercises(exercises, available);
     var plan = buildWeeklyPlan(matched);
@@ -293,7 +295,7 @@
         };
       }),
       suggested_weekly_plan: plan,
-      notes_he: input.notes_he || notesHe(detected, matched.length, available)
+      notes_he: input.notes_he || notesHe(matched.length, available)
     };
   }
 

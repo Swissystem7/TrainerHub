@@ -188,7 +188,7 @@
       return '<span class="tag">' + TH.esc(label) + ' ' + Math.round((row.confidence || 0) * 100) + '%</span>';
     }).join('') || '<span class="tag">משקל גוף</span>';
     var result = THScan.buildScanResult(library, {
-      available_tags: selectedTags(),
+      selected_tags: selectedTags(),
       detected_equipment: detected,
       detected_environment: env
     });
