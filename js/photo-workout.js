@@ -638,7 +638,7 @@
       for (let i = Math.max(0, x - w) | 0; i < Math.min(photo.w, x + w); i++) m[j * photo.w + i] = 1;
     tap0 = null;
     $('load').hidden = true;
-    setObject(m, { he: 'החפץ שלי', kind: 'S', h: 45, how: 'אתם סימנתם', byHand: true });
+    setObject(m, { he: 'החפץ שלי', kind: 'N', h: 45, how: 'אתם סימנתם', byHand: true });
     setFix(true);
     $('oname2').focus({ preventScroll: true });
   }
