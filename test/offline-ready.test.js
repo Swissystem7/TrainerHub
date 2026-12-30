@@ -41,7 +41,9 @@ test('the badge checks the same cache and the same files as the service worker',
 test('the opening and workout mode have all their scripts and styles offline', () => {
   for (const page of ['index.html', 'frontend/workout-mode.html']) {
     assert.ok(CORE.includes('./' + page), page);
-    const html = read(page).replace(/<!--[\s\S]*?-->/g, '');
+    // Without the comments: what follows each one's end.
+    const [start, ...rest] = read(page).split('<!--');
+    const html = start + rest.map((part) => part.slice(part.indexOf('-->') + 3)).join('');
     const used = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+\.(?:js|css))"/g)].map((m) => m[1]);
     assert.ok(used.length > 10);
     for (const ref of used) {
