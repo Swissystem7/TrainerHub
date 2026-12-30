@@ -27,8 +27,10 @@ function htmlFiles() {
     })
       .split('\n')
       .filter(Boolean);
-  } catch {
-    files = [];
+  } catch (err) {
+    // Without the list nothing is checked, and that must not look like success.
+    console.error('check:a11y-static: git could not list the HTML files: ' + err.message);
+    process.exit(1);
   }
   return files.filter((f) => !SKIP_DIRS.test(f) && fs.existsSync(path.join(ROOT, f))).sort();
 }
