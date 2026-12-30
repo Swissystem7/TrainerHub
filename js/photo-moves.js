@@ -155,7 +155,7 @@
       side: 'front',
       edge: 78,
       m: ['chest', 'triceps'],
-      k: [lean(11, [70, 216]), lean(25, [70, 214])]
+      k: [lean(11, [78, 216]), lean(25, [78, 214])]
     }),
     deadlift: (H) => {
       const y = clamp(H, 26, 128),
