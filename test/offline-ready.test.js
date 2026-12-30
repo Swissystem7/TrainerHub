@@ -55,6 +55,37 @@ test('the opening and workout mode have all their scripts and styles offline', (
     assert.ok(CORE.includes(file), file);
 });
 
+test('every page is kept for offline, with its scripts, styles and fonts', () => {
+  const kept = new Set([...SHELL, ...EXTRA]);
+  const pages = ['', 'frontend/'].flatMap((dir) =>
+    fs
+      .readdirSync(path.join(ROOT, dir))
+      .filter((name) => name.endsWith('.html'))
+      .map((name) => dir + name)
+  );
+  const from = (file, ref) => './' + path.posix.normalize(path.posix.join(path.posix.dirname(file), ref));
+  for (const page of pages) {
+    assert.ok(kept.has('./' + page), page);
+    const html = read(page);
+    for (const [, ref] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^":?#]+\.(?:js|css))"/g))
+      assert.ok(kept.has(from(page, ref)), `${page} needs ${ref}`);
+  }
+  for (const file of [...pages, ...[...kept].filter((name) => name.endsWith('.css'))])
+    for (const [, ref] of read(file).matchAll(/url\(['"]?([^'":)]+\.woff2)['"]?\)/g))
+      assert.ok(kept.has(from(file, ref)), `${file} needs ${ref}`);
+  // Started with new Worker and fetch, so no tag names them.
+  for (const file of ['./js/photo-worker.js', './data/photo-objects.json']) assert.ok(kept.has(file), file);
+});
+
+test('no script is downloaded for offline that nothing on the site uses', () => {
+  const kept = [...SHELL, ...EXTRA].filter((file) => /\.(html|js)$/.test(file));
+  for (const script of kept.filter((file) => file.endsWith('.js'))) {
+    const name = path.posix.basename(script);
+    const used = kept.some((file) => file !== script && file !== './js/offline-ready.js' && read(file).includes(name));
+    assert.ok(used || script === './js/offline-ready.js', script);
+  }
+});
+
 // ---- checkReady ----
 
 test('ready only when every file is there', () => {
@@ -198,6 +229,16 @@ test('after one visit to the opening, workout mode and the other pages open with
   assert.equal((await visitor.get(link, 'navigate')).body, `v1 ${SITE}frontend/workout-mode.html`);
   for (const file of [...SHELL, ...EXTRA]) assert.equal((await visitor.get(file.slice(2))).status, 200, file);
   assert.equal((await visitor.get('no-such-file.json')).status, 503);
+});
+
+test('a new version drops only the old copies of this site', async () => {
+  const visitor = phone(siteOf());
+  // The cache storage is shared by every site under swissystem7.github.io, and
+  // js/photo-worker.js keeps its 38 MB download in a cache of its own.
+  const others = ['melodymath-offline-v118', 'shiramiram-cache-v32', 'photo-ai-a96575d'];
+  for (const name of ['trainerhub-v1', 'trainerhub-v3', ...others]) visitor.stores.set(name, new Map());
+  await visitor.start();
+  assert.deepEqual([...visitor.stores.keys()].sort(), [...others, CACHE_NAME].sort());
 });
 
 test('a missing shell file stops the install; a missing extra file does not matter', async () => {

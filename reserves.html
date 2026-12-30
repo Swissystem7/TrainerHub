@@ -122,9 +122,9 @@
     <div id="testFields"></div>
     <div class="actions" role="toolbar" aria-label="פעולות מדדי מילואים">
       <button type="button" id="saveBtn" aria-label="שמור תוצאות מדדים">שמור תוצאות</button>
-      <button type="button" class="ghost" id="evalBtn" aria-label="בדוק עובר או לא עובר בלי לשמור">בדיקה בלי שמירה</button>
-      <button type="button" class="ghost" id="shareReservesWhatsappBtn" aria-label="שתף סיכום מדדים בוואטסאפ">שתף בוואטסאפ</button>
-      <button type="button" class="ghost" id="resetBtn" aria-label="נקה תוצאות שמורות">נקה שמורים</button>
+      <button type="button" class="ghost" id="evalBtn" aria-label="בדיקה בלי שמירה: עובר או לא עובר">בדיקה בלי שמירה</button>
+      <button type="button" class="ghost" id="shareReservesWhatsappBtn" aria-label="שתף בוואטסאפ את סיכום המדדים">שתף בוואטסאפ</button>
+      <button type="button" class="ghost" id="resetBtn" aria-label="נקה שמורים: מחיקת התוצאות השמורות">נקה שמורים</button>
     </div>
   </section>
 
@@ -668,8 +668,9 @@
         btn.className = isDone ? 'chip' : 'chip ghost';
         btn.setAttribute('data-week', String(w));
         btn.setAttribute('data-day', String(d));
-        btn.setAttribute('aria-label', 'שבוע ' + w + ' אימון ' + d + (isDone ? ' הושלם' : ' סמן כהושלם'));
-        btn.textContent = 'אימון ' + (d === 1 ? 'א׳' : d === 2 ? 'ב׳' : 'ג׳') + (isDone ? ' ✓' : '');
+        var dayName = 'אימון ' + (d === 1 ? 'א׳' : d === 2 ? 'ב׳' : 'ג׳');
+        btn.setAttribute('aria-label', 'שבוע ' + w + ' ' + dayName + (isDone ? ', הושלם' : ', סמן כהושלם'));
+        btn.textContent = dayName + (isDone ? ' ✓' : '');
 
         ((weekNum, dayNum) => {
           btn.addEventListener('click', () => {

@@ -195,7 +195,7 @@ test('5) sw.js activate event handler cleans up old cache versions', async () =>
   await waitUntilPromise;
 
   assert.ok(harness.deletedKeys.includes('trainerhub-old-v0'), 'old cache trainerhub-old-v0 must be deleted');
-  assert.ok(harness.deletedKeys.includes('legacy-cache'), 'legacy cache legacy-cache must be deleted');
+  assert.ok(!harness.deletedKeys.includes('legacy-cache'), 'a cache of another site on the same origin must be kept');
   assert.ok(
     harness.deletedKeys.includes('trainerhub-v1'),
     'the cache-first v1 cache (frozen code and video catalog) must be dropped'
