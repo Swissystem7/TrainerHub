@@ -916,19 +916,6 @@ function renderLiveWorkoutControls() {
   btnRow.style.justifyContent = 'center';
   btnRow.style.marginTop = '4px';
 
-  // 5. completeSetBtn
-  const completeBtn = document.createElement('button');
-  completeBtn.type = 'button';
-  completeBtn.id = 'completeSetBtn';
-  completeBtn.className = 'ctrl-btn primary';
-  completeBtn.style.minHeight = '42px';
-  completeBtn.style.padding = '8px 16px';
-  completeBtn.style.borderRadius = '10px';
-  completeBtn.textContent = 'השלם סט';
-  completeBtn.setAttribute('aria-label', 'השלם סט ותעד');
-  completeBtn.addEventListener('click', handleLiveCompleteSet);
-  btnRow.appendChild(completeBtn);
-
   // 6. finishAndSaveBtn
   const finishBtn = document.createElement('button');
   finishBtn.type = 'button';
@@ -963,10 +950,6 @@ function renderLiveWorkoutControls() {
 
   card.appendChild(btnRow);
   container.appendChild(card);
-}
-
-function handleLiveCompleteSet() {
-  markSetDone();
 }
 
 function handleLiveFinishAndSave() {
@@ -1460,10 +1443,6 @@ function renderExercise(step) {
   if (timerDisp) {
     timerDisp.textContent = '00:00';
   }
-  const compBtn = document.getElementById('completeSetBtn');
-  if (compBtn) {
-    compBtn.style.display = '';
-  }
   if (typeof updateTempoCue === 'function') {
     updateTempoCue(0);
   }
@@ -1545,10 +1524,6 @@ function renderRest(step) {
   const timerDisp = document.getElementById('restTimerDisplay');
   if (timerDisp && step) {
     timerDisp.textContent = formatTime(step.duration);
-  }
-  const compBtn = document.getElementById('completeSetBtn');
-  if (compBtn) {
-    compBtn.style.display = 'none';
   }
 
   if (typeof speakNext === 'function') speakNext(step);
