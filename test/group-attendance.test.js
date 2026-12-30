@@ -125,6 +125,25 @@ test('the weekly summary has counts and no nicknames', () => {
   assert.equal(group.weekSummary(state, '2026-12-27'), 'סיכום שבוע: 0 אימונים, ממוצע 0 חניכים');
 });
 
+test('new members survive the ID limit without reusing past attendance IDs', () => {
+  for (const next of [1_000_000_000, 999_999_999, 999_999_998]) {
+    for (const reload of [true, false]) {
+      const sessions = [{ date: '2026-01-01', present: ['m1'] }];
+      const storage = box(JSON.stringify({ next, sessions }));
+      let state = group.load(storage);
+      const added = ['Noa', 'Dan', 'Tal'];
+      for (const name of added) {
+        state = group.addMember(state, name);
+        assert.equal(group.save(state, storage), true);
+        if (reload) state = group.load(storage);
+      }
+      const { members } = group.load(storage);
+      assert.deepEqual(names(members), added, `next=${next}, reload=${reload}`);
+      assert.equal(new Set(['m1', ...members.map((m) => m.id)]).size, 4);
+    }
+  }
+});
+
 test('the group survives a reload, and damaged storage gives an empty group', () => {
   let state = group.markPresent(roster('דני', 'נועה'), '2026-12-20', ['m1']);
   state = group.addProgress(group.startChallenge(state, 'bear-week', 'advanced', '2026-12-20'), 50);
