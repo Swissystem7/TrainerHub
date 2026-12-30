@@ -1,0 +1,85 @@
+{
+ "_meta": {
+  "feature": "TH-R3",
+  "source": "Software Advice reviews of Trainerize (no group reports); Who's In Clubs (attendance is what clubs pay for)",
+  "rule": "group total only, no per-person scores; any level variant counts (wall push-up = push-up)",
+  "weeks": 1
+ },
+ "challenges": [
+  {
+   "id": "push-week",
+   "name_he": "שבוע שכיבות סמיכה",
+   "unit_he": "חזרות",
+   "per_person": {
+    "beginner": 60,
+    "advanced": 150
+   },
+   "counts_he": "כל גרסה נספרת: קיר, ספסל או מלאה"
+  },
+  {
+   "id": "squat-week",
+   "name_he": "שבוע סקוואטים",
+   "unit_he": "חזרות",
+   "per_person": {
+    "beginner": 100,
+    "advanced": 250
+   },
+   "counts_he": "סקוואט לספסל, חופשי או קפיצה"
+  },
+  {
+   "id": "plank-week",
+   "name_he": "שבוע פלאנק",
+   "unit_he": "דקות",
+   "per_person": {
+    "beginner": 5,
+    "advanced": 12
+   },
+   "counts_he": "כל פלאנק, גם עם ידיים על ספסל"
+  },
+  {
+   "id": "km-week",
+   "name_he": "שבוע קילומטרים",
+   "unit_he": "ק״מ",
+   "per_person": {
+    "beginner": 3,
+    "advanced": 10
+   },
+   "counts_he": "הליכה מהירה או ריצה"
+  },
+  {
+   "id": "hang-week",
+   "name_he": "שבוע מתח",
+   "unit_he": "שניות תלייה או עליות",
+   "per_person": {
+    "beginner": 120,
+    "advanced": 40
+   },
+   "counts_he": "מתחילים סופרים שניות תלייה, מתקדמים סופרים עליות",
+   "note": "different unit per level; show two bars"
+  },
+  {
+   "id": "bear-week",
+   "name_he": "שבוע זחילת דוב",
+   "unit_he": "מטר",
+   "per_person": {
+    "beginner": 100,
+    "advanced": 300
+   },
+   "counts_he": "זחילה קדימה, אחורה או הצידה"
+  }
+ ],
+ "strings_he": {
+  "section_title": "הקבוצה שלי",
+  "roster_hint": "כינוי בלבד, בלי שם מלא ובלי טלפון. נשמר רק במכשיר הזה.",
+  "add_member": "הוספת חניך/ה",
+  "today": "נוכחות היום",
+  "present_n": "{n} הגיעו היום",
+  "rate": "{name}: {p}% נוכחות ב-4 השבועות האחרונים",
+  "missing_14": "לא הגיעו 14 יום: {names}",
+  "challenge_add": "כמה עשתה הקבוצה היום?",
+  "challenge_progress": "{done} מתוך {target} {unit}",
+  "challenge_done": "הקבוצה השלימה את האתגר! 🎉",
+  "share": "שליחת סיכום בוואטסאפ",
+  "share_text": "סיכום שבוע: {sessions} אימונים, ממוצע {avg} חניכים, אתגר {challenge}: {done}/{target} {unit}"
+ }
+}

@@ -42,6 +42,8 @@
       min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; font: 500 15px 'Heebo', sans-serif; transition: all 0.2s;
     }
     .exit-btn:hover { border-color: #7f1d1d; color: #f87171; }
+    #btnOffline:hover { border-color: #F47B70; color: #F0ECEB; }
+    #btnOffline:disabled { opacity: 0.5; cursor: progress; }
 
     /* ── Progress ── */
     .progress-wrap {
@@ -128,6 +130,21 @@
     .next-preview .label { font-size: 0.75rem; color: #C8C3C2; margin-bottom: 4px; }
     .next-preview .name { font-size: 1.05rem; color: #E6B731; font-weight: 700; }
     .next-preview .detail { font-size: 0.82rem; color: #C8C3C2; margin-top: 4px; }
+
+    /* Three versions of the exercise, for a mixed group */
+    .levels { width: min(340px, 90vw); background: #201817; border: 1px solid #342C2A; border-radius: 12px; text-align: right; }
+    .levels summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; cursor: pointer; font-weight: 700; font-size: 0.95rem; color: #F0ECEB; list-style: none; }
+    .levels summary::-webkit-details-marker { display: none; }
+    .levels summary::after { content: '+'; font-size: 1.4rem; color: #E6B731; }
+    .levels[open] summary::after { content: '−'; }
+    .levels summary:focus-visible, .levels input:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+    .levels dl { margin: 0; padding: 0 16px; }
+    .levels dl > div { padding: 10px 0; border-top: 1px solid #342C2A; }
+    .levels dt { font-size: 0.8rem; font-weight: 700; color: #E6B731; }
+    .levels dd { margin: 2px 0 0; font-size: 1rem; font-weight: 600; color: #F0ECEB; line-height: 1.4; }
+    .levels dd span { display: block; font-size: 0.9rem; font-weight: 400; color: #C8C3C2; }
+    .levels label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-top: 1px solid #342C2A; font-size: 0.9rem; cursor: pointer; }
+    .levels input { width: 22px; height: 22px; accent-color: #C22826; }
 
     /* Exercise notes */
     .ex-notes {
@@ -378,6 +395,13 @@
   <p id="liveTempGearStatus" role="status" aria-live="polite" style="font-size:0.8rem;color:#FFA196;margin:0"></p>
 </section>
 
+<!-- Ready for a place with no signal (js/offline-ready.js) -->
+<div id="offlinePanel" style="padding:8px 24px;display:flex;gap:4px 14px;align-items:center;justify-content:center;flex-wrap:wrap;flex-shrink:0;text-align:center;font-size:0.85rem;color:#C8C3C2">
+  <p id="offlineReady" role="status" hidden style="color:#FFA196"></p>
+  <button type="button" class="exit-btn" id="btnOffline" hidden>הכן את האימון לשטח</button>
+  <p id="offlineSaved" role="status"></p>
+</div>
+
 <!-- Stage (main exercise display) -->
 <main class="stage" id="stage">
   <div id="liveMediaPanel" class="live-media-panel" role="region" aria-label="תצוגת הדגמה ודגשי טכניקה" style="display:none"></div>
@@ -488,6 +512,8 @@
 <script src="../js/interval-clock.js"></script>
 <script src="../js/session-rpe.js"></script>
 <script src="../js/gym-availability.js"></script>
+<script src="../js/offline-ready.js"></script>
+<script src="../js/level-ladder.js"></script>
 <script>
 /* ═══════════════════════════════════════════
    DATA LOADING & FLATTENING
@@ -990,6 +1016,11 @@ function renderIntervalClock() {
     intervalClockState ? THIntervalClock.formatIntervalClock(intervalClockState) : '';
 }
 
+// With no internet the exercise text stays, and the picture saved at home comes above it.
+function savedPicture(clip) {
+  return clip && typeof THOfflineReady !== 'undefined' ? THOfflineReady.offlinePicture(clip, TH) : '';
+}
+
 function initIntervalClock() {
   const select = document.getElementById('intervalModeSelect');
   if (!select || typeof THIntervalClock === 'undefined') return;
@@ -1017,6 +1048,7 @@ document.addEventListener('DOMContentLoaded', () => {
   workout = loadWorkout();
   originalWorkoutSnapshot = workout ? JSON.parse(JSON.stringify(workout)) : null;
   initTempGearOverrideUI();
+  initOfflinePanel();
   if (TH.workoutPrefs) updateTtsButton();
   if (typeof THLiveWorkout !== 'undefined' && workout) {
     liveSession = THLiveWorkout.createLiveSession(workout);
@@ -1049,7 +1081,20 @@ document.addEventListener('DOMContentLoaded', () => {
   initJointPrepPanel(workout);
 
   renderStep();
+  if (typeof initLevels === 'function') initLevels();
 });
+
+function initOfflinePanel() {
+  if (typeof THOfflineReady === 'undefined') return;
+  THOfflineReady.mountBadge(document.getElementById('offlineReady'));
+  if (!workout) return;
+  // The pictures come from the catalog, so the button waits for it.
+  TH.ready(() => {
+    THOfflineReady.mountPrepare(
+      document.getElementById('btnOffline'), document.getElementById('offlineSaved'), workout, TH
+    );
+  });
+}
 
 function initJointPrepPanel(activeWorkout) {
   const panel = document.getElementById('jointPrepPanel');
@@ -1327,7 +1372,8 @@ function renderExercise(step) {
 
   const notes = step.notes ? `<div class="ex-notes" role="note" aria-label="דגשי ביצוע">💡 ${esc(step.notes)}</div>` : '';
   const clip = TH.findExercise(step);
-  const videoHtml = clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '';
+  const picture = typeof savedPicture === 'function' ? savedPicture(clip) : '';
+  const videoHtml = picture + (clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '');
 
   stage.innerHTML = `
     <div class="phase-label">${esc(step.phase)}</div>
@@ -1338,7 +1384,9 @@ function renderExercise(step) {
     ${repsOrTime}
     ${typeof setLogMarkup === 'function' ? setLogMarkup(step) : ''}
     ${notes}
+    <div id="levelsSlot"></div>
   `;
+  if (typeof paintLevels === 'function') paintLevels(step);
   announceStatus(step.name + (step.totalSets > 1 ? (', סט ' + step.set + ' מתוך ' + step.totalSets) : ''));
 
   const livePanel = document.getElementById('liveMediaPanel');
@@ -1391,6 +1439,45 @@ function renderExercise(step) {
     countdownMax = step.duration;
     updateClockDisplay(countdown, countdownMax);
   }
+}
+
+// A mixed group does one workout: the same movement for beginners, intermediate and
+// advanced. Exercises without a ladder show nothing.
+const levelsView = { open: false, lowImpact: false };
+const LEVEL_NAMES = { beginner: 'מתחילים', intermediate: 'ביניים', advanced: 'מתקדמים' };
+function paintLevels(step) {
+  const slot = document.getElementById('levelsSlot');
+  if (!slot || typeof THLevelLadder === 'undefined') return;
+  const levels = THLevelLadder.levelsFor({ name: step.name, id: step.id }, { lowImpact: levelsView.lowImpact });
+  if (!levels) { slot.innerHTML = ''; return; }
+  const hasJump = JSON.stringify(THLevelLadder.levelsFor(step, { lowImpact: true })) !==
+    JSON.stringify(THLevelLadder.levelsFor(step, { lowImpact: false }));
+  slot.innerHTML = '<details class="levels"' + (levelsView.open ? ' open' : '') + '>' +
+    '<summary>קבוצה מעורבת? שלוש רמות</summary><dl>' +
+    THLevelLadder.LEVELS.map((level) =>
+      '<div><dt>' + LEVEL_NAMES[level] + '</dt><dd>' + esc(levels[level].name_he) + '<span>' + esc(levels[level].dose_he) + '</span></dd></div>'
+    ).join('') + '</dl>' +
+    (hasJump ? '<label for="lowImpact"><input type="checkbox" id="lowImpact"' + (levelsView.lowImpact ? ' checked' : '') + '>בלי קפיצות</label>' : '') +
+    '</details>';
+  slot.querySelector('details').addEventListener('toggle', (event) => { levelsView.open = event.target.open; });
+  slot.querySelector('#lowImpact')?.addEventListener('change', (event) => {
+    levelsView.lowImpact = event.target.checked;
+    levelsView.open = true;
+    paintLevels(step);
+    document.getElementById('lowImpact').focus();
+  });
+}
+function initLevels() {
+  if (typeof THLevelLadder === 'undefined') return;
+  fetch(TH.assetUrl('content/group-levels/level-ladder.json'))
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      if (!data || !THLevelLadder.load(data).ok) return;
+      // Only the card is added: drawing the step again would restart a running plank.
+      const step = steps[stepIdx];
+      if (step && step.type === 'exercise') paintLevels(step);
+    })
+    .catch(() => {});
 }
 
 function renderRest(step) {
@@ -2007,7 +2094,8 @@ function refreshStepMedia() {
     if (nameEl) nameEl.textContent = clip.he;
   }
   if (slot) {
-    slot.innerHTML = clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '';
+    const picture = typeof savedPicture === 'function' ? savedPicture(clip) : '';
+    slot.innerHTML = picture + (clip ? TH.mediaMarkup(clip, { className: 'ex-media', eager: true }) : '');
   }
   const livePanel = document.getElementById('liveMediaPanel');
   if (livePanel && typeof LiveMediaPanel !== 'undefined' && typeof LiveMediaPanel.renderMediaPanel === 'function') {

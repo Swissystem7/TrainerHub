@@ -146,6 +146,7 @@
   <a href="./library.html">ספריית סרטונים</a>
   <a href="./exercises.html">ספריית תרגילים</a>
   <a href="./scan.html">סריקת סביבה</a>
+  <a href="./group.html">הקבוצה שלי</a>
   <a href="./booklet.html">תיק בטיחות</a>
   <a href="./reserves.html">מדדי מילואים</a>
   <a href="reserves.html">מסלול כושר למילואים</a>
@@ -218,6 +219,7 @@
       <a class="hv-link" href="#plan">חימום, עומס, מקורות והדפסה</a>
       <a class="hv-link" href="#build">כל אפשרויות הבנייה</a>
       <p class="hv-stop" id="hv-stop" hidden></p>
+      <p class="hv-small" id="offlineReady" role="status" hidden></p>
       <p class="hv-small">האימון נבנה מהמאגר של TrainerHub, במכשיר שלך. זה לא מבטיח תוצאה גופנית. הדמות מציירת את דפוס התנועה, והתרגיל המדויק נמצא בסרטון.</p>
     </section>
   </main>
@@ -258,6 +260,7 @@
       <ul>
         <li><a href="./frontend/workout-mode.html"><b>מצב אימון חי</b><span>טיימר, סרטון, ורישום חזרות ומשקל</span></a></li>
         <li><a href="./journal.html"><b>יומן ביצוע</b><span>מה בוצע, מתאמנים ושיאים</span></a></li>
+        <li><a href="./group.html"><b>הקבוצה שלי</b><span>נוכחות, מי נעלם, ואתגר שבועי</span></a></li>
         <li><a href="./reserves.html"><b>מסלול כושר למילואים</b><span>תוכנית ומדדים</span></a></li>
         <li><a href="./library.html"><b>ספריית סרטונים</b><span>כל הסרטונים עם סינון</span></a></li>
         <li><a href="./exercises.html"><b>ספריית תרגילים</b><span>כרטיס לכל תרגיל</span></a></li>
@@ -1438,6 +1441,7 @@
 
   if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
+      if (typeof THOfflineReady !== 'undefined') THOfflineReady.mountBadge(document.getElementById('offlineReady'));
       navigator.serviceWorker.register('./sw.js').then((reg) => {
         const showUpdateNotice = () => {
           const banner = document.getElementById('pwa-update-notice');
@@ -1478,6 +1482,7 @@
 <script src="./js/figure.js"></script>
 <script src="./js/home-plan.js"></script>
 <script src="./js/home.js"></script>
+<script src="./js/offline-ready.js"></script>
 </body>
 </html>
 

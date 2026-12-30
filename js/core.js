@@ -1355,14 +1355,16 @@
 
 	function mappedAlias(key) {
 		if (!key) return null;
-		var mapped =
-			NAME_ALIASES[key] ||
-			NAME_ALIASES[normalizeName(key)] ||
-			NAME_ALIASES[foldHe(key)];
+		var mapped = aliasId(key);
 		if (!mapped) return null;
 		var entry = catalog[mapped];
 		if (entry && isPlayable(entry)) return entry;
 		return null;
+	}
+
+	// The catalog id a spoken or pasted name stands for, even before the catalog loads.
+	function aliasId(name) {
+		return NAME_ALIASES[name] || NAME_ALIASES[normalizeName(name)] || NAME_ALIASES[foldHe(name)] || null;
 	}
 
 	function aliasListHas(entry, key) {
@@ -5502,6 +5504,8 @@
 		store: { get: storeGet, set: storeSet, remove: storeRemove },
 		assetUrl: assetUrl,
 		heName: heName,
+		aliasId: aliasId,
+		isOnline: isOnline,
 		findExercise: findExercise,
 		setReelDriveVideos: setReelDriveVideos,
 		catalogSrc: catalogSrc,
