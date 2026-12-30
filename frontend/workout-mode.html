@@ -145,6 +145,18 @@
     .ex-media-wrap { width: min(340px, 90vw); }
     .ex-media-segment, .ex-media-fallback { color: #9ca3af; font-size: 0.8rem; margin-top: 6px; }
 
+    /* Loading skeleton — shown in the stage / media slot until real content renders,
+       so first paint is never a blank black stage or a false "no workout" message. */
+    .ex-skeleton { width: min(340px, 90vw); margin: 0 auto; }
+    .ex-skeleton .skel-media {
+      height: 180px; border-radius: 12px; border: 1px solid #28423C;
+      background: linear-gradient(100deg, #0d1a17 40%, #28423C 50%, #0d1a17 60%);
+      background-size: 200% 100%; animation: skel-shimmer 1.4s ease-in-out infinite;
+    }
+    .ex-skeleton .skel-text { color: #9ca3af; font-size: 0.85rem; margin-top: 8px; }
+    @keyframes skel-shimmer { from { background-position: 180% 0; } to { background-position: -20% 0; } }
+    @media (prefers-reduced-motion: reduce) { .ex-skeleton .skel-media { animation: none; } }
+
     /* ── Controls ── */
     .controls {
       flex-shrink: 0;
@@ -261,7 +273,11 @@
 
 <!-- Stage (main exercise display) -->
 <main class="stage" id="stage">
-  <div class="empty-state" id="emptyState" role="status" aria-live="polite">
+  <div class="ex-skeleton" id="stageLoading" role="status" aria-live="polite">
+    <div class="skel-media" aria-hidden="true"></div>
+    <p class="skel-text">טוען אימון…</p>
+  </div>
+  <div class="empty-state" id="emptyState" role="status" aria-live="polite" style="display:none">
     <div class="big" aria-hidden="true">🏋️</div>
     <p>לא נמצא אימון פעיל.<br>פתח לינק מתאמן, לינק לקליפ מהספרייה, או חזור למסך בניית האימון.</p>
     <button type="button" class="go-back" onclick="window.location.href='../'" aria-label="מעבר למסך בניית אימון">→ בנה אימון</button>
@@ -470,6 +486,9 @@ let completedStepIds = new Set();
 ═══════════════════════════════════════════ */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Init has run: the loading skeleton is replaced by the real stage content
+  // (renderStep) or by the empty state, both handled below.
+  document.getElementById('stageLoading').style.display = 'none';
   // The catalog arrives over the network, often after the trainee already
   // tapped start. It only adds the clip of the current exercise, so it must not
   // re-render the step: renderStep() would restart a running plank from its full
@@ -535,7 +554,11 @@ function renderExercise(step) {
 
   const notes = step.notes ? `<div class="ex-notes" role="note" aria-label="דגשי ביצוע">💡 ${esc(step.notes)}</div>` : '';
   const clip = TH.findExercise(step);
-  const videoHtml = clip ? TH.mediaMarkup(clip, { className: 'ex-media' }) : '';
+  // No clip yet (catalog still loading): show a skeleton in the media slot
+  // instead of an empty black box. refreshStepMedia() replaces the slot's
+  // innerHTML when the catalog arrives, which removes the skeleton.
+  const videoHtml = clip ? TH.mediaMarkup(clip, { className: 'ex-media' })
+    : '<div class="ex-skeleton" role="status" aria-live="polite"><div class="skel-media" aria-hidden="true"></div><p class="skel-text">טוען הדגמה…</p></div>';
 
   stage.innerHTML = `
     <div class="phase-label">${esc(step.phase)}</div>
