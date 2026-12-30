@@ -167,8 +167,12 @@ test('an own photo works without the download: mark by hand, name it, choose the
     await page.fill('#oname2', 'ארגז חול');
     await page.click('#other button');
     assert.equal(await page.textContent('#oname'), 'ארגז חול');
-    assert.equal(await page.isDisabled('#go'), true);
+    // TH-02: an unidentified object is a marker only, so nothing is loaded
+    // and the workout can start; the safety gate appears only once the user
+    // explicitly calls it a stable surface.
+    assert.equal(await page.isDisabled('#go'), false);
     await page.click('#kinds >> text=משטח יציב');
+    assert.equal(await page.isDisabled('#go'), true);
     await page.check('#ok');
     assert.equal(await page.isDisabled('#go'), false);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
