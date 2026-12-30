@@ -131,6 +131,21 @@
     .next-preview .name { font-size: 1.05rem; color: #E6B731; font-weight: 700; }
     .next-preview .detail { font-size: 0.82rem; color: #C8C3C2; margin-top: 4px; }
 
+    /* Three versions of the exercise, for a mixed group */
+    .levels { width: min(340px, 90vw); background: #201817; border: 1px solid #342C2A; border-radius: 12px; text-align: right; }
+    .levels summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; cursor: pointer; font-weight: 700; font-size: 0.95rem; color: #F0ECEB; list-style: none; }
+    .levels summary::-webkit-details-marker { display: none; }
+    .levels summary::after { content: '+'; font-size: 1.4rem; color: #E6B731; }
+    .levels[open] summary::after { content: '−'; }
+    .levels summary:focus-visible, .levels input:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+    .levels dl { margin: 0; padding: 0 16px; }
+    .levels dl > div { padding: 10px 0; border-top: 1px solid #342C2A; }
+    .levels dt { font-size: 0.8rem; font-weight: 700; color: #E6B731; }
+    .levels dd { margin: 2px 0 0; font-size: 1rem; font-weight: 600; color: #F0ECEB; line-height: 1.4; }
+    .levels dd span { display: block; font-size: 0.9rem; font-weight: 400; color: #C8C3C2; }
+    .levels label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-top: 1px solid #342C2A; font-size: 0.9rem; cursor: pointer; }
+    .levels input { width: 22px; height: 22px; accent-color: #C22826; }
+
     /* Exercise notes */
     .ex-notes {
       font-size: 0.85rem; color: #C8C3C2; max-width: 340px; white-space: pre-line;
@@ -498,6 +513,7 @@
 <script src="../js/session-rpe.js"></script>
 <script src="../js/gym-availability.js"></script>
 <script src="../js/offline-ready.js"></script>
+<script src="../js/level-ladder.js"></script>
 <script>
 /* ═══════════════════════════════════════════
    DATA LOADING & FLATTENING
@@ -1065,6 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initJointPrepPanel(workout);
 
   renderStep();
+  if (typeof initLevels === 'function') initLevels();
 });
 
 function initOfflinePanel() {
@@ -1367,7 +1384,9 @@ function renderExercise(step) {
     ${repsOrTime}
     ${typeof setLogMarkup === 'function' ? setLogMarkup(step) : ''}
     ${notes}
+    <div id="levelsSlot"></div>
   `;
+  if (typeof paintLevels === 'function') paintLevels(step);
   announceStatus(step.name + (step.totalSets > 1 ? (', סט ' + step.set + ' מתוך ' + step.totalSets) : ''));
 
   const livePanel = document.getElementById('liveMediaPanel');
@@ -1420,6 +1439,45 @@ function renderExercise(step) {
     countdownMax = step.duration;
     updateClockDisplay(countdown, countdownMax);
   }
+}
+
+// A mixed group does one workout: the same movement for beginners, intermediate and
+// advanced. Exercises without a ladder show nothing.
+const levelsView = { open: false, lowImpact: false };
+const LEVEL_NAMES = { beginner: 'מתחילים', intermediate: 'ביניים', advanced: 'מתקדמים' };
+function paintLevels(step) {
+  const slot = document.getElementById('levelsSlot');
+  if (!slot || typeof THLevelLadder === 'undefined') return;
+  const levels = THLevelLadder.levelsFor({ name: step.name, id: step.id }, { lowImpact: levelsView.lowImpact });
+  if (!levels) { slot.innerHTML = ''; return; }
+  const hasJump = JSON.stringify(THLevelLadder.levelsFor(step, { lowImpact: true })) !==
+    JSON.stringify(THLevelLadder.levelsFor(step, { lowImpact: false }));
+  slot.innerHTML = '<details class="levels"' + (levelsView.open ? ' open' : '') + '>' +
+    '<summary>קבוצה מעורבת? שלוש רמות</summary><dl>' +
+    THLevelLadder.LEVELS.map((level) =>
+      '<div><dt>' + LEVEL_NAMES[level] + '</dt><dd>' + esc(levels[level].name_he) + '<span>' + esc(levels[level].dose_he) + '</span></dd></div>'
+    ).join('') + '</dl>' +
+    (hasJump ? '<label for="lowImpact"><input type="checkbox" id="lowImpact"' + (levelsView.lowImpact ? ' checked' : '') + '>בלי קפיצות</label>' : '') +
+    '</details>';
+  slot.querySelector('details').addEventListener('toggle', (event) => { levelsView.open = event.target.open; });
+  slot.querySelector('#lowImpact')?.addEventListener('change', (event) => {
+    levelsView.lowImpact = event.target.checked;
+    levelsView.open = true;
+    paintLevels(step);
+    document.getElementById('lowImpact').focus();
+  });
+}
+function initLevels() {
+  if (typeof THLevelLadder === 'undefined') return;
+  fetch(TH.assetUrl('content/group-levels/level-ladder.json'))
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      if (!data || !THLevelLadder.load(data).ok) return;
+      // Only the card is added: drawing the step again would restart a running plank.
+      const step = steps[stepIdx];
+      if (step && step.type === 'exercise') paintLevels(step);
+    })
+    .catch(() => {});
 }
 
 function renderRest(step) {

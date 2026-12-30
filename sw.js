@@ -67,11 +67,14 @@ const APP_SHELL_FILES = [
   './js/session-rpe.js',
   './js/breath-pacer.js',
   './js/offline-ready.js',
+  './js/level-ladder.js',
+  './content/group-levels/level-ladder.json',
   './manifest.webmanifest'
 ];
 // Best effort, after the shell: the other pages and their data. No videos.
 const EXTRA_FILES = [
   './booklet.html',
+  './group.html',
   './library.html',
   './manage.html',
   './offer.html',
@@ -96,10 +99,10 @@ const EXTRA_FILES = [
   './js/exercise-card-fallback.js',
   './js/feedback.js',
   './js/group-attendance.js',
+  './js/group-page.js',
   './js/group-scoreboard.js',
   './js/journal-search.js',
   './js/ladder-sets.js',
-  './js/level-ladder.js',
   './js/mesocycle-advisor.js',
   './js/natural-workout-flow.js',
   './js/profile.js',
@@ -118,7 +121,6 @@ const EXTRA_FILES = [
   './data/exercises.json',
   './content/adaptation-templates.json',
   './content/booklet/team-safety-file.json',
-  './content/group-levels/level-ladder.json',
   './content/group/challenges.json',
   './content/reserves/miluim-track.json'
 ];

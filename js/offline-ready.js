@@ -63,6 +63,8 @@
     './js/session-rpe.js',
     './js/breath-pacer.js',
     './js/offline-ready.js',
+    './js/level-ladder.js',
+    './content/group-levels/level-ladder.json',
     './manifest.webmanifest'
   ];
   const MAX_PICTURES = 20;
