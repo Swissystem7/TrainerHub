@@ -25,8 +25,9 @@ async function get(host, [name, size, hash], onPart) {
   const out = new Uint8Array(size);
   let n = 0;
   try {
-    // The address never changes its content, so a copy the service worker kept is used before the network.
-    const r = (await self.caches?.match(host + name).catch(() => null)) || (await fetch(host + name));
+    // The address never changes its content, so the copy kept below is used before the network.
+    const kept = await self.caches?.match(host + name).catch(() => null);
+    const r = kept || (await fetch(host + name));
     if (!r.ok) throw new Error(`${name} ${r.status}`);
     const rd = r.body.getReader();
     for (;;) {
@@ -41,6 +42,11 @@ async function get(host, [name, size, hash], onPart) {
       v.toString(16).padStart(2, '0')
     ).join('');
     if (n !== size || sum !== hash) throw new Error(`${name} is not the expected file`);
+    // sw.js keeps nothing over 1 MB. This download was asked for, so it is kept here and happens once.
+    if (!kept) {
+      const cache = await self.caches?.open(`photo-ai-${REV}`).catch(() => null);
+      await cache?.put(host + name, new Response(out)).catch(() => {});
+    }
     return out;
   } catch (err) {
     onPart(-n);

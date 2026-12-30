@@ -222,6 +222,15 @@ test('the recognition runs in the browser: a tapped chair is outlined and sat on
     await page.click('#other button');
     const ids = await page.evaluate(() => window.THPhotoWorkout.state.plan.list.map((ex) => ex.id));
     assert.ok(!ids.includes('stepup'), ids.join(', '));
+    // The download happens once: after a reload the kept copy is used, with both addresses closed.
+    await page.context().route(/raw\.githubusercontent\.com/, (route) => route.abort());
+    await page.reload();
+    await page.waitForFunction(() => window.THPhotoWorkout?.state.plan);
+    await page.evaluate(() => window.THPhotoWorkout.openSample(3));
+    await page.evaluate(() => window.THPhotoWorkout.tapAt(170, 700));
+    await page.click('#auto');
+    await page.waitForFunction(() => window.THPhotoWorkout.AI.state !== 'loading', null, { timeout: 180_000 });
+    assert.equal(await page.evaluate(() => window.THPhotoWorkout.AI.state), 'ready');
   });
 });
 
