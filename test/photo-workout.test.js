@@ -225,3 +225,17 @@ test('the figure is not placed on another detected object', () => {
   assert.notEqual(dxq, 0);
   assert.ok(cover({ ...wide, x0: wide.x0 + dxq, x1: wide.x1 + dxq }, pair) <= cover(wide, pair) * 0.75);
 });
+
+test('an object the user marks by hand starts as a marker, never as a stable surface (TH-02)', () => {
+  const src = fs.readFileSync(path.join(root, 'js', 'photo-workout.js'), 'utf8');
+  const mark = src.slice(src.indexOf('function markByHand()'), src.indexOf('function markByHand()') + 700);
+  assert.match(mark, /kind: 'N'/, 'the unidentified object defaults to marker-only');
+  assert.doesNotMatch(mark, /kind: 'S'/, 'never default to a stable, steppable surface');
+  // and a marker plan never puts the user on the object: no step-up, nothing touches it
+  for (const h of HEIGHTS)
+    for (const adv of [false, true]) {
+      const { list } = Plan.build({ kind: 'N', h, adv });
+      assert.ok(!list.some((ex) => ex.id === 'stepup'), `no step-up for a marker (h=${h}, adv=${adv})`);
+      assert.ok(!list.some((ex) => Plan.touches('N', ex)), 'a marker plan touches nothing');
+    }
+});
