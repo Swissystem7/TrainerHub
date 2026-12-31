@@ -26,7 +26,7 @@ const withheld = new Set((gaps.withheld || []).map((w) => w.clipId));
 const coveredByOwnedClip = new Set();
 originals.forEach((c) => { (c.covers || []).forEach((id) => coveredByOwnedClip.add(id)); });
 
-// The 47 compilations, classified by content (sets / variation lists /
+// The 36 compilations, classified by content (sets / variation lists /
 // combos of several movements), minus the two non-exercise content items
 // and the lifestyle montage that the coverage analysis counts as no-match.
 function isCompilation(ex) {
@@ -43,16 +43,16 @@ const compilations = exercises.filter((ex) =>
   !coveredByOwnedClip.has(ex.id) &&
   ((isCompilation(ex) && !NOT_COMPILATIONS.has(ex.id)) || EXTRA_COMPILATIONS.has(ex.id)));
 
-test('the compilation set under discussion is exactly 47', () => {
-  assert.equal(compilations.length, 47);
+test('the compilation set under discussion is exactly 36', () => {
+  assert.equal(compilations.length, 36);
 });
 
 test('every preview entry is an uncovered compilation with a real frame file', () => {
   const ids = Object.keys(FramePreviews.PREVIEWS);
-  assert.equal(ids.length, 43);
+  assert.equal(ids.length, 33);
   const compIds = new Set(compilations.map((ex) => ex.id));
   ids.forEach((id) => {
-    assert.ok(compIds.has(id), id + ' is one of the 47 compilations');
+    assert.ok(compIds.has(id), id + ' is one of the 36 compilations');
     assert.ok(!coveredByOwnedClip.has(id), id + ' has no owned clip of its own');
     const p = FramePreviews.PREVIEWS[id];
     const file = path.join(root, p.frame);
@@ -75,7 +75,7 @@ test('every preview source clip is owned, available and not withheld', () => {
   });
 });
 
-test('the only compilations without a frame are the four documented ones', () => {
+test('the only compilations without a frame are the three documented ones', () => {
   const missing = compilations
     .map((ex) => ex.id)
     .filter((id) => !FramePreviews.framePreviewFor(id))
@@ -83,7 +83,6 @@ test('the only compilations without a frame are the four documented ones', () =>
   assert.deepEqual(missing, [
     'ig-DclaHnEtQtJ',
     'ig-Dcv4lAKitq9',
-    'ig-Ddt0bQRsEQe',
     'ig-DeQzQzyNg8P'
   ]);
 });
