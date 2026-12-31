@@ -16,3 +16,9 @@ videos/*.mp4
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# TWA build artifacts and signing keys — never commit
+android.keystore
+*.keystore
+*.aab
+*.apk
