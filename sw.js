@@ -63,6 +63,7 @@ const APP_SHELL_FILES = [
   './js/tempo-volume.js',
   './js/live-workout.js',
   './js/joint-prep.js',
+  './js/frame-previews.js',
   './js/reel-library.js',
   './js/live-media-panel.js',
   './js/interval-clock.js',
