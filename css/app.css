@@ -125,6 +125,7 @@ video.drive-frame.th-mp4 { object-fit: contain; background: #000; }
 .th-video-soon[hidden] { display: none; }
 .th-video-soon-name { color: var(--th-ink, #f4f7f5); font-size: 1rem; }
 .th-video-soon-label { color: var(--th-muted, #a7b1ab); font-size: 0.95rem; }
+.th-source-link { color: var(--th-accent, #7cc4ff); font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 0.35rem 0.2rem; }
 /* No clip yet: the illustration is a normal block above the name. Left absolute
    (see .th-facade-thumb) it filled the nearest positioned ancestor, which in
    workout mode is the whole stage: name, set and reps were hidden behind it. */

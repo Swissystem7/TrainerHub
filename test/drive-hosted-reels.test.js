@@ -72,8 +72,9 @@ test('Drive-hosted reels stay in the library but never render the reel', functio
     assert.equal(row.thirdParty, true, e.id);
     assert.equal(TH.playableKind(row), 'soon', e.id);
     const html = TH.mediaMarkup(row, { className: 'ex-media' });
-    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
-    assert.doesNotMatch(html, /drive\.google\.com|instagram\.com|youtube\.com|<iframe|<video/);
+    assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/);
+    assert.ok(html.includes('href="https://drive.google.com/file/d/' + row.driveId + '/view"'), e.id + ' links out to its registered Drive copy');
+    assert.doesNotMatch(html, /instagram\.com|youtube\.com|<iframe|<video/);
     const found = TH.findExercise({ name: e.he });
     assert.ok(found && found.driveId === e.driveId, e.he + ' not found by name');
   });

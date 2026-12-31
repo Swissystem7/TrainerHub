@@ -91,9 +91,16 @@ test('unmapped ids return to the coming-soon placeholder', () => {
       found || { id: id, he: id, source: 'youtube', youtubeId: 'xxxxxxxxxxx', thirdParty: true },
       { className: 'ex-media', eager: true }
     );
-    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/, id);
+    // These ids are unmapped from the originals side, but each is a real
+    // third-party catalog row: its face is its illustration plus an honest
+    // watch link to its own source - never an owned clip, never a player.
+    assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/, id);
     assert.doesNotMatch(html, /metaai-/, id);
-    assert.doesNotMatch(html, THIRD, id);
+    assert.doesNotMatch(html, /<iframe|\/embed\/|\/preview/, id);
+    const own = found && (found.youtubeId
+      ? 'href="https://www.youtube.com/watch?v=' + found.youtubeId + '"'
+      : 'href="https://drive.google.com/file/d/' + found.driveId + '/view"');
+    assert.ok(own && html.includes(own), id + ' links out to its own source');
   });
   // 'superman' used to pass this test only because the hidden error fallback
   // inside <video> markup carried the old promise text; it is in fact mapped
@@ -118,8 +125,9 @@ test('an exercise with no original shows a placeholder and no third-party URL', 
   );
   assert.ok(row);
   const html = TH.mediaMarkup(row, { className: 'ex-media', eager: true });
-  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
-  assert.doesNotMatch(html, THIRD);
+  assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/);
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=' + row.youtubeId + '"'), 'the only third-party URL is the watch link to its own source');
+  assert.doesNotMatch(html, /<iframe|youtube\.com\/embed|instagram\.com|facebook\.com|tiktok\.com|drive\.google\.com|i\.ytimg\.com/);
   assert.equal(TH.isPlayable(row), true);
 });
 

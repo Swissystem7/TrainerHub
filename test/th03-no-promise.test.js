@@ -1,8 +1,10 @@
 'use strict';
 
 // TH-03: an exercise with no playable video must not be promised one.
-// The fallback shows the exercise's own illustration and says plainly that
-// there is no demonstration yet - in every markup path, for every entry.
+// The fallback shows the exercise's own illustration; a third-party row whose
+// clip lives at a source gets an honest outgoing link to that source instead
+// of a label (owner-approved option 1), and owned rows keep the plain label.
+// The future promise ("יעלה בקרוב") stays banned in every markup path.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -27,7 +29,9 @@ test('the four TH-03 exercises show their illustration and an honest label, not 
     assert.ok(entry, name + ' is in the catalog');
     const html = TH.mediaMarkup(entry, { className: 'ex-media', eager: true });
     assert.doesNotMatch(html, /יעלה בקרוב/, name);
-    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/, name);
+    assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/, name);
+    assert.ok(html.includes('href="https://drive.google.com/file/d/' + entry.driveId + '/view"'), name + ' links out to its Drive source');
+    assert.doesNotMatch(html, /<iframe|<video/, name);
     assert.match(html, /assets\/posters\/ill-/, name + ' keeps its illustration as the visual');
   }
 });
