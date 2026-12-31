@@ -1,6 +1,6 @@
 # בניית ה־TWA של TrainerHub ל־Play — הוראות לאבירן
 
-החבילה מוכנה בריפו: `twa-manifest.json` (packageId ‏`com.swissystem7.trainerhub`, ‏host ‏`swissystem7.github.io`, ‏startUrl ‏`/TrainerHub/`, שם/צבעים/אייקונים מה־`manifest.webmanifest` החי). מה שנשאר זה להריץ את הבנייה על המחשב שלך ולהעלות ל־Play. **ה־keystore והבנייה לא נכנסים לריפו** — עובדים בתיקייה נפרדת.
+החבילה מוכנה בריפו: `twa-manifest.json` (packageId ‏`com.swissystem.trainerhub`, ‏host ‏`swissystem7.github.io`, ‏startUrl ‏`/TrainerHub/`, שם/צבעים/אייקונים מה־`manifest.webmanifest` החי). מה שנשאר זה להריץ את הבנייה על המחשב שלך ולהעלות ל־Play. **ה־keystore והבנייה לא נכנסים לריפו** — עובדים בתיקייה נפרדת.
 
 הפקודות נבדקו מול התיעוד הרשמי של Bubblewrap CLI (‏GoogleChromeLabs/bubblewrap, ‏packages/cli/README).
 
