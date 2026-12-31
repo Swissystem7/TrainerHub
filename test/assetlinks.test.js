@@ -52,9 +52,12 @@ test('a valid fingerprint and package produce the assetlinks document', () => {
   assert.deepEqual(links[0].target.sha256_cert_fingerprints, [GOOD_FP]);
 });
 
-test('the shipped config carries no invented values, and no live assetlinks file exists', () => {
+test('the shipped config carries the decided package name and no invented fingerprint', () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'play.config.json'), 'utf8'));
-  assert.equal(cfg.packageName, '');
+  // Package name decided by the owner (2026-12-31); the fingerprint does
+  // not exist yet and must stay empty — the generator keeps failing on it
+  // until the real Play app-signing SHA-256 is pasted in.
+  assert.equal(cfg.packageName, 'com.swissystem7.trainerhub');
   assert.equal(cfg.sha256Fingerprint, '');
   assert.equal(fs.existsSync(path.join(root, '.well-known', 'assetlinks.json')), false,
     'with no real fingerprint configured, the route must stay 404 — no file');
