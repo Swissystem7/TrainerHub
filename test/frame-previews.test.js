@@ -47,13 +47,18 @@ test('the compilation set under discussion is exactly 36', () => {
   assert.equal(compilations.length, 36);
 });
 
-test('every preview entry is an uncovered compilation with a real frame file', () => {
+test('every preview entry is a compilation with a real frame file', () => {
   const ids = Object.keys(FramePreviews.PREVIEWS);
-  assert.equal(ids.length, 33);
-  const compIds = new Set(compilations.map((ex) => ex.id));
+  assert.equal(ids.length, 43);
+  // Since the exact-covers wiring, 10 previewed items also have an owned
+  // clip; the frame stays their card face until the card renderer plays
+  // video, so membership is checked against all compilations, covered or
+  // not. The uncovered set above stays the prototype's remaining queue.
+  const allCompilations = exercises.filter((ex) =>
+    (isCompilation(ex) && !NOT_COMPILATIONS.has(ex.id)) || EXTRA_COMPILATIONS.has(ex.id));
+  const compIds = new Set(allCompilations.map((ex) => ex.id));
   ids.forEach((id) => {
-    assert.ok(compIds.has(id), id + ' is one of the 36 compilations');
-    assert.ok(!coveredByOwnedClip.has(id), id + ' has no owned clip of its own');
+    assert.ok(compIds.has(id), id + ' is one of the 47 compilations');
     const p = FramePreviews.PREVIEWS[id];
     const file = path.join(root, p.frame);
     assert.ok(fs.existsSync(file), p.frame + ' exists');
