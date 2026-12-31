@@ -253,7 +253,7 @@
       var playsOriginal = /\/metaai-[a-z0-9-]+\.mp4/.test(video);
       var sourcePill = e.source
         ? '<span class="pill source-pill">' + TH.esc(playsOriginal ? 'מקורי' : ({
-            local: 'מקומי', onedrive: 'סרטון שלנו', drive: 'אין הדגמה', youtube: 'אין הדגמה', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
+            local: 'מקומי', onedrive: 'סרטון שלנו', drive: 'Google Drive', youtube: 'YouTube', metaai: 'מקורי', link: 'קישור חיצוני', user: 'נוסף במאגר'
           }[e.source] || e.source)) + '</span>'
         : '';
       var alts = TH.substitutesFor({ id: e.id }, { limit: 3 });

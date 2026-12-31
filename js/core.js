@@ -3891,12 +3891,48 @@
 		return "";
 	}
 
+	// An honest outgoing link for a third-party clip: the clip exists, it just
+	// does not play inside the app. The link names its host and opens outside,
+	// so the card never pretends to be a player. No reference - no link.
+	function sourceWatchLink(entry) {
+		if (!entry) return "";
+		// Only third-party reference rows carry a bare youtubeId / driveId:
+		// owned rows never do (verified against the merged catalog), and a row
+		// with a verified hosted copy (drivePlayId) is served by the app itself.
+		if (entry.drivePlayId) return "";
+		var url = "", host = "";
+		if (entry.youtubeId) {
+			// A YouTube id is inherently a third-party reference; no owned row carries one.
+			url = "https://www.youtube.com/watch?v=" + encodeURIComponent(entry.youtubeId);
+			host = "YouTube";
+		} else if (
+			entry.driveId &&
+			(entry.thirdParty ||
+				entry.source === "drive" ||
+				entry.source === "onedrive" ||
+				entry.source === "drive-reel")
+		) {
+			// A bare driveId on an owned/hosted row is internal plumbing, not a
+			// source reference - only catalogued third-party rows link out.
+			url = "https://drive.google.com/file/d/" + encodeURIComponent(entry.driveId) + "/view";
+			host = "Google Drive";
+		}
+		if (!url) return "";
+		return (
+			'<a class="th-source-link" href="' +
+			esc(url) +
+			'" target="_blank" rel="noopener">לצפייה במקור ב־' +
+			host +
+			" ↗</a>"
+		);
+	}
+
 	function comingSoonMarkup(cls, entry) {
 		var name = entry && entry.he ? entry.he : "תרגיל";
 		var local = localPosterUrl(entry);
 		// ill-* files are illustrations we made. Reel frames and remote thumbs are not.
 		var ill =
-			local && /(^|\/)ill-[A-Za-z0-9_-]+\.jpg$/i.test(local)
+			local && /(^|\/)ill-[^/\\]+\.jpg$/i.test(local)
 				? '<img class="th-facade-thumb" src="' +
 					esc(local) +
 					'" alt="" />'
@@ -3909,7 +3945,12 @@
 			'<strong class="th-video-soon-name">' +
 			esc(name) +
 			"</strong>" +
-			'<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span></div>'
+			(sourceWatchLink(entry)
+				? sourceWatchLink(entry)
+				: entry && (entry.thirdParty || entry.source === "youtube" || entry.source === "drive" || entry.source === "onedrive" || entry.source === "drive-reel")
+					? ""
+					: '<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span>') +
+			"</div>"
 		);
 	}
 
@@ -3953,6 +3994,9 @@
 			esc(mediaFallbackText(entry)) +
 			"</div>";
 		if (entry.available === false) {
+			var illPoster = localPosterUrl(entry);
+			if (illPoster && /(^|\/)ill-[^/\\]+\.jpg$/i.test(illPoster))
+				return comingSoonMarkup(cls, entry);
 			return (
 				'<div class="' +
 				cls +

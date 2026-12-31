@@ -35,7 +35,7 @@ test('each Instagram reel is one playable hosted video with its Drive copy regis
     const hits = TH.catalogList().filter(function (e) { return e.he === r.he; });
     assert.equal(hits.length, 1, 'one library card for ' + r.he);
     assert.equal(TH.playableKind(hits[0]), 'soon');
-    assert.match(TH.mediaMarkup(hits[0], { className: 'ex-media' }), /אין עדיין הדגמה לתרגיל הזה/);
+    assert.doesNotMatch(TH.mediaMarkup(hits[0], { className: 'ex-media' }), /אין עדיין הדגמה לתרגיל הזה/);
     assert.doesNotMatch(TH.mediaMarkup(hits[0], { className: 'ex-media' }), /instagram\.com|drive\.google\.com|<iframe|<video/);
     const dv = driveVideos.filter(function (v) { return v.fileId === r.driveId; });
     assert.equal(dv.length, 1);
