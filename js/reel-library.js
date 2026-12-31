@@ -375,6 +375,12 @@
     return { primary: url, secondary: '' };
   }
 
+  function framePreviewFor(ex) {
+    var mod = typeof globalThis !== 'undefined' ? globalThis.THFramePreviews : null;
+    if (!mod || typeof mod.framePreviewFor !== 'function' || !ex) return null;
+    return mod.framePreviewFor(ex.id);
+  }
+
   function posterFrameHtml(ex, esc, thumb) {
     esc = esc || function (s) { return String(s == null ? '' : s); };
     var muscle = (ex && ex.muscle_group) || UNKNOWN_MUSCLE;
@@ -383,6 +389,19 @@
     var uncertain = (!thumb && ex && ex.poster_uncertain)
       ? '<span class="uncertain-flag">איור לא ודאי</span>'
       : (thumb && ex && ex.poster_uncertain ? '<span class="uncertain-dot" title="איור לא ודאי"></span>' : '');
+    // A compilation with a frame preview shows the still and its honest
+    // label instead of the bare coming-soon face. Still no video: the
+    // frame is a single image from a clip of one component movement.
+    var preview = framePreviewFor(ex);
+    if (preview) {
+      var mod = globalThis.THFramePreviews;
+      var label = thumb ? '' : '<span class="th-frame-label">' + esc(mod.frameLabel(preview)) + '</span>';
+      return '<div class="poster-frame tone-' + toneName(muscle) + (thumb ? ' is-thumb' : '') + '" data-video="coming-soon" data-frame-preview="' + esc(preview.clipId) + '">' +
+        '<img class="th-frame-img" src="' + esc(preview.frame) + '" alt="" loading="lazy" />' +
+        label +
+        badge + indexNo + uncertain +
+        '</div>';
+    }
     var soon = thumb ? '' : '<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span>';
     return '<div class="poster-frame tone-' + toneName(muscle) + (thumb ? ' is-thumb' : '') + '" data-video="coming-soon">' +
       '<div class="poster-fallback th-video-soon">' + muscleIcon(muscle) + '<span>' + esc(muscle) + '</span>' + soon + '</div>' +
