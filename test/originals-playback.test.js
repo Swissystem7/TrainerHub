@@ -72,7 +72,7 @@ test('every match id plays an original and keeps its id', () => {
       ids.add(id);
     });
   });
-  assert.equal(ids.size, 333);
+  assert.equal(ids.size, 358);
   ids.forEach((id) => {
     const found = TH.findExercise({ id: id, name: id });
     assert.equal(found.id, id, id);
