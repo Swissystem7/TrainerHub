@@ -57,7 +57,7 @@ test('the shipped config carries the decided package name and no invented finger
   // Package name decided by the owner (2026-12-31); the fingerprint does
   // not exist yet and must stay empty — the generator keeps failing on it
   // until the real Play app-signing SHA-256 is pasted in.
-  assert.equal(cfg.packageName, 'com.swissystem7.trainerhub');
+  assert.equal(cfg.packageName, 'com.swissystem.trainerhub');
   assert.equal(cfg.sha256Fingerprint, '');
   assert.equal(fs.existsSync(path.join(root, '.well-known', 'assetlinks.json')), false,
     'with no real fingerprint configured, the route must stay 404 — no file');

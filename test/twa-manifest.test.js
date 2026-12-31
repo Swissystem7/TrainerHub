@@ -10,7 +10,7 @@ const twa = JSON.parse(fs.readFileSync(path.join(root, 'twa-manifest.json'), 'ut
 const web = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 
 test('twa-manifest identity matches the owner decisions', () => {
-  assert.equal(twa.packageId, 'com.swissystem7.trainerhub');
+  assert.equal(twa.packageId, 'com.swissystem.trainerhub');
   assert.equal(twa.host, 'swissystem7.github.io');
   assert.equal(twa.startUrl, '/TrainerHub/');
   assert.equal(twa.display, 'standalone');

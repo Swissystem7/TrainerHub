@@ -8,7 +8,7 @@
 2. **אימות מכשיר** — אימות טלפון/Android לפי מה שה־Console מבקש באותו רגע. אין מה להעתיק מהקוד. **שאלה:** האם כבר בוצע?
 3. **12 בודקים ל־Closed test** — ‏Testing ← Closed testing: יוצרים רשימת בודקים ומדביקים את כתובות האימייל שאבירן מספק. **שאלה:** מהי רשימת האימיילים? (לא קיימת בקוד; צריך 12 לפחות.)
 4. **הפעלת Play App Signing** — בהעלאת ה־AAB הראשונה ה־Console מציע להפעיל; אחרי ההפעלה מעתיקים את טביעת ה־SHA-256 מ־Release ← Setup ← App integrity ← Play app signing, ומדביקים אותה **בריפו השורש** (Swissystem7.github.io), בקובץ `apps/assetlinks.config.json`, ברשומה של trainerhub, בשדה `sha256Fingerprint`. (העתק מקומי למסך בלבד: גם ב־`play.config.json` של TrainerHub, באותו שדה.) עד אז הרשומה pending: המחולל בשורש מדלג עליה ובדיקת ה־GATE שם נשארת אדומה — בכוונה.
-5. **העלאת ה־AAB** — ‏Release ← Production (או Closed testing קודם): מעלים את קובץ ה־AAB שהאריזה (Bubblewrap/PWABuilder) ייצרה. שם החבילה נקבע: **`com.swissystem7.trainerhub`** — רשום ב־`play.config.json` וברשומת השורש.
+5. **העלאת ה־AAB** — ‏Release ← Production (או Closed testing קודם): מעלים את קובץ ה־AAB שהאריזה (Bubblewrap/PWABuilder) ייצרה. שם החבילה נקבע: **`com.swissystem.trainerhub`** — רשום ב־`play.config.json` וברשומת השורש.
 
 ## איפה קובץ ה־assetlinks חייב לשבת
 
