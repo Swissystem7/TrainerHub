@@ -26,11 +26,8 @@ function load() {
 test('published originals are catalog exercises with a hosted mp4', () => {
   load();
   const withheld = originals.items.filter((clip) => clip.available === false);
-  // each shows a different movement from its name (docs/ORIGINAL_COVERAGE.md), so it must not play anywhere
-  assert.deepEqual(
-    withheld.map((clip) => clip.code).sort(),
-    ['04-07', '05-06', '05-G01', '06-03', '07-09', 'E01-03', 'E01-05', 'E02-01', 'E02-03', 'E03-04', 'E03-11']
-  );
+  // Compared with their names on 27 Dec 2026: another movement, a wrong detail, or unclear. None may play.
+  assert.equal(withheld.length, 191);
   withheld.forEach((clip) => {
     assert.deepEqual(clip.covers, [], clip.code);
     assert.ok(!TH.catalogList().some((row) => row.id === clip.id), clip.code + ' is still listed');
@@ -51,7 +48,7 @@ test('published originals are catalog exercises with a hosted mp4', () => {
     assert.equal(manifest.files[clip.id] != null, true, code);
   });
   const published = originals.items.filter((clip) => clip.available !== false);
-  assert.equal(published.length, 96);
+  assert.equal(published.length, 404);
   published.forEach((clip) => {
     assert.equal(manifest.files[clip.id], clip.folder && manifest.files[clip.id]);
     assert.match(manifest.files[clip.mediaId], new RegExp('/' + clip.mediaId + '\\.mp4$'));
@@ -75,7 +72,7 @@ test('every match id plays an original and keeps its id', () => {
       ids.add(id);
     });
   });
-  assert.equal(ids.size, 53);
+  assert.equal(ids.size, 333);
   ids.forEach((id) => {
     const found = TH.findExercise({ id: id, name: id });
     assert.equal(found.id, id, id);
@@ -111,7 +108,14 @@ test('unmapped ids return to the coming-soon placeholder', () => {
 
 test('an exercise with no original shows a placeholder and no third-party URL', () => {
   load();
-  const row = TH.catalog.yt_hamstring_lunge || TH.catalogList().find((e) => e.source === 'youtube' && e.thirdParty);
+  // yt_hamstring_lunge is covered by an original since the v5 catalog, so pick
+  // the first third-party row that no original covers.
+  const row = TH.catalogList().find(
+    (e) =>
+      e.source === 'youtube' &&
+      e.thirdParty &&
+      !TH.mediaMarkup(e, { className: 'ex-media', eager: true }).includes('<video')
+  );
   assert.ok(row);
   const html = TH.mediaMarkup(row, { className: 'ex-media', eager: true });
   assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
@@ -140,4 +144,58 @@ test('the seven library reels matched from stock play their owned clip', () => {
     assert.match(html, /<video/, reelId);
     assert.doesNotMatch(html, THIRD, reelId);
   });
+});
+
+test('the list shows one card for an exercise and the same-name original that covers it', () => {
+  load();
+  const list = TH.catalogList();
+  const listed = new Set(list.map((e) => e.id));
+  const fold = (s) =>
+    String(s || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  let hidden = 0;
+  originals.items.filter((clip) => clip.available !== false).forEach((clip) => {
+    const twin = clip.covers.find((id) => {
+      const row = TH.catalog[id];
+      if (!row || fold(row.he) !== fold(clip.he)) return false;
+      const html = TH.mediaMarkup(TH.findExercise({ id: id }), { className: 'ex-media', eager: true });
+      return html.includes('/' + clip.mediaId + '.mp4');
+    });
+    if (!twin) {
+      assert.equal(listed.has(clip.id), true, clip.id);
+      return;
+    }
+    hidden++;
+    assert.equal(listed.has(clip.id), false, clip.id);
+    assert.equal(listed.has(twin), true, twin);
+    assert.ok(TH.catalog[clip.id], clip.id);
+  });
+  assert.ok(hidden > 250);
+});
+
+test('kids, held and do-not-generate codes have no published original', () => {
+  const blocked = [
+    '03-G29',
+    '03-G30',
+    '03-G63',
+    '04-G22',
+    '04-G56',
+    '04-G69',
+    '04-G80',
+    '04-G96',
+    '05-G17',
+    '05-G18',
+    '05-G19',
+    '05-G70',
+    '05-G71',
+    '05-G81',
+    '05-G87',
+    '06-G30',
+    'E04-13',
+    'E04-14',
+    'E04-15'
+  ];
+  const codes = new Set(originals.items.map((clip) => clip.code));
+  blocked.forEach((code) => assert.equal(codes.has(code), false, code));
 });
