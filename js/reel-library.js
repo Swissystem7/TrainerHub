@@ -381,11 +381,31 @@
     return mod.framePreviewFor(ex.id);
   }
 
+  // An exercise an owned original covers (the catalog's covers wiring)
+  // plays that clip right on the card, resolved through the same TH path
+  // the workout player uses. Anything else keeps the frame/soon face.
+  function ownedVideoHtml(ex) {
+    var TH = typeof globalThis !== 'undefined' ? globalThis.TH : null;
+    if (!TH || typeof TH.findExercise !== 'function' || typeof TH.mediaMarkup !== 'function') return '';
+    if (!ex || !ex.id) return '';
+    var entry = null;
+    try { entry = TH.findExercise({ id: ex.id, name: displayName(ex) }); } catch (err) { entry = null; }
+    if (!entry) return '';
+    var html = '';
+    try { html = TH.mediaMarkup(entry, { className: 'ex-media' }); } catch (err) { html = ''; }
+    if (!html || (html.indexOf('data-video="file"') === -1 && html.indexOf('data-th-mp4=') === -1)) return '';
+    return '<div class="poster-frame has-video">' + html + '</div>';
+  }
+
   function posterFrameHtml(ex, esc, thumb) {
     esc = esc || function (s) { return String(s == null ? '' : s); };
     var muscle = (ex && ex.muscle_group) || UNKNOWN_MUSCLE;
     var badge = thumb ? '' : '<span class="muscle-badge">' + muscleIcon(muscle) + esc(muscle) + '</span>';
     var indexNo = (!thumb && ex && ex._index) ? '<span class="card-index">' + esc(twoDigit(ex._index)) + '</span>' : '';
+    if (!thumb) {
+      var owned = ownedVideoHtml(ex);
+      if (owned) return owned;
+    }
     var uncertain = (!thumb && ex && ex.poster_uncertain)
       ? '<span class="uncertain-flag">איור לא ודאי</span>'
       : (thumb && ex && ex.poster_uncertain ? '<span class="uncertain-dot" title="איור לא ודאי"></span>' : '');
