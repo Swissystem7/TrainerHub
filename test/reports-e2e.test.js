@@ -26,8 +26,13 @@ function serve() {
 const now = new Date();
 const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 const day = (d) => ym + '-' + String(d).padStart(2, '0') + 'T08:00:00';
+// Log days must sit inside the current month (the monthly report reads
+// them) but never on today's date: the reminder under test is due only
+// when today is a training day with no log today. Fixed day(1)/day(2)
+// collided with the 1st and 2nd of the month and timed the test out.
+const LOG_DAYS = [1, 2, 3].filter((d) => d !== now.getDate()).slice(0, 2);
 const CLIENTS = [{ id: 'c1', name: 'דנה', plan: 'כוח A', days: [now.getDay()], logs: [
-  { at: day(1), title: 'כוח A', minutes: 40, rpe: 3 }, { at: day(2), title: 'כוח B', minutes: 45, rpe: 4 }],
+  { at: day(LOG_DAYS[0]), title: 'כוח A', minutes: 40, rpe: 3 }, { at: day(LOG_DAYS[1]), title: 'כוח B', minutes: 45, rpe: 4 }],
   measurements: [{ at: ym + '-01', weightKg: 70 }, { at: ym + '-02', weightKg: 69 }] }];
 
 for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: '360', width: 360, height: 780 }]) {
