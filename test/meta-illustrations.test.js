@@ -62,7 +62,10 @@ test('library, builder and workout cards show the illustration', function () {
     const html = TH.mediaMarkup(listed, { className: 'ex-media' });
     if (r.anim) {
       assert.equal(TH.posterUrl(listed), r.poster, r.id);
-      assert.match(html, /הסרטון יעלה בקרוב/, r.id);
+      // Since TH-03 the coming-soon promise is banned in this markup path;
+      // the animation poster itself is the card visual.
+      assert.ok(html.indexOf('th-facade-thumb') !== -1 && html.indexOf(r.poster) !== -1, r.id);
+      assert.doesNotMatch(html, /הסרטון יעלה בקרוב/, r.id);
       assert.doesNotMatch(html, /drive\.google\.com\/thumbnail/, r.id);
     } else {
       assert.ok(html.indexOf(r.poster) !== -1, r.id);

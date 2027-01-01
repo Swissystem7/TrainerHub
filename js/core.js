@@ -3930,9 +3930,13 @@
 	function comingSoonMarkup(cls, entry) {
 		var name = entry && entry.he ? entry.he : "תרגיל";
 		var local = localPosterUrl(entry);
-		// ill-* files are illustrations we made. Reel frames and remote thumbs are not.
+		// ill-* files are illustrations we made, and media/anim/*.jpg are the
+		// posters of the code-drawn animations (PR #787). Reel frames and
+		// remote thumbs are not ours and are never used as the visual.
 		var ill =
-			local && /(^|\/)ill-[^/\\]+\.jpg$/i.test(local)
+			local &&
+			(/(^|\/)ill-[^/\\]+\.jpg$/i.test(local) ||
+				/^(\.\/)?media\/anim\/[a-z0-9-]+\.jpg$/i.test(local))
 				? '<img class="th-facade-thumb" src="' +
 					esc(local) +
 					'" alt="" />'
@@ -3995,7 +3999,11 @@
 			"</div>";
 		if (entry.available === false) {
 			var illPoster = localPosterUrl(entry);
-			if (illPoster && /(^|\/)ill-[^/\\]+\.jpg$/i.test(illPoster))
+			if (
+				illPoster &&
+				(/(^|\/)ill-[^/\\]+\.jpg$/i.test(illPoster) ||
+					/^(\.\/)?media\/anim\/[a-z0-9-]+\.jpg$/i.test(illPoster))
+			)
 				return comingSoonMarkup(cls, entry);
 			return (
 				'<div class="' +

@@ -140,7 +140,10 @@ test('library and exercises-page cards render the animation poster', function ()
   listed.forEach(function (e) {
     assert.equal(TH.posterUrl(e), e.poster, e.id);
     const html = TH.mediaMarkup(e, { className: 'ex-media' });
-    assert.match(html, /הסרטון יעלה בקרוב/, e.id);
+    // Since TH-03 the coming-soon promise is banned in this markup path; an
+    // animation card shows its poster as the visual instead.
+    assert.ok(html.indexOf('th-facade-thumb') !== -1 && html.indexOf(e.poster) !== -1, e.id);
+    assert.doesNotMatch(html, /הסרטון יעלה בקרוב/, e.id);
     assert.doesNotMatch(html, /drive\.google\.com\/thumbnail/, e.id);
   });
   const esc = function (s) {
@@ -153,7 +156,11 @@ test('library and exercises-page cards render the animation poster', function ()
   cards.forEach(function (c) {
     assert.equal(THReels.posterUrl(c), 'media/anim/' + animOf.get(c.file_id) + '.jpg', c.name_he);
     const html = THReels.exerciseCardHtml(c, esc);
-    assert.match(html, /הסרטון יעלה בקרוב/, c.name_he);
+    // The exercises-page Drive card keeps the honest no-demo label (master's
+    // TH-03 wording replaced the coming-soon promise in reel-library too);
+    // the animation poster is wired in the row data (posterUrl above).
+    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/, c.name_he);
+    assert.doesNotMatch(html, /הסרטון יעלה בקרוב/, c.name_he);
     assert.doesNotMatch(html, /drive\.google\.com\/thumbnail/, c.name_he);
   });
 });
