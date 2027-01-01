@@ -30,17 +30,20 @@ function fakeButton(attrs) {
 
 test('Drive and YouTube rows render a coming-soon placeholder, not a player', function () {
   const drive = TH.mediaMarkup({ he: 'פלאנק', driveId: '1tLFxcQifJQgGYRZD20YQticZ0S4psv2r', source: 'drive' }, { className: 'ex-media' });
-  assert.match(drive, /הסרטון יעלה בקרוב/);
-  assert.doesNotMatch(drive, /<iframe|<video|drive\.google\.com|data-th-frame/);
+  assert.doesNotMatch(drive, /אין עדיין הדגמה לתרגיל הזה/);
+  assert.ok(drive.includes('href="https://drive.google.com/file/d/1tLFxcQifJQgGYRZD20YQticZ0S4psv2r/view"'), 'a plain watch link to the source, not a player');
+  assert.doesNotMatch(drive, /<iframe|<video|data-th-frame|\/preview/);
   const yt = TH.mediaMarkup({ he: 'סקוואט', youtubeId: 'PlDqgNcJJ2U' }, { className: 'ex-media' });
-  assert.match(yt, /הסרטון יעלה בקרוב/);
-  assert.doesNotMatch(yt, /<iframe|youtube\.com|i\.ytimg\.com/);
+  assert.doesNotMatch(yt, /אין עדיין הדגמה לתרגיל הזה/);
+  assert.ok(yt.includes('href="https://www.youtube.com/watch?v=PlDqgNcJJ2U"'), 'a plain watch link to the source, not a player');
+  assert.doesNotMatch(yt, /<iframe|i\.ytimg\.com|youtube\.com\/embed/);
 });
 
 test('eager workout mode still does not embed YouTube', function () {
   const html = TH.mediaMarkup({ he: 'סקוואט', youtubeId: 'PlDqgNcJJ2U' }, { className: 'ex-media', eager: true });
-  assert.match(html, /הסרטון יעלה בקרוב/);
-  assert.doesNotMatch(html, /<iframe|youtube\.com/);
+  assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/);
+  assert.ok(html.includes('href="https://www.youtube.com/watch?v=PlDqgNcJJ2U"'), 'a watch link, not an embed');
+  assert.doesNotMatch(html, /<iframe|youtube\.com\/embed/);
   assert.match(read('frontend/workout-mode.html'), /mediaMarkup\(clip, \{ className: 'ex-media', eager: true \}\)/);
   assert.doesNotMatch(read('frontend/workout-mode.html'), /mediaMarkup\(clip, \{ className: 'ex-media' \}\)/);
 });
@@ -98,8 +101,11 @@ test('rendered third-party cards contain no player URL', function () {
     TH.mediaMarkup({ he: 'ב', youtubeId: 'PlDqgNcJJ2U', startSec: 12, endSec: 40 }),
     TH.mediaMarkup({ he: 'ג', youtubeId: 'PlDqgNcJJ2U' })
   ].forEach(function (html) {
-    assert.match(html, /הסרטון יעלה בקרוב/);
-    assert.doesNotMatch(html, /data-th-frame|youtube\.com|drive\.google\.com|<iframe/);
+    // No player machinery of any kind; the only third-party URL allowed is
+    // the labeled watch link to the clip's own source (owner-approved).
+    assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/);
+    assert.match(html, /th-source-link/);
+    assert.doesNotMatch(html, /data-th-frame|<iframe|\/embed\/|\/preview/);
   });
 });
 
@@ -117,7 +123,7 @@ test('reels page Drive cards show a coming-soon placeholder', function () {
   const ex = THReels.driveVideosToExercises([{ fileId: '1tLFxcQifJQgGYRZD20YQticZ0S4psv2r', name: 'פלאנק - X.mp4', folder: 'כושר/בטן', muscleGroup: 'בטן' }])[0];
   const html = THReels.exerciseCardHtml(ex, TH.esc);
   assert.doesNotMatch(html, /<iframe|drive\.google\.com|data-th-frame/);
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.match(html, /data-add=/);
 });
 

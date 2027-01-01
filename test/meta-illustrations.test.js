@@ -82,11 +82,11 @@ test('Drive cards on the exercises page show the illustration', function () {
     const ex = cards.find(function (c) { return c.file_id === v.fileId; });
     assert.ok(ex, v.fileId);
     const html = THReels.exerciseCardHtml(ex, esc);
-    assert.match(html, /הסרטון יעלה בקרוב/, v.name);
+    assert.match(html, /אין עדיין הדגמה לתרגיל הזה/, v.name);
     assert.doesNotMatch(html, /drive\.google\.com|instagram\.com|<iframe/, v.name);
   });
   const plain = cards.find(function (c) { return !c.poster; });
   const plainHtml = THReels.exerciseCardHtml(plain, esc);
-  assert.match(plainHtml, /הסרטון יעלה בקרוב/);
+  assert.match(plainHtml, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(plainHtml, /drive\.google\.com/);
 });

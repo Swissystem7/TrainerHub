@@ -151,6 +151,7 @@ test('workout mode shows an owned hosted video, and a third-party clip as coming
   assert.ok(owned.includes(PAGES + 'core/' + ID + '.mp4'));
   assert.doesNotMatch(owned, /<iframe|drive\.google\.com/);
   const html = TH.mediaMarkup({ he: 'פלאנק', driveId: ID, source: 'drive' }, { className: 'ex-media', eager: true });
-  assert.match(html, /הסרטון יעלה בקרוב/);
-  assert.doesNotMatch(html, /<iframe|<video|drive\.google\.com/);
+  assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/);
+  assert.ok(html.includes('href="https://drive.google.com/file/d/' + ID + '/view"'), 'the third-party face links out to its source');
+  assert.doesNotMatch(html, /<iframe|<video/);
 });

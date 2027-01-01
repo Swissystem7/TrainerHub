@@ -1,4 +1,7 @@
 ((root) => {
+  // The builder names its phases in English; the person who gets the message reads Hebrew.
+  const PHASES = { 'Warm-up': 'חימום', Main: 'עיקר', 'Cool-down': 'שחרור' };
+
   function formatWorkoutWhatsAppText(workout) {
     if (!workout || typeof workout !== 'object') {
       return '';
@@ -68,7 +71,7 @@
 
         const phaseName = (phase.name || '').trim();
         if (phaseName) {
-          lines.push(`\n*${phaseName}*`);
+          lines.push(`\n*${Object.hasOwn(PHASES, phaseName) ? PHASES[phaseName] : phaseName}*`);
         }
         for (const ex of exercises) {
           const item = formatExerciseItem(ex);

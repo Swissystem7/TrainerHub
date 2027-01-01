@@ -151,7 +151,7 @@ test('posters use assets/posters/<reel_id> and exercises group by muscle', funct
   assert.equal(THReels.posterSources({ id: 'ig-DdHOFvtKk9z', poster: '' }).secondary, '');
   assert.equal(THReels.posterSources({ id: 'ig-X', poster: 'assets/posters/custom.jpg' }).primary, 'assets/posters/custom.jpg');
   const html = THReels.posterFrameHtml(Object.assign({}, bench, { _index: 2 }), function (s) { return String(s); });
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.doesNotMatch(html, /assets\/posters\/DfDEp8PRL3f\.jpg|<img/);
   assert.match(html, /poster-fallback/);
   assert.match(html, /muscle-badge/);
@@ -183,7 +183,7 @@ test('exercise cards keep the exercise and do not link to the reel', function ()
     });
   });
   assert.doesNotMatch(html, /instagram\.com|href=/);
-  assert.match(html, /הסרטון יעלה בקרוב/);
+  assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
   assert.match(html, /נוגעים ביד בכתף/);
   assert.doesNotMatch(html, /לא מאומת/);
   assert.match(html, /data-add="ig-DfDEp8PRL3f"/);
@@ -239,11 +239,22 @@ test('the README documents how to append an exercise', function () {
   assert.match(readme, /לא ממוין/);
 });
 
+// The command is python3 on Linux. On Windows python3 is often only a link to the
+// Store (exit 9009), and the real interpreter is python or py.
+function pythonCommand() {
+  return ['python3', 'python', 'py'].find(function (command) {
+    const probe = spawnSync(command, ['-c', 'import sys; print(sys.version_info[0])'], { encoding: 'utf8' });
+    return probe.status === 0 && probe.stdout.trim() === '3';
+  });
+}
+
 test('the node and python validators both accept the seed file', function () {
   const node = spawnSync(process.execPath, ['scripts/validate-exercises.js'], { cwd: root, encoding: 'utf8' });
   assert.equal(node.status, 0, node.stderr);
   assert.match(node.stdout, /90 exercises/);
-  const py = spawnSync('python3', ['scripts/validate_exercises.py'], { cwd: root, encoding: 'utf8' });
+  const python = pythonCommand();
+  assert.ok(python, 'Python 3 is needed for scripts/validate_exercises.py');
+  const py = spawnSync(python, ['scripts/validate_exercises.py'], { cwd: root, encoding: 'utf8' });
   assert.equal(py.status, 0, py.stderr || py.stdout);
   assert.match(py.stdout, /90 exercises/);
 });

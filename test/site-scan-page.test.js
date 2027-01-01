@@ -59,7 +59,7 @@ test('page output is escaped', function () {
 });
 
 test('the builder and the booklet link to the site scan', function () {
-  assert.match(read('index.html'), /href="\.\/site-scan\.html">📷 סרוק את השטח</);
+  assert.match(read('index.html'), /href="\.\/site-scan\.html"><svg aria-hidden="true"[^\n]*<\/svg>סרוק את השטח</);
   assert.match(read('booklet.html'), /href="\.\/site-scan\.html"/);
 });
 

@@ -996,7 +996,7 @@
 		if (hashAccessCode(code) !== ACCESS_HASH) {
 			return {
 				ok: false,
-				error: "הקוד לא תואם. אין סליקה באתר — הקוד נשלח אחרי תשלום.",
+				error: "הקוד לא תואם. אין סליקה באתר — את הקוד מבקשים בדף ההצעה.",
 			};
 		}
 		var ent = setEntitlement({ tier: "trainer", brand: brand });
@@ -1342,8 +1342,32 @@
 		};
 	}
 
+	// An original that covers a catalog exercise with the same Hebrew name is
+	// already shown on that exercise's card. Listing its own row too would show
+	// the same clip twice under one title. The row stays in `catalog`, so its id
+	// still resolves.
+	function isSameNameCoverRow(e) {
+		if (!e || !e.covers || !e.covers.length) return false;
+		if (e.original !== true && e.source !== "metaai") return false;
+		var mid = e.mediaId || e.id;
+		var name = foldHe(e.he);
+		var i, target;
+		for (i = 0; i < e.covers.length; i++) {
+			target = catalog[e.covers[i]];
+			if (
+				target &&
+				originalCovers[e.covers[i]] === mid &&
+				foldHe(target.he) === name
+			)
+				return true;
+		}
+		return false;
+	}
+
 	function catalogList() {
-		return Object.keys(catalog).map((id) => formatCatalogEntry(id, catalog[id]));
+		return Object.keys(catalog)
+			.filter((id) => !isSameNameCoverRow(catalog[id]))
+			.map((id) => formatCatalogEntry(id, catalog[id]));
 	}
 
 	function heName(id) {
@@ -1355,14 +1379,16 @@
 
 	function mappedAlias(key) {
 		if (!key) return null;
-		var mapped =
-			NAME_ALIASES[key] ||
-			NAME_ALIASES[normalizeName(key)] ||
-			NAME_ALIASES[foldHe(key)];
+		var mapped = aliasId(key);
 		if (!mapped) return null;
 		var entry = catalog[mapped];
 		if (entry && isPlayable(entry)) return entry;
 		return null;
+	}
+
+	// The catalog id a spoken or pasted name stands for, even before the catalog loads.
+	function aliasId(name) {
+		return NAME_ALIASES[name] || NAME_ALIASES[normalizeName(name)] || NAME_ALIASES[foldHe(name)] || null;
 	}
 
 	function aliasListHas(entry, key) {
@@ -1484,6 +1510,19 @@
 	var reelDriveIds = {};
 	var reelEntries = {};
 
+	// A Drive copy is named «<caption> - <shortcode>.mp4», but some are
+	// «<caption> - <shortcode>-קטע1.mp4» (one segment of a long clip) and some
+	// are just «<shortcode>.mp4». All three name the same reel, so all three
+	// must map. The old «- <shortcode>.mp4»-only pattern left 127 shipped rows
+	// unreachable, so their reels opened with no clip.
+	function shortcodeFromReelName(name) {
+		var s = String(name || "");
+		var m = s.match(/ - ([A-Za-z0-9_-]{6,})(?:-קטע\d+)?\.mp4$/i);
+		if (m) return m[1];
+		m = s.match(/^([A-Za-z0-9_-]{6,})\.mp4$/i);
+		return m ? m[1] : "";
+	}
+
 	function setReelDriveVideos(list) {
 		reelDrive = {};
 		reelDriveIds = {};
@@ -1493,8 +1532,8 @@
 			var m;
 			if (!/^[A-Za-z0-9_-]{20,}$/.test(fileId)) return;
 			reelDriveIds[fileId] = true;
-			m = String(row.name || "").match(/ - ([A-Za-z0-9_-]{6,})\.mp4$/i);
-			if (m && !reelDrive[m[1]]) reelDrive[m[1]] = fileId;
+			m = shortcodeFromReelName(row.name);
+			if (m && !reelDrive[m]) reelDrive[m] = fileId;
 		});
 	}
 
@@ -1956,7 +1995,7 @@
 			"<p><strong>" +
 			esc(title) +
 			"</strong></p>" +
-			"<p>₪59 לחודש למאמן אחד, בלי CRM. אין סליקה באתר — אחרי תשלום מקבלים קוד גישה.</p>" +
+			"<p>מסלול המאמן חינם כרגע, בלי CRM. אין סליקה באתר — מבקשים קוד גישה ומקבלים אותו בחינם.</p>" +
 			'<p><a class="th-gate-link" href="' +
 			esc(offerUrl()) +
 			'#share">לפרטי ההצעה</a></p>' +
@@ -3852,12 +3891,48 @@
 		return "";
 	}
 
+	// An honest outgoing link for a third-party clip: the clip exists, it just
+	// does not play inside the app. The link names its host and opens outside,
+	// so the card never pretends to be a player. No reference - no link.
+	function sourceWatchLink(entry) {
+		if (!entry) return "";
+		// Only third-party reference rows carry a bare youtubeId / driveId:
+		// owned rows never do (verified against the merged catalog), and a row
+		// with a verified hosted copy (drivePlayId) is served by the app itself.
+		if (entry.drivePlayId) return "";
+		var url = "", host = "";
+		if (entry.youtubeId) {
+			// A YouTube id is inherently a third-party reference; no owned row carries one.
+			url = "https://www.youtube.com/watch?v=" + encodeURIComponent(entry.youtubeId);
+			host = "YouTube";
+		} else if (
+			entry.driveId &&
+			(entry.thirdParty ||
+				entry.source === "drive" ||
+				entry.source === "onedrive" ||
+				entry.source === "drive-reel")
+		) {
+			// A bare driveId on an owned/hosted row is internal plumbing, not a
+			// source reference - only catalogued third-party rows link out.
+			url = "https://drive.google.com/file/d/" + encodeURIComponent(entry.driveId) + "/view";
+			host = "Google Drive";
+		}
+		if (!url) return "";
+		return (
+			'<a class="th-source-link" href="' +
+			esc(url) +
+			'" target="_blank" rel="noopener">לצפייה במקור ב־' +
+			host +
+			" ↗</a>"
+		);
+	}
+
 	function comingSoonMarkup(cls, entry) {
 		var name = entry && entry.he ? entry.he : "תרגיל";
 		var local = localPosterUrl(entry);
 		// ill-* files are illustrations we made. Reel frames and remote thumbs are not.
 		var ill =
-			local && /(^|\/)ill-[A-Za-z0-9_-]+\.jpg$/i.test(local)
+			local && /(^|\/)ill-[^/\\]+\.jpg$/i.test(local)
 				? '<img class="th-facade-thumb" src="' +
 					esc(local) +
 					'" alt="" />'
@@ -3870,7 +3945,12 @@
 			'<strong class="th-video-soon-name">' +
 			esc(name) +
 			"</strong>" +
-			'<span class="th-video-soon-label">הסרטון יעלה בקרוב</span></div>'
+			(sourceWatchLink(entry)
+				? sourceWatchLink(entry)
+				: entry && (entry.thirdParty || entry.source === "youtube" || entry.source === "drive" || entry.source === "onedrive" || entry.source === "drive-reel")
+					? ""
+					: '<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span>') +
+			"</div>"
 		);
 	}
 
@@ -3897,7 +3977,7 @@
 			' onerror="if(window.TH&&TH.mediaFallback&&TH.mediaFallback(this))return;this.hidden=true;var n=this.nextElementSibling;if(n)n.hidden=false"></video>' +
 			'<div class="' +
 			cls +
-			'-fallback th-video-soon" hidden data-video="coming-soon">הסרטון יעלה בקרוב</div></div>'
+			'-fallback th-video-soon" hidden data-video="coming-soon">הסרטון לא נטען</div></div>'
 		);
 	}
 
@@ -3914,12 +3994,15 @@
 			esc(mediaFallbackText(entry)) +
 			"</div>";
 		if (entry.available === false) {
+			var illPoster = localPosterUrl(entry);
+			if (illPoster && /(^|\/)ill-[^/\\]+\.jpg$/i.test(illPoster))
+				return comingSoonMarkup(cls, entry);
 			return (
 				'<div class="' +
 				cls +
 				'-fallback th-video-soon" data-video="coming-soon">' +
 				esc(mediaFallbackText(entry)) +
-				" — הסרטון יעלה בקרוב</div>"
+				" — אין עדיין הדגמה לתרגיל הזה</div>"
 			);
 		}
 		if (!isOnline() || opts.offline) return fallback;
@@ -4183,7 +4266,7 @@
 		var kind = playableKind(entry);
 		var note = "פותחים בלי הרשמה.";
 		if (kind === "soon")
-			note = "הסרטון יעלה בקרוב. בינתיים מוצגים שם התרגיל והמינון.";
+			note = "אין עדיין הדגמה לתרגיל הזה. בינתיים מוצגים שם התרגיל והמינון.";
 		else if (kind === "file")
 			note = "הסרטון המקורי של TrainerHub. פותחים בלי הרשמה.";
 		else note = "פותחים בלי הרשמה. אם הנגן לא מופיע — מוצג שם התרגיל.";
@@ -5502,6 +5585,8 @@
 		store: { get: storeGet, set: storeSet, remove: storeRemove },
 		assetUrl: assetUrl,
 		heName: heName,
+		aliasId: aliasId,
+		isOnline: isOnline,
 		findExercise: findExercise,
 		setReelDriveVideos: setReelDriveVideos,
 		catalogSrc: catalogSrc,

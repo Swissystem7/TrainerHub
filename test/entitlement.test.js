@@ -103,7 +103,8 @@ test('free print model is watermarked; trainer brand appears only when entitled'
 test('gate markup is Hebrew and points at the offer page', function () {
   const html = TH.gateMarkup('share');
   assert.match(html, /שיתוף אימון ללקוח/);
-  assert.match(html, /₪59/);
+  assert.match(html, /חינם כרגע/);
+  assert.doesNotMatch(html, /₪59/);
   assert.match(html, /אין סליקה/);
   assert.match(html, /offer\.html#share/);
   assert.doesNotMatch(html, /1,?800|כבר \d+ מאמנים|הכי פופולרי/);

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="הקבוצה שלי: נוכחות באימונים, מי לא הגיע שבועיים, ואתגר שבועי אחד לכל הקבוצה. נשמר רק במכשיר.">
+  <title>TrainerHub | הקבוצה שלי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap">
+  <link rel="stylesheet" href="./css/app.css">
+  <style>
+    :root { --bg:var(--th-bg); --card:var(--th-surface); --line:var(--th-line); --ink:var(--th-ink); --muted:var(--th-muted); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--th-font); min-height: 100vh; }
+    .wrap { max-width: 760px; margin: auto; padding: 16px 16px 64px; }
+    .top h1 { font-size: clamp(1.625rem, 5vw, 2.5rem); font-weight: 900; line-height: 1.15; margin: 8px 0; }
+    .top p, .muted { color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: var(--th-r-lg); padding: 16px; margin: 0 0 16px; }
+    section h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+    button, input, select { min-height: 48px; font: inherit; border-radius: 14px; }
+    button { padding: 0 20px; border: 0; background: var(--th-teal); color: var(--th-on-teal); cursor: pointer; font-weight: 700; }
+    button.ghost { background: var(--th-surface); color: var(--ink); border: 1.5px solid var(--line); }
+    input, select { width: 100%; min-width: 0; padding: 0 14px; background: var(--th-surface); color: var(--ink); border: 1.5px solid var(--line); }
+    label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 6px; }
+    .row { display: flex; gap: 8px; align-items: end; }
+    .row > div { flex: 1; min-width: 0; }
+    .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; }
+    .person { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; min-height: 56px; background: var(--th-surface); color: var(--ink); border: 1.5px solid var(--line); text-align: start; overflow-wrap: anywhere; }
+    .person[aria-pressed="true"] { background: var(--th-teal); border-color: var(--th-teal); color: var(--th-on-teal); }
+    .person .mark { flex: none; font-weight: 900; visibility: hidden; }
+    .person[aria-pressed="true"] .mark { visibility: visible; }
+    .count { font-size: 18px; font-weight: 800; margin: 4px 0 0; }
+    .away { border: 1.5px solid var(--th-teal); border-radius: 14px; padding: 12px 14px; margin: 12px 0 0; line-height: 1.6; font-weight: 700; }
+    .list { list-style: none; margin: 0 0 12px; padding: 0; }
+    .list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .list b { overflow-wrap: anywhere; }
+    .list small { display: block; color: var(--muted); font-size: 14px; }
+    .list button { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
+    .bar { height: 18px; border-radius: 9px; background: var(--line); overflow: hidden; margin: 10px 0 8px; }
+    .bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: var(--th-teal); transition: width .4s ease; }
+    @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+    .field { margin: 0 0 12px; }
+    .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+    .levels legend { font-weight: 700; font-size: 14px; margin: 0 0 6px; padding: 0; }
+    .levels label { display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 0; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; cursor: pointer; }
+    .levels input { width: 20px; min-height: 20px; height: 20px; flex: none; }
+    .wide { width: 100%; }
+    .actions { display: grid; gap: 8px; margin-top: 12px; }
+    .summary { white-space: pre-line; line-height: 1.6; padding: 12px 14px; border-radius: 14px; background: var(--bg); margin: 0; }
+    [hidden] { display: none !important; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--th-teal-ink); outline-offset: 2px; }
+  </style>
+<script src="./js/sentry-init.js"></script>
+  <script defer src="js/analytics.js"></script>
+</head>
+<body class="th-ds">
+<a class="skip-link" href="#today">דלג לנוכחות</a>
+<nav class="th-nav" aria-label="ניווט ראשי">
+  <span class="brand">TrainerHub</span>
+  <a href="./">בנה אימון</a>
+  <a href="./weekly.html">בונה שבועי</a>
+  <a href="./library.html">ספריית סרטונים</a>
+  <a href="./exercises.html">ספריית תרגילים</a>
+  <span class="chip on">הקבוצה שלי</span>
+  <a href="./booklet.html">תיק בטיחות</a>
+  <a href="./reserves.html">מדדי מילואים</a>
+  <a href="./journal.html">יומן ביצוע</a>
+  <a href="./frontend/workout-mode.html">מצב אימון חי</a>
+</nav>
+<main class="wrap">
+  <header class="top">
+    <h1>הקבוצה שלי</h1>
+    <p>כינוי בלבד, בלי שם מלא ובלי טלפון. הכל נשמר רק במכשיר הזה.</p>
+  </header>
+
+  <section id="today" aria-labelledby="todayTitle">
+    <h2 id="todayTitle">מי הגיע היום?</h2>
+    <p class="muted" id="todayHint">לוחצים על כל מי שהגיע. זה נשמר לבד.</p>
+    <div class="field">
+      <label for="sessionDate">תאריך האימון</label>
+      <input type="date" id="sessionDate">
+    </div>
+    <div class="people" id="people" role="group" aria-labelledby="todayTitle"></div>
+    <p class="count" id="presentCount" role="status"></p>
+    <p class="away" id="away" hidden></p>
+    <form id="addForm" class="row" style="margin-top:16px">
+      <div>
+        <label for="nickname">כינוי חדש</label>
+        <input id="nickname" maxlength="20" autocomplete="off" enterkeyhint="done">
+      </div>
+      <button type="submit">הוספה</button>
+    </form>
+    <p class="muted" id="addNote" role="status" style="margin:8px 0 0"></p>
+  </section>
+
+  <section aria-labelledby="challengeTitle">
+    <h2 id="challengeTitle">אתגר השבוע</h2>
+    <p class="muted" id="challengeHint">בוחרים אתגר אחד, וכל הקבוצה ממלאת אותו יחד. אין ציון אישי.</p>
+    <div id="challengeNow" hidden>
+      <p class="count" id="challengeName"></p>
+      <div class="bar" id="challengeBar" role="progressbar" aria-labelledby="challengeName" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <p id="challengeStatus" role="status" style="font-weight:700;margin:0 0 4px"></p>
+      <p class="muted" id="challengeCounts"></p>
+      <form id="progressForm" class="row">
+        <div>
+          <label for="amount">כמה עשתה הקבוצה היום?</label>
+          <input id="amount" type="number" inputmode="decimal" step="any">
+        </div>
+        <button type="submit">הוספה</button>
+      </form>
+      <button type="button" class="ghost wide" id="changeChallenge" style="margin-top:12px">אתגר אחר</button>
+    </div>
+    <form id="challengeForm">
+      <div class="field">
+        <label for="challengePick">האתגר</label>
+        <select id="challengePick"></select>
+      </div>
+      <fieldset class="levels">
+        <legend>הקבוצה</legend>
+        <label for="levelBeginner"><input type="radio" id="levelBeginner" name="level" value="beginner" checked>מתחילים</label>
+        <label for="levelAdvanced"><input type="radio" id="levelAdvanced" name="level" value="advanced">מתקדמים</label>
+      </fieldset>
+      <button type="submit" class="wide">מתחילים את האתגר</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="membersTitle" id="membersSection" hidden>
+    <h2 id="membersTitle">נוכחות ב־4 השבועות האחרונים</h2>
+    <ul class="list" id="members"></ul>
+  </section>
+
+  <section aria-labelledby="shareTitle" id="shareSection" hidden>
+    <h2 id="shareTitle">סיכום השבוע</h2>
+    <p class="summary" id="summary"></p>
+    <p class="muted" style="margin:8px 0 0">בסיכום יש רק מספרים, בלי כינויים.</p>
+    <div class="actions">
+      <button type="button" id="shareWa">שליחת הסיכום בוואטסאפ</button>
+      <button type="button" class="ghost" id="copySummary">העתקת הסיכום</button>
+    </div>
+  </section>
+</main>
+<script src="./js/core.js"></script>
+<script src="./js/group-attendance.js"></script>
+<script src="./js/group-page.js"></script>
+</body>
+</html>

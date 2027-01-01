@@ -1,21 +1,130 @@
 # Original clip coverage
 
-Updated 27 Nov 2026 after visual QA and a second pass on the six former mismatches. Five were regenerated and published again. `07-HIIT-10` stays the original shuttle run and is published as its own exercise. The app plays a Meta AI clip on an existing catalog id only when that clip is the same movement. Instagram, YouTube, and other third-party media stay in the catalog as reference and render **הסרטון יעלה בקרוב**.
+Updated 2 Dec 2026: 488 more accepted clips (batches b00–b79 and regen rounds r1–r6) are published, each checked against its source reel. 453 of them cover a catalog exercise that was on the placeholder, and 35 are their own exercises with no catalog id. Kids, held and do-not-generate codes are not published.
+
+The list shows one card when an original covers a catalog exercise with the same Hebrew name. That card keeps the catalog id and plays the original.
+
+Earlier update, 27 Nov 2026, after visual QA and a second pass on the six former mismatches. Five were regenerated and published again. `07-HIIT-10` stays the original shuttle run and is published as its own exercise. The app plays a Meta AI clip on an existing catalog id only when that clip is the same movement. Instagram, YouTube, and other third-party media stay in the catalog as reference and render **הסרטון יעלה בקרוב**.
+
+## Name check on 27 Dec 2026
+
+All 595 clips were compared with their names, 6 to 10 frames each. 404 match and play. 96 show another movement, and 95 are held back because a detail or the equipment is off, the picture breaks, or the clip does not settle it. All of them are `available: false` and play nowhere.
+
+Another movement:
+
+- `E01-03` «הרמת כתף קדמית»: One arm raised to the side, not a front raise.
+- `E01-05` «משיכת פנים»: Cable fly across the chest; nothing is pulled to the face.
+- `E02-01` «שכיבת סמיכה ידיים צמודות»: Regular push-up, hands shoulder-width, not close.
+- `E02-03` «שכיבת סמיכה רחבה»: Regular push-up, hands not wide.
+- `E03-04` «מוביליטי אגן 90-90»: Never reaches the 90-90 position; the body spins round.
+- `E03-11` «מעגלי כתפיים»: Arms open and close; no shoulder circles.
+- `04-07` «תלייה אקטיבית»: Two pull-ups, not an active hang.
+- `05-06` «דד באג»: Leg rests on the floor and the arms stay still; not a dead bug.
+- `05-G01` «פלאנק שעון»: Reaches straight ahead only; no clock positions.
+- `06-03` «שלב 3 פיסטול מלא»: Stands up on two legs, then a regular squat.
+- `07-09` «סקייטר קרדיו»: Knee lift and lunges; no side-to-side jumps.
+- `01-G08` «הליכת פלאנק לרוחב סולם קואורדינציה»: Walks forward along the ladder, not sideways across it.
+- `01-G30` «חתירה אנכית»: Reverse barbell curl, not an upright row.
+- `01-G43` «מלאכי קיר»: Faces the wall; the back should be on it.
+- `01-G46` «סיבוב חישוק בגובה החזה»: Hoop turns at the waist, not the chest.
+- `01-G53` «סקין דה קאט על מוט מתח בחוץ»: Tuck to inverted hang; legs never pass through.
+- `01-G56` «פוש פרס עם מוט»: Full-squat thruster from behind the neck.
+- `01-G63` «קימה טורקית (Turkish Get-Up)»: Only sits up; never kneels or stands.
+- `01-G55` «פוש פרס על לוח איזון»: Deep back squat and partial press, no push press.
+- `01-G70` «תלייה אקטיבית על מוט מתח»: Pull-ups, not an active hang.
+- `02-G03` «דיפס על מוט ישר»: Pull-ups under the bar, not dips.
+- `02-G10` «לחיצת חזה בכבל ביד אחת בכריעה»: One-arm cable row, not a chest press.
+- `02-G11` «לחיצת חזה במכונה»: Machine row, not a chest press.
+- `02-G20` «לחיצת סקוויז עם משקולות על ספסל»: Regular dumbbell press, no squeeze.
+- `02-G22` «לחיצת קטלבל הפוך ביד אחת בשכיבה»: Kettlebell hangs in a normal grip, not bottoms-up.
+- `02-G28` «לחיצת רצפה עם קטלבל הפוך»: Kettlebells in a normal grip, not bottoms-up.
+- `02-G37` «פרפר בכבלים בישיבה»: Reverse fly, facing the cables.
+- `02-G38` «פרפר במכונת פק דק»: Reverse fly, facing the machine.
+- `02-G42` «קרוסאובר בכבל בכריעה»: Reverse fly, facing the cables.
+- `02-G43` «קרוסאובר בכבלים בהטיה קדימה»: Cable pulldown, not a chest crossover.
+- `02-G55` «שכיבות סמיכה בשיפוע שלילי בעלייה במדרגות»: Hands higher than the feet: incline, not decline.
+- `02-G59` «שכיבות סמיכה יהלום»: Hands shoulder-width, not a diamond.
+- `01-G10` «הרחקה צידית ארצ׳ר עם גומייה»: One pull, then a held side bend; no lateral raise.
+- `03-G57` «מתח קשת»: One arm off the bar; an extra detached hand.
+- `03-G64` «פולאובר בכבל בזרועות ישרות»: Elbows bend: pulldown, not a straight-arm pullover.
+- `04-G01` «ג'יי-אם פרס במכונת סמית'»: Regular wide bench press.
+- `04-G02` «ג'יי-אם פרס עם מוט על ספסל»: Wide bench press towards the neck.
+- `04-G05` «דיפס בעלייה במדרגות»: Shallow push-ups and climbing, no dip.
+- `04-G07` «דיפס על מוט ישר עם משקל»: Weighted pull-up, not a dip.
+- `04-G09` «דיפס עם עקבים על כדור פיזיו»: Face-down push-up, not a dip.
+- `04-G17` «ירידה איטית במתח סנטר»: Overhand grip, not a chin-up.
+- `04-G24` «כפיפה באחיזה צמודה עם גומייה»: Shoulder-width curl, not close grip.
+- `04-G27` «כפיפות מוט 21 בחצאי טווח»: Three full reps, no half-range reps.
+- `04-G44` «כפיפת מרפקים בהטיה לאחור על הקיר»: Faces the wall.
+- `04-G48` «כפיפת מרפקים בכבל בעמידה»: High pulley; in effect a pushdown.
+- `04-G57` «כפיפת מרפקים עם גב לקיר»: Faces the wall; the back should be on it.
+- `04-G63` «כפיפת מרפקים עם מוט EZ וגב לקיר»: Faces the wall; the back should be on it.
+- `04-G65` «כפיפת מרפקים עם מוט וגב לקיר»: Faces the wall; the back should be on it.
+- `04-G68` «כפיפת מרפקים קפדנית עם מוט צמוד לקיר»: Faces the wall; the back should be on it.
+- `04-G76` «לחיצת חזה באחיזה צמודה עם מוט»: Wide grip, not close.
+- `04-G79` «מקבילים»: Straight-bar dip, not between parallel bars.
+- `04-G88` «סקאל קראשר עם מוט»: Barbell bench press, not a skull crusher.
+- `04-G89` «סקאל קראשר עם משקולות בשכיבה»: Dumbbell chest press, not a skull crusher.
+- `04-G90` «סקאל קראשר עם משקולות על ספסל»: Dumbbell chest press, not a skull crusher.
+- `04-G92` «סקאל קראשר עם קטלבלס על ספסל»: Kettlebell chest press, not a skull crusher.
+- `04-G95` «סקאל קרשרס עם משקולות»: Dumbbell chest press, not a skull crusher.
+- `04-G102` «פשיטת מרפק לאחור עם מיני גומייה»: Pulls a band across the back; no triceps kickback.
+- `04-G106` «פשיטת מרפקים בשכיבה עם משקולות»: Dumbbell chest press.
+- `04-G107` «פשיטת מרפקים מעל הראש בכבל ביד אחת»: One-arm pulldown facing the machine.
+- `04-G108` «פשיטת מרפקים מעל הראש בכבל בעמידה»: Rope pulled down to the face.
+- `04-G111` «פשיטת מרפקים מעל הראש עם כדור»: Mostly overhead presses in front.
+- `04-G120` «קיקבק טרייספס עם משקולת»: One-arm row; the arm never extends back.
+- `04-G126` «שכיבות סמיכה צמודות בקיר»: Hands shoulder-width, not close.
+- `04-G129` «שכיבות סמיכה צמודות עם הידיים על כדורסל»: Two balls set wide, not hands together on one.
+- `04-G130` «שכיבות סמיכה צמודות עם נגיעה בכדור טניס»: Regular push-up; the ball is hardly touched.
+- `05-G30` «הליכת פלאנק צידית בסולם עם משקולת»: Walks forward, not sideways.
+- `05-G32` «העברת כדור טניס מתחת לרגליים בישיבת V»: Ball never passes under the legs.
+- `05-G45` «זחילת דוב לאחור במעלה מדרגות»: Climbs forward, not backward.
+- `05-G50` «חטיבת עץ בכבל מלמעלה למטה»: Straight pull down, no rotation.
+- `05-G51` «חטיבת עץ עם גומייה בחצי כריעה»: Straight pull down, no rotation.
+- `05-G52` «חטיבת עצים בכבל (וודצ'ופ)»: Straight pull down, no rotation.
+- `05-G65` «לאנדמיין 180»: Free barbell, not a landmine.
+- `05-G96` «רוטציית לאנדמיין בטווח מורחב»: Free barbell, not a landmine.
+- `06-G05` «האק סקוואט במכונה»: Faces the machine: reverse hack squat.
+- `06-G07` «החזקת ישיבה על קיר»: Slides down and sits on the floor.
+- `06-G12` «ישיבה על קיר»: Sinks and sits on the floor.
+- `06-G13` «ישיבה על קיר עם הרמת ברך לסירוגין»: Sits on the floor.
+- `06-G14` «ישיבה על קיר עם מלאכי קיר»: Sits on the floor.
+- `06-G16` «ישיבה על קיר עם פתיחת ברכיים בגומייה»: Drops to the floor; knees never open.
+- `06-G17` «ישיבת קיר עם כדרור כדורסל»: Free squat; the back never touches the wall.
+- `06-G18` «מכרע הצידה»: Forward lunge, not to the side.
+- `06-G26` «לחיצת רגליים»: The platform is never pressed away.
+- `06-G33` «נורדיק»: Small push-ups on all fours.
+- `06-G37` «סקוואט במכונת האק»: No pads on the shoulders, no load.
+- `06-G52` «עליות שוק»: Half squats, no calf raise.
+- `06-G53` «עלייה למדרגה עם הנעת ברך»: Only the first rep steps up.
+- `06-G54` «פאוור קלין (הנפת מוט לכתפיים)»: Bar lands behind the neck, then a back squat.
+- `06-G58` «פרונט סקוואט עם מוט»: Bar on the back: back squat, not front.
+- `07-G04` «אדמה בוערת»: Jumps between mats, no fast feet.
+- `07-G13` «כדורסל: הטעיית זריקה, סיומת וריבאונד»: A real shot instead of a fake; a second ball appears.
+- `08-G02` «מתיחת חזה במשקוף הדלת»: Leans on a bent arm; the chest does not open.
+- `08-G11` «תנוחת יונה»: Splits, not pigeon pose.
+- `04-G38` «כפיפת באייזיאן עם הגב למכונת פריצ'ר»: High pulley behind; not a preacher bench.
+- `04-G39` «כפיפת בייסאן בכבל (Bayesian Curl)»: High pulley; the cable helps instead of resisting.
+- `04-G47` «כפיפת מרפקים בכבל בכריעה»: High pulley; in effect a pushdown.
+- `04-G93` «סקאל קראשר עם קטלבל על ספסל במתקן»: Kettlebell press, not a skull crusher.
+
+Held back: `01-G01`, `01-G04`, `01-G13`, `01-G16`, `01-G20`, `01-G28`, `01-G38`, `01-G39`, `01-G40`, `01-G44`, `01-G45`, `01-G47`, `01-G52`, `01-G59`, `01-G60`, `01-G61`, `01-G62`, `01-G05`, `02-G02`, `02-G04`, `02-G08`, `02-G12`, `02-G16`, `02-G32`, `02-G45`, `02-G46`, `02-G58`, `02-G60`, `02-G71`, `02-G79`, `02-G85`, `02-G35`, `03-G09`, `03-G23`, `03-G26`, `03-G27`, `03-G35`, `03-G41`, `03-G45`, `03-G59`, `03-G70`, `04-G06`, `01-G29`, `03-G21`, `04-G12`, `04-G13`, `04-G14`, `04-G29`, `04-G42`, `04-G55`, `04-G72`, `04-G73`, `04-G83`, `04-G85`, `04-G91`, `04-G98`, `04-G131`, `05-G08`, `05-G35`, `05-G36`, `05-G39`, `05-G47`, `05-G61`, `05-G63`, `05-G74`, `05-G84`, `06-G08`, `06-G09`, `06-G10`, `06-G15`, `06-G19`, `06-G23`, `06-G31`, `06-G32`, `06-G40`, `06-G43`, `06-G49`, `06-G55`, `06-G60`, `06-G61`, `06-G64`, `06-G65`, `06-G66`, `07-G03`, `07-G08`, `07-G30`, `08-G03`, `08-G05`, `08-G07`, `08-G09`, `09-G02`, `02-G83`, `03-G49`, `03-G51`, `04-G10`.
 
 ## Counts
 
 | | |
 |---|---:|
-| Meta AI originals published | 107 |
-| Mismatch clips still withheld | 0 |
-| Existing catalog ids that play an original | 50 |
-| Library cards whose player is that original | 44 |
+| Meta AI originals published | 404 |
+| Mismatch clips still withheld | 191 |
+| Existing catalog ids that play an original | 326 |
+| Library cards whose player is that original | 321 |
 | Catalog ids unmapped back to the placeholder | 33 |
-| Exercises on the placeholder | 581 |
+| Exercises on the placeholder | 304 |
 | TrainerHub-owned clips with no Meta AI original | 65 |
 | Covered ids whose Hebrew title still differs, same movement | 29 |
 
-Playback is `https://swissystem7.github.io/TrainerHub-media/<folder>/<id>.mp4`, then jsDelivr `@v4`. `@v4` includes the five regenerated files and the shuttle run. None of these six is mapped to another catalog id: the chest opener, plank flow, wrestler core, side-lying crunch, and cone stations are their own exercises, and `ריצת שאטל` has no source reel.
+Playback is `https://swissystem7.github.io/TrainerHub-media/<folder>/<id>.mp4`, then jsDelivr `@v5`. `@v5` includes all 595 originals. None of these six is mapped to another catalog id: the chest opener, plank flow, wrestler core, side-lying crunch, and cone stations are their own exercises, and `ריצת שאטל` has no source reel.
 
 ## Restored clips
 
@@ -104,28 +213,28 @@ The gaps list has **593** deduped names. Exact-title fold:
 
 | | |
 |---|---:|
-| Still a placeholder | 536 |
-| Exact name now has an original | 0 |
+| Still a placeholder | 84 |
+| Now has an original | 488 |
 | Exact name is a TrainerHub-owned clip | 0 |
-| Exact name not in the catalog | 57 |
+| Exact name not in the catalog | 21 |
 
 Machine-readable list: `data/original-gaps.json`.
 
 Placeholder counts by folder:
 
-- ידיים: 108
-- חזה: 94
-- בטן: 75
-- כתפיים: 74
-- גב: 72
-- רגליים: 68
-- קרדיו: 24
-- חימום: 17
-- יד קדמית: 17
-- יד אחורית: 13
-- מתיחות וגמישות: 11
-- ללא תיקייה: 7
+- ידיים: 25
+- בטן: 23
+- חזה: 18
+- רגליים: 17
+- גב: 14
+- כתפיים: 8
+- חימום: 7
+- ללא תיקייה: 6
+- יד קדמית: 3
+- יד אחורית: 3
+- קרדיו: 2
 - גוף מלא HIIT: 1
+- מתיחות וגמישות: 1
 
 ## Knee-rehab rows
 

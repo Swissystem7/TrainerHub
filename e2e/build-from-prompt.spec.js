@@ -3,7 +3,7 @@ const { test, expect } = require('./fixtures');
 
 test.describe('build a workout from a prompt (index.html)', () => {
   test('example prompt builds a workout and runs it in workout mode', async ({ page }) => {
-    await page.goto('/index.html');
+    await page.goto('/index.html#build');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     await page.getByRole('button', { name: 'מלא דוגמה: אימון בטן 20 דקות בלי ציוד' }).click();
@@ -34,7 +34,7 @@ test.describe('build a workout from a prompt (index.html)', () => {
   });
 
   test('explicit fields build a group workout', async ({ page }) => {
-    await page.goto('/index.html');
+    await page.goto('/index.html#build');
     await page.getByRole('textbox', { name: 'מה האימון?' }).fill('אימון רגליים');
     await page.getByRole('spinbutton', { name: 'זמן (דקות)' }).fill('30');
     await page.getByRole('spinbutton', { name: 'כמות חניכים' }).fill('12');

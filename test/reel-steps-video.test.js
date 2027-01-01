@@ -26,7 +26,9 @@ function load() {
 function codeToFile() {
   const map = {};
   driveVideos.forEach((row) => {
-    const m = String(row.name).match(/ - ([A-Za-z0-9_-]{6,})\.mp4$/i);
+    const s = String(row.name || "");
+    let m = s.match(/ - ([A-Za-z0-9_-]{6,})(?:-קטע\d+)?\.mp4$/i);
+    if (!m) m = s.match(/^([A-Za-z0-9_-]{6,})\.mp4$/i);
     if (m && !map[m[1]]) map[m[1]] = row.fileId;
   });
   return map;
@@ -87,4 +89,28 @@ test('an unknown drive-/ig- id does not invent a clip', () => {
 test('core loads data/drive_videos.json with the catalog', () => {
   const src = fs.readFileSync(path.join(root, 'js', 'core.js'), 'utf8');
   assert.match(src, /loadJson\("data\/drive_videos\.json"\)/);
+});
+
+test('a Drive copy named with a «קטע» suffix or a bare shortcode still opens its reel', () => {
+  load();
+  const rows = [
+    {
+      fileId: '1AAAAAAAAAAAAAAAAAAAAAAAAA',
+      name: 'קטע אחד - DJgxsgIyTij-קטע1.mp4',
+      folder: 'כושר/ליבה',
+      muscleGroup: 'ליבה'
+    },
+    {
+      fileId: '2BBBBBBBBBBBBBBBBBBBBBBBBB',
+      name: 'DdS9ue-knAM.mp4',
+      folder: 'כושר/השראה',
+      muscleGroup: 'השראה'
+    }
+  ];
+  TH.setReelDriveVideos(rows);
+  const seg = TH.findExercise({ id: 'ig-DJgxsgIyTij', name: 'קטע' });
+  const bare = TH.findExercise({ id: 'ig-DdS9ue-knAM', name: 'קטע' });
+  assert.ok(seg && sameClip(seg, rows[0].fileId), 'segment-named copy');
+  assert.ok(bare && sameClip(bare, rows[1].fileId), 'bare shortcode copy');
+  load();
 });
