@@ -32,7 +32,13 @@ test('the four TH-03 exercises show their illustration and an honest label, not 
     assert.doesNotMatch(html, /אין עדיין הדגמה לתרגיל הזה/, name);
     assert.ok(html.includes('href="https://drive.google.com/file/d/' + entry.driveId + '/view"'), name + ' links out to its Drive source');
     assert.doesNotMatch(html, /<iframe|<video/, name);
-    assert.match(html, /assets\/posters\/ill-/, name + ' keeps its illustration as the visual');
+    // The visual is the entry's own poster: its illustration, or — for the
+    // one of the four that PR #787 wired to a code-drawn animation — that
+    // animation's poster (its illustration is kept in originalPoster).
+    assert.ok(
+      html.includes('th-facade-thumb') && html.includes(entry.poster),
+      name + ' keeps its own poster as the visual'
+    );
   }
 });
 
