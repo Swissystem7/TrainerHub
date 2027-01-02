@@ -72,9 +72,14 @@ test('reel poster builder never points at a missing local poster', function () {
       assert.doesNotMatch(html, /<img/);
       assert.match(html, /poster-fallback/);
     } else {
+      // The video slot now shows the item's own real poster with its name
+      // (library video-slots change): still marked coming-soon, still no
+      // external image hosts — the poster is the local file recorded in
+      // the catalog and verified to exist above.
       const html = THReels.posterFrameHtml(ex, esc);
       assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
-      assert.doesNotMatch(html, /<img|instagram\.com|drive\.google\.com/);
+      assert.ok(html.includes('<img class="th-poster-img" src="' + ex.poster + '"'), ex.id + ' slot shows its real poster');
+      assert.doesNotMatch(html, /instagram\.com|drive\.google\.com/);
     }
   });
   const bare = THReels.posterSources({ id: 'ig-DdHOFvtKk9z', poster: '' });

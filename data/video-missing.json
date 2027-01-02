@@ -1,0 +1,449 @@
+{
+  "_about": "TrainerHub library items (data/exercises.json) with no playable video yet, audited against the live catalog resolution (TH.loadCatalog + findExercise + mediaMarkup). No video links are invented: an item leaves this list only when a real owned clip covers it.",
+  "generated_from": "data/exercises.json",
+  "total_items": 90,
+  "with_video": 35,
+  "missing_count": 55,
+  "missing": [
+    {
+      "id": "ig-DfDF7NHBZsM",
+      "name_he": "4 תרגילי בטן בבית בלי ציוד: כפיפות בטן עם רגליים מורמות, הרמת רגליים בשכיבה, ברכיים לחזה בישיבה ואופניים",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfDF7NHBZsM.jpg",
+      "source_url": "https://www.instagram.com/reel/DfDF7NHBZsM/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfDEp8PRL3f",
+      "name_he": "4 תרגילי בטן על ספסל: ברך לחזה ברגליים על הספסל, פלאנק עם רגליים מוגבהות ונגיעת כתף",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfDEp8PRL3f.jpg",
+      "source_url": "https://www.instagram.com/reel/DfDEp8PRL3f/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfCxqpMDrS6",
+      "name_he": "4 תרגילי בטן בישיבה: הרמת רגליים, כפיפת ברכיים לחזה, פלאנק הפוך וכפיפות צד",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfCxqpMDrS6.jpg",
+      "source_url": "https://www.instagram.com/reel/DfCxqpMDrS6/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfCCPegA5tj",
+      "name_he": "כפיפות בטן עם רגליים על הקיר – 4 וריאציות (ישרות, אלכסוניות, נגיעה בקיר)",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfCCPegA5tj.jpg",
+      "source_url": "https://www.instagram.com/reel/DfCCPegA5tj/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfB3oKkB-Vu",
+      "name_he": "5 תרגילי בטן עם רגליים על הקיר: כפיפות, אלכסונים, נגיעות עקב וכפיפות עם ידיים מושטות",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfB3oKkB-Vu.jpg",
+      "source_url": "https://www.instagram.com/reel/DfB3oKkB-Vu/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfBp7o0sv18",
+      "name_he": "פלאנק צדדי – 4 וריאציות (סטטי, הורדת אגן, הרמת רגל, סיבוב)",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfBp7o0sv18.jpg",
+      "source_url": "https://www.instagram.com/reel/DfBp7o0sv18/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfAVEWdsnKg",
+      "name_he": "אתגר שכיבות הסמיכה של מייק טייסון: מעמידה לפלאנק, שכיבת סמיכה, ברך לחזה וחזרה לעמידה",
+      "muscle_group": "חזה",
+      "poster": "assets/posters/DfAVEWdsnKg.jpg",
+      "source_url": "https://www.instagram.com/reel/DfAVEWdsnKg/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-De_zG55tsgJ",
+      "name_he": "אימון אלכסונים: פלאנק אמות עם ברך למרפק והורדת ירך לצדדים",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/De_zG55tsgJ.jpg",
+      "source_url": "https://www.instagram.com/reel/De_zG55tsgJ/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-De_RXTUBRDk",
+      "name_he": "תרגיל קואורדינציה לילדים: זריקה ותפיסה של כדור קטן בשתי ידיים לסירוגין",
+      "muscle_group": "אחר",
+      "poster": "assets/posters/De_RXTUBRDk.jpg",
+      "source_url": "https://www.instagram.com/reel/De_RXTUBRDk/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-De4nsvDTBkL",
+      "name_he": "אימון רגליים על קופסאות: סקוואט רחב בין קופסאות, ירידה צדדית, לאנג׳ אחורי עם רגל על קופסה וברך גבוהה",
+      "muscle_group": "רגליים/ישבן",
+      "poster": "assets/posters/De4nsvDTBkL.jpg",
+      "source_url": "https://www.instagram.com/reel/De4nsvDTBkL/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-De3E0IcqzLH",
+      "name_he": "6 תרגילים: סקוואט, RDL, חתירה, פרפר, כפיפות, פשיטות",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/De3E0IcqzLH.jpg",
+      "source_url": "https://www.instagram.com/reel/De3E0IcqzLH/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-De2ZKEaKxYf",
+      "name_he": "11 וריאציות פלאנק: גבוה, נמוך, עלייה-ירידה, נגיעת כתף, הפוך, היפ דיפ, ספיידרמן, הרמת עקב, צדדי וברך פנימה",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/De2ZKEaKxYf.jpg",
+      "source_url": "https://www.instagram.com/reel/De2ZKEaKxYf/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-De1E2tzI1WY",
+      "name_he": "סקוואט עמוק, הליכה עם כדור, פלאנק בשורה",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/De1E2tzI1WY.jpg",
+      "source_url": "https://www.instagram.com/reel/De1E2tzI1WY/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeziUrQNeiZ",
+      "name_he": "5 תרגילי גב בישיבה על הברכיים עם גומייה: חתירה, משיכה עליונה, משיכה אלכסונית, הרחקה ומשיכה מאחורי הראש",
+      "muscle_group": "גב",
+      "poster": "assets/posters/DeziUrQNeiZ.jpg",
+      "source_url": "https://www.instagram.com/reel/DeziUrQNeiZ/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeuTsX3xdUf",
+      "name_he": "3 תרגילים עם כדור רפואי: פלאנק עם העברת כדור מתחת לגוף, פלאנק עם הרמת כדור לכתף, שכיבת סמיכה על כדור מברכיים",
+      "muscle_group": "חזה",
+      "poster": "assets/posters/DeuTsX3xdUf.jpg",
+      "source_url": "https://www.instagram.com/reel/DeuTsX3xdUf/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeuHcU9o8A1",
+      "name_he": "9 תרגילים ליציבות מפרקים: גשר, עמידה על רגל, הרמת רגל בשכיבה, הינג׳ עם כיסא ועוד",
+      "muscle_group": "מוביליטי",
+      "poster": "assets/posters/DeuHcU9o8A1.jpg",
+      "source_url": "https://www.instagram.com/reel/DeuHcU9o8A1/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DekhvfkoCfN",
+      "name_he": "אימון HIIT קרדיו בעמידה: ברך למרפק, הרמת ברך וטוויסט, ברך לצד",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/DekhvfkoCfN.jpg",
+      "source_url": "https://www.instagram.com/reel/DekhvfkoCfN/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Deemlz3juAA",
+      "name_he": "5 תנועות ירכיים במשקל גוף: מתיחת כופף ירך, 90-90, הרמת רגל בשכיבה צד, הינג׳ על רגל אחת (היפ איירפליין) ועלייה על קופסה",
+      "muscle_group": "רגליים/ישבן",
+      "poster": "assets/posters/Deemlz3juAA.jpg",
+      "source_url": "https://www.instagram.com/reel/Deemlz3juAA/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeQzQzyNg8P",
+      "name_he": "8 תרגילים בחוץ",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/DeQzQzyNg8P.jpg",
+      "source_url": "https://www.instagram.com/reel/DeQzQzyNg8P/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeO8oVyADue",
+      "name_he": "שילובי מזון: אבוקדו+ביצים, בטטה+קינמון, אוכמניות+אגוז, צ'יה+מי קוקוס",
+      "muscle_group": "השראה",
+      "poster": "",
+      "source_url": "https://www.instagram.com/p/DeO8oVyADue/",
+      "status": "unresolved"
+    },
+    {
+      "id": "ig-DeLmr2qt1Du",
+      "name_he": "אימון ליבה זוגי: מחיאות כף בפלאנק, טוויסט רוסי, כפיפות עם מסירת כדור, ברכיים לחזה, משיכה בפלאנק וגלגול לברפי",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DeLmr2qt1Du.jpg",
+      "source_url": "https://www.instagram.com/reel/DeLmr2qt1Du/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeAGCs_sc-e",
+      "name_he": "5 תרגילי מוביליטי לירכיים ולגב התחתון: סיבובי ירך בשש, סיבוב רגל בישיבה, הפלת ברכיים, גשר וחתול-פרה",
+      "muscle_group": "מוביליטי",
+      "poster": "assets/posters/DeAGCs_sc-e.jpg",
+      "source_url": "https://www.instagram.com/reel/DeAGCs_sc-e/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeAAHz3zTcx",
+      "name_he": "5 וריאציות שכיבות סמיכה לחזה: רחבות, רגילות, צרות, פייק ופייק עם רגליים מוגבהות",
+      "muscle_group": "חזה",
+      "poster": "assets/posters/DeAAHz3zTcx.jpg",
+      "source_url": "https://www.instagram.com/reel/DeAAHz3zTcx/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Dd8g8CaM4ST",
+      "name_he": "אימון בטן צדדית: פלאנק צד עם ברך למרפק וכפיפה צדדית על הברכיים עם משקולת",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/Dd8g8CaM4ST.jpg",
+      "source_url": "https://www.instagram.com/reel/Dd8g8CaM4ST/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DdbhN0kxQG8",
+      "name_he": "5 תרגילי גומייה בשכיבה על הבטן ליציבה: חתירה, הרחקה, משיכה צידית, משיכה מעל הראש ו-Y",
+      "muscle_group": "גב",
+      "poster": "assets/posters/DdbhN0kxQG8.jpg",
+      "source_url": "https://www.instagram.com/reel/DdbhN0kxQG8/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DdVphimgjpS",
+      "name_he": "תרגילי בטן עם גומייה: הרמת רגליים בשכיבה ובישיבה כשהגומייה קשורה לרגל",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DdVphimgjpS.jpg",
+      "source_url": "https://www.instagram.com/reel/DdVphimgjpS/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DdS9ue-knAM",
+      "name_he": "תה קמומיל, תה פסיפלורה, מגנזיום גליצינט",
+      "muscle_group": "השראה",
+      "poster": "",
+      "source_url": "https://www.instagram.com/reel/DdS9ue-knAM/",
+      "status": "unresolved"
+    },
+    {
+      "id": "ig-DdKNMkQTnA6",
+      "name_he": "אימון בטן בבית: הרמת רגליים עם כרית, כפיפות הפוכות, כפיפות עם משקולת ואלכסונים",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DdKNMkQTnA6.jpg",
+      "source_url": "https://www.instagram.com/reel/DdKNMkQTnA6/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Dc-20XLhaO2",
+      "name_he": "25 שכיבות, 20 knee-ins, 30 סקוואט, 35 מאונטן, 45 שניות פלאנק",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/Dc-20XLhaO2.jpg",
+      "source_url": "https://www.instagram.com/reel/Dc-20XLhaO2/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Dc546O3RmMI",
+      "name_he": "פלאנק עם גלגול כדור לשותף – מאמן וילדים (בסיס של בטן חזקה)",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/Dc546O3RmMI.jpg",
+      "source_url": "https://www.instagram.com/reel/Dc546O3RmMI/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Dcv4lAKitq9",
+      "name_he": "9 תרגילי ברכיים עם גומייה אחת (שיקום ACL): הרמות צד, הרמת רגל, החזקות צעידה ועוד",
+      "muscle_group": "רגליים/ישבן",
+      "poster": "assets/posters/Dcv4lAKitq9.jpg",
+      "source_url": "https://www.instagram.com/reel/Dcv4lAKitq9/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DclexQGAeqK",
+      "name_he": "רגליים מהירות (קוויק פיט): קפיצות קטנות על בוסו ועל פלטות משקל",
+      "muscle_group": "רגליים/ישבן",
+      "poster": "assets/posters/DclexQGAeqK.jpg",
+      "source_url": "https://www.instagram.com/reel/DclexQGAeqK/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DclaHnEtQtJ",
+      "name_he": "8 תרגילים עם גומייה סגולה",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/DclaHnEtQtJ.jpg",
+      "source_url": "https://www.instagram.com/reel/DclaHnEtQtJ/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DcYz60YqrzZ",
+      "name_he": "משחק לילדים: מרימים כדורים ברגליים מהגב ומכניסים לסיר מאחורי הראש",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DcYz60YqrzZ.jpg",
+      "source_url": "https://www.instagram.com/reel/DcYz60YqrzZ/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DcVfEVJOQmQ",
+      "name_he": "אתגר פלאנק לילדים: זריקת כדור טניס/לימון ותפיסה ביד אחת",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DcVfEVJOQmQ.jpg",
+      "source_url": "https://www.instagram.com/reel/DcVfEVJOQmQ/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DcBdCyrRDDq",
+      "name_he": "משיכות גומייה בישיבה על הברכיים לכתפיים וגב עליון: משיכה מעל הראש, משיכה מאחורי הראש, הרחקה לצדדים",
+      "muscle_group": "גב",
+      "poster": "assets/posters/DcBdCyrRDDq.jpg",
+      "source_url": "https://www.instagram.com/reel/DcBdCyrRDDq/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Db_0bHxi0vk",
+      "name_he": "לחיצת חזה בשכיבה עם גומייה ומוט עץ (מקל מטאטא) – 5 וריאציות",
+      "muscle_group": "חזה",
+      "poster": "assets/posters/Db_0bHxi0vk.jpg",
+      "source_url": "https://www.instagram.com/reel/Db_0bHxi0vk/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Db_prUBsVP_",
+      "name_he": "דדליפט, כפיפות מרפקים, סקוואט, פרס, חתירה, בטן",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/Db_prUBsVP_.jpg",
+      "source_url": "https://www.instagram.com/reel/Db_prUBsVP_/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Db_lH-pykzO",
+      "name_he": "מסלול שיווי משקל לפעוטות: קפיצה בתוך חישוקים ובעיטה בקונוסים",
+      "muscle_group": "רגליים/ישבן",
+      "poster": "assets/posters/Db_lH-pykzO.jpg",
+      "source_url": "https://www.instagram.com/reel/Db_lH-pykzO/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Db-6LUKoluR",
+      "name_he": "תרגילי בטן עם כדור רפואי: ברכיים לחזה, טוויסט רוסי וכפיפות עם כדור מעל הראש",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/Db-6LUKoluR.jpg",
+      "source_url": "https://www.instagram.com/reel/Db-6LUKoluR/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Db8b43Dtsym",
+      "name_he": "פלאנק בשורה עם העברת כדורי טניס לילדים",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/Db8b43Dtsym.jpg",
+      "source_url": "https://www.instagram.com/reel/Db8b43Dtsym/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Dbn7nvntdhB",
+      "name_he": "אימון גב 2 דקות בשכיבה על הבטן: פשיטות גב, משיכות וכיווץ, החלפות ידיים, סופרמן",
+      "muscle_group": "גב",
+      "poster": "assets/posters/Dbn7nvntdhB.jpg",
+      "source_url": "https://www.instagram.com/reel/Dbn7nvntdhB/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DbRtKjLuRAp",
+      "name_he": "משחק תחרות לפני אימון: קפיצה לרוחק וספרינט לחטוף דיסק",
+      "muscle_group": "רגליים/ישבן",
+      "poster": "assets/posters/DbRtKjLuRAp.jpg",
+      "source_url": "https://www.instagram.com/reel/DbRtKjLuRAp/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-Dar9SgDOsrC",
+      "name_he": "אתגר זוגי עם הילדים: פלאנק מול פלאנק ומסירת כדור ביד",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/Dar9SgDOsrC.jpg",
+      "source_url": "https://www.instagram.com/reel/Dar9SgDOsrC/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DagmG-Ih4Ji",
+      "name_he": "זחילת דוב עם העברת כדור טניס – כמה שיותר ב-10 שניות",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DagmG-Ih4Ji.jpg",
+      "source_url": "https://www.instagram.com/reel/DagmG-Ih4Ji/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DZnFFSvscK_",
+      "name_he": "הצלחה מעבודה עקבית ואמונה פנימית",
+      "muscle_group": "השראה",
+      "poster": "",
+      "source_url": "https://www.instagram.com/reel/DZnFFSvscK_/",
+      "status": "unresolved"
+    },
+    {
+      "id": "ig-DVvjbFwkhpk",
+      "name_he": "5 תרגילים לשיפור היציבה: רוורס פלאנק היפ דיפס, כפיפה קדימה בעמידה, החזקת רוורס פלאנק (שולחן), סקפולה פוש-אפס וסקוואט עמוק עם סיבוב",
+      "muscle_group": "גב",
+      "poster": "assets/posters/DVvjbFwkhpk.jpg",
+      "source_url": "https://www.instagram.com/reel/DVvjbFwkhpk/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DdI_86lNFfY",
+      "name_he": "ריל לא ממוין",
+      "muscle_group": "לא ממוין",
+      "poster": "",
+      "source_url": "https://www.instagram.com/reel/DdI_86lNFfY/",
+      "status": "unresolved"
+    },
+    {
+      "id": "ig-DfShsyuRDCW",
+      "name_he": "סירקיט בטן: הרמות רגליים ישרות, מספריים, Bicycle Tucks והרמות רגליים פשוקות",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfShsyuRDCW.jpg",
+      "source_url": "https://www.instagram.com/reel/DfShsyuRDCW/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfPkRhZsHhT",
+      "name_he": "3 דקות בטן: Leg Lowers, V-Ups, Heel Touch, כפיפות בטן, Shoulder Taps ופלאנק אמות",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DfPkRhZsHhT.jpg",
+      "source_url": "https://www.instagram.com/reel/DfPkRhZsHhT/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DgSUVM-uZ-c",
+      "name_he": "בר-פלאנק עם נגיעה בקיר יד אחרי יד",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DgSUVM-uZ-c.jpg",
+      "source_url": "https://www.instagram.com/reel/DgSUVM-uZ-c/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DeogJRYOy2q",
+      "name_he": "בר-פלאנק עם תמיכה בקיר",
+      "muscle_group": "ליבה",
+      "poster": "assets/posters/DeogJRYOy2q.jpg",
+      "source_url": "https://www.instagram.com/reel/DeogJRYOy2q/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfP_ydqR6sh",
+      "name_he": "סירקיט גומיות בישיבה: לחיצת חזה, לחיצת כתפיים, חתירה, כפיפת בטן, פשיטת מרפק וכפיפת מרפק",
+      "muscle_group": "חזה",
+      "poster": "assets/posters/DfP_ydqR6sh.jpg",
+      "source_url": "https://www.instagram.com/reel/DfP_ydqR6sh/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfQed76J_73",
+      "name_he": "HIIT: הרמות ברכיים, ג'אמפינג ג'קס, סיבובי גו, סקוואט רחב ולאנג' אחורי",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/DfQed76J_73.jpg",
+      "source_url": "https://www.instagram.com/reel/DfQed76J_73/",
+      "status": "no-video-yet"
+    },
+    {
+      "id": "ig-DfKHws3IRh-",
+      "name_he": "זחילת דוב לפלאנק",
+      "muscle_group": "גוף מלא/HIIT",
+      "poster": "assets/posters/DfKHws3IRh-.jpg",
+      "source_url": "https://www.instagram.com/reel/DfKHws3IRh-/",
+      "status": "no-video-yet"
+    }
+  ]
+}

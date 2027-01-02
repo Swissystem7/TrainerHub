@@ -422,6 +422,18 @@
         badge + indexNo + uncertain +
         '</div>';
     }
+    // No video yet, but the item has its own real poster on file: the slot
+    // shows that poster with the item's name as its title, still honestly
+    // marked coming-soon. A poster is a still, never presented as a video,
+    // and no video link is invented for items that do not have one.
+    var ownPoster = posterUrl(ex);
+    if (ownPoster) {
+      return '<div class="poster-frame tone-' + toneName(muscle) + '" data-video="coming-soon">' +
+        '<img class="th-poster-img" src="' + esc(ownPoster) + '" alt="' + esc(displayName(ex)) + '" loading="lazy" />' +
+        '<span class="th-frame-label">' + esc(displayName(ex)) + ' · אין עדיין הדגמה לתרגיל הזה</span>' +
+        badge + indexNo + uncertain +
+        '</div>';
+    }
     var soon = thumb ? '' : '<span class="th-video-soon-label">אין עדיין הדגמה לתרגיל הזה</span>';
     return '<div class="poster-frame tone-' + toneName(muscle) + (thumb ? ' is-thumb' : '') + '" data-video="coming-soon">' +
       '<div class="poster-fallback th-video-soon">' + muscleIcon(muscle) + '<span>' + esc(muscle) + '</span>' + soon + '</div>' +
