@@ -152,8 +152,11 @@ test('posters use assets/posters/<reel_id> and exercises group by muscle', funct
   assert.equal(THReels.posterSources({ id: 'ig-X', poster: 'assets/posters/custom.jpg' }).primary, 'assets/posters/custom.jpg');
   const html = THReels.posterFrameHtml(Object.assign({}, bench, { _index: 2 }), function (s) { return String(s); });
   assert.match(html, /אין עדיין הדגמה לתרגיל הזה/);
-  assert.doesNotMatch(html, /assets\/posters\/DfDEp8PRL3f\.jpg|<img/);
-  assert.match(html, /poster-fallback/);
+  // Library video-slots change: an item with a real poster on file shows
+  // that poster in its (still coming-soon) slot instead of the bare icon
+  // face. Poster-less items keep the poster-fallback face (pinned in
+  // library-poster-and-search.test.js).
+  assert.ok(html.includes('<img class="th-poster-img" src="assets/posters/DfDEp8PRL3f.jpg"'), 'slot shows the real poster');
   assert.match(html, /muscle-badge/);
   assert.match(html, />02</);
   ['De_zG55tsgJ', 'DfCCPegA5tj', 'DfCmQ2uOLpM', 'DfCxqpMDrS6'].forEach(function (code) {
